@@ -84,7 +84,7 @@ main{padding:0 var(--s5);display:grid;min-width:0} main>section{width:100%;max-w
 .text .c{cursor:pointer;border-radius:3px} .text .sel{background:var(--accent-soft);color:var(--accent-text)}
 .text .cr{display:inline-block;width:2px;height:1.15em;background:var(--accent);vertical-align:-.2em;margin-left:1px} .text .ph{color:var(--text-3);font-size:var(--f3)}
 .cands{display:flex;flex-wrap:wrap;gap:2px;min-height:36px;font-family:var(--zh)} .cands button{font-size:var(--f3);padding:2px var(--s2)} .cands small{color:var(--text-3);font-size:var(--f1);margin-right:4px}
-.tape{position:relative;flex:1 1 0;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-bottom-style:dashed;border-radius:var(--r-s) var(--r-s) 0 0;padding:var(--s2) var(--s3);display:flex;flex-direction:column;justify-content:flex-end;font:var(--f1)/1.75 var(--mono);height:0;min-height:100%}
+.tape{flex:1 1 0;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-bottom-style:dashed;border-radius:var(--r-s) var(--r-s) 0 0;padding:var(--s2) var(--s3);display:flex;flex-direction:column;justify-content:flex-end;font:var(--f1)/1.75 var(--mono);height:0;min-height:100%}
 .tape div{display:flex;justify-content:space-between;gap:var(--s3);white-space:pre} .tape span{color:var(--text-2)} .tape em{font-style:normal;overflow:hidden;text-overflow:ellipsis;font-family:var(--zh)} .tape p{color:var(--text-3);font-family:var(--sans);margin:auto}
 .live.left{justify-content:flex-start;align-items:center;flex-wrap:wrap} .stats{margin-left:auto;font-size:var(--f2);color:var(--text-2);font-variant-numeric:tabular-nums} .lnk{font-size:var(--f2);color:var(--text-2)}
 
@@ -124,7 +124,7 @@ dialog::backdrop{background:var(--overlay)}
 .tend{display:flex;gap:var(--s3);align-items:center;margin-top:var(--s4);min-height:40px} .tend button{min-height:40px;padding:0 var(--s4)}
 .toast{position:fixed;left:50%;top:60px;translate:-50% 0;z-index:var(--z-toast);background:var(--text);color:var(--bg);padding:var(--s2) var(--s4);border-radius:var(--r-m);opacity:0;pointer-events:none;transition:opacity var(--base);max-width:calc(100vw - 32px)} .toast.show{opacity:1}
 
-@media(max-width:900px){.freewrap{grid-template-columns:1fr 200px}.next>:nth-child(n+4),.prev>:first-child:nth-last-child(2){display:none}.hint{display:none}.kbar{grid-template-columns:auto auto;justify-content:space-between}}
+@media(max-width:900px){.freewrap{grid-template-columns:1fr 200px}.next>:nth-child(n+4),.prev>:first-child:nth-last-child(2){display:none}.hint:not(.warn){display:none}.hint.warn{grid-column:1/-1;grid-row:1}.kbar{grid-template-columns:auto auto;justify-content:space-between}}
 @media(max-width:719px){ /* 手機：只留反查與鍵位圖 */
   .kb-only,.views,.fin{display:none}.top{grid-template-columns:auto 1fr;padding:var(--s3) var(--s4)}.mode button{min-width:68px;min-height:38px}.tools button{min-height:44px;min-width:44px}
   main{padding:0 var(--s4)}#vLook{padding-top:var(--s2)}#q{font-size:18px}.key.tone{font-size:20px}.key{font-size:15px;margin:1.5px;height:calc(var(--kh) - 3px)}.key small{right:2px;top:2px;font-size:10px}footer{padding:var(--s2) var(--s2) var(--s4)}:root{--k:calc((100vw - 16px)/11.25);--kh:50px}.pop button{min-height:44px}.dbody{padding:var(--s3) var(--s4) var(--s5)}.dhead{padding:var(--s3) var(--s4) 0}}
@@ -1565,11 +1565,12 @@ b3下水道不必要傷腦筋危險的各方面各部會張愛玲新聞系汽機
 b2一齣七一三毛不全不提不計交付人參代為任命伴奏作好來試傑作催生先要免除兩極八時到手力求力道加碼南海南藝叫人可達吃飽國華外洩外流多變大年奏曲實實寫到專人小徑山頂常看年少後繼忠義思潮惡夢手勢才華打撈打聽拉回拍下掛號旁觀明人有為未滿未經某某概要樣式櫃台水流泡沫湖南激盪熱絡當面相通積水空調紛爭缺口背部藥劑蘭陽裝上謊言踏實輪替這支週邊遺留都好量子金剛防空除去集權音效頂上馬桶駕車駱駝一幅一棟三時上將上車互通侮辱做愛傳教先鋒全盤兩家公克初一則會功勞動地原著反擊受苦呼聲哭泣唐代四面園內堤防大洲失靈婚前學徒富人寫字巫婆廠牌張力後進微微心肌快艇惡意戰力所及打成打氣掃除接力提撥擴增數年明智時而有解本屆杭州枕頭果園檸檬歐陽民歌水域沒能法會清澈漸進特教玩樂痛快簡短絕非緩衝繪製罰金胎兒訂閱計分論語財力追溯送交週四遊民開水開銷顯微飢餓飲酒高額三商不復了無人影介詞伊甸何其何種作弊元年共事再進分出區塊區有半部取自受刑古物名聲唐朝四人國手地雷外遇學測寢室將使專程席次年關庇護建民強壯影視後到復出懸掛排出收音星座普渡更要有位本領殘骸清單清的演算無盡甘心產卵百家皇宮私密積分空虛竹科算數米粉終點聖地興辦艱辛蒼鷹蓄水講習議院讀取賭場躲避送回過重酗酒重生量產門戶開場限度餐具餘力麵粉齊聚一提一格一等一遍中人之多九億五專個展先去出擊分支划算初審前身副詞創始參見吃得吃驚啟蒙均勻多工多為大城大字大體天國對談尚書彼得從容悠遊技法拇指拓寬指派掃瞄掉落接班換新放過早起易於晚報有水機房欣慰歷時沒錢泰勒活上淡化無須牙醫生子用量發條盛名相應穿透簡潔縮水著實裁撤詩集誠如警力貨品趕在趨於跑道造福重播針灸長壽開除降為雙雙鞏固音節顛倒香氣麻將黎明他到來聽傷痕充當光大內衣再三函數前去副刊午夜卡在只用可惡史前和氣嘲諷四時回信團圓域中增訂外頭大便大衛天王孕婦容器富貴專責小林小麥就從工部已然廟宇形勢徵詢悲情意料找的拉麵指甲揚言換到擔負文山新設施壓更名本省林地校正歲出氣味海運淵源溪水演進灌木炫耀無非燕子產銷癱瘓盛況祭拜秋季稍早立志糾纏美德考績聊聊聲勢肇事船長血糖親情角力評議跳躍輪到通識週日運行配樂酷音醜聞閃爍集水難受餘地一字一章三方上第不均不負中將二人五人企管侵蝕修女共存冰冷出境分點功利勉勵勝過化身南區印表去玩嗜好圖表外電大發失控奇摩娘家巷子平反很美得當忠告快感急忙成真手套才要拍拍捉到搞笑操縱新秀新舊景物月薪有找服藥未免武士殘留油煙混凝減重滴滴為時為限熱忱田園畫上看台看護眾議祭祀稀飯組件羊肉聞到舉起花花裸體規避詩作話語謀殺謙虛讓步賺到赤裸跑車躲在辣椒遺體那部開墾閣員音符頭頂食材飾品香煙騎車魔法點綴一戰一文三樓不孕不改不約不進了了事前二級人命住房侵襲做錯全心再造冷冷冷清分期切身列舉動武卡爾原創只見商會單調固執均有壓低多在大四妥當姑且字號學貸家常寄來富邦寒暑寫完對上小便幾家得票慷慨懶惰打獵拚命插畫搶先收盤時鐘晚飯最先未見果汁極少樣樣水深沼澤法子流暢淹水港務濃濃無敵牌子環節發問監管直徑矩陣租用稻田約莫老少聲請若能華府裝好要付角形調度調解購屋起初超高足足轉診辛勞逐一通緝造價重演重返金銀鋼筋開獎防疫陣雨雅集電費預見頭銜養護首位駭客一季一席三公上岸不關中輟亂象人稱修課假定偽裝備忘先從內陸六合再者冰河冷卻出遊利人創建加進博愛口中合力善於回檔圖說在審報價場次大二大廠奔走學士審美尖端就因就地屋裡崇高市價年節底部得標復活成文手寫手掌技師拉出拿走提過放榜智商月經有夠有異未定本以杯葛林口樓下每逢涉案熱火玩玩甜甜甜美當家白癡盤旋示意竊盜精準糟的紅磚紮實編印罰則美商背負能吃能幹能解自卑舅舅草屯草率蔬果蘇州蝙蝠蠟燭衝刺西歐見於規程觸及計數跳脫迫害連同還原酒會野鳥除夕面具頭皮駁回鬆綁一滴不意交貨但願佳作侵權倒楣借鏡兩成兩旁兩條六位分法前行前鋒劉邦勾勒南山參訪同儕向外喚醒地盤地鐵外蒙夠用大吃大院套房存取守法安徽小看山歌帶進常規廬山建中強勁影集從沒復古忠信慘遭承接把手抗原掏出排球推理擠滿散播文憑新式新穎施以書商末端東沙查看業已機種檯面歷代水力深信減弱熱衷獵捕理智畏懼畫廊相干眼界砍伐稿子穩固米爾綱領股權萬餘董監藍天袋子要強親朋譽為讚賞賽車起眼越過追問退化通盤遊資遺失避孕配件重鎮開到陰謀震動非凡風扇飛翔饅頭不振佣金光學兩倍公道共生到此十週升遷南向厭惡友邦另有哺乳因之囤積國情始於安樂就等山人山牆巨星年長形體役男得過慚愧打掃找人抽菸拿回捲入攔截支應文法旺季春風書籤未成松下植入植被權勢歸到水手池塘沿著法源混沌滿目灌輸無常營地狐狸百位直銷短篇祇是禁藥稅制空運締造總署美滿胃口自大興致落入血統請見質感蹤跡追加過剩重製離譜難說頻傳飼料館藏馬車高貴黃河一夜上上不加中日事事交涉仇恨仍在何謂來個傳言光光內線兩億冬山刀子利害前科受教名作單價嗩吶嘲笑在記大帝大新大腿天說女星妳們娟娟存量學成寫照小一幫派往日後門快遞快門想再拆遷挖出排骨探勘接駁掩蓋搶購政法數萬明朝書上有包果樹橋頭歡笑沿線泉州洗手活絡海嘯漢書無緣狹小獎品玩法現已癥結筆下紳士編織繩子罪行翻了老王老農自力草坪荷包處方評比該用認錯諒解讀物走回跳水輪胎辦到連橫週三週報雖說雪山音波類比體溫點數龜山下定世俗中介中古串聯了事二來偷渡光了冷水出清分會初中判刑劃出加稅加緊勘查包包原告去掉參照反攻取了周刊呼呼喘息器具國劇大屯大變大軍太慢好轉安檢定可對日就打崗位引誘引領張張很糟微小急於怪物情意愛人成全成天我下我爸戰車手語打斷打者接見撥款早晚明朗本著殘忍永昌治家法文流向海內溫室演技痛心發成盛舉競標繳納美工舞會著稱製程覺悟解體許許謠言警惕貼切資歷路燈轉任轉往轉過逃離都發重金鍛鍊開眼附上雙溪非得頭兒風靡鶯歌一碗人中何嘗光彩兩方出局切換匿名十來升的印出反核周末圖示填補大可好些定量寫真寫給就回廢物延誤很慢得失心動忍心恰恰惡魔慣性憧憬打仗投射投身握住擺設改由政績新郎旗艦明月書架書桌有家板塊檜木步伐步入沙國洞穴漢民燈籠理好生根用具發報監委相見看中碰上空檔算在節制約在紫色縱橫總量繁多羈押羽球翻成自衛落到行進裁定補強補給裡邊複句親屬計價訪台設局評核調配賽跑走動走近跌倒跑步車頭輪廓轉錄避難那間都來酵素重覆金字錄製長相門外鞠躬餐會餐桌體檢黑松一環三壘三段上架不妥不快世新丟棄中性中看交替位址佔了停工停頓入手出場分有列管前言加分動到動能北一升起原型去到去思反毒取用受邀古早可取合同同為同類吐出吸菸哪種固有坦克壁畫壽山外掛天人失調姐妹婚後學力專櫃尖山就近廢話廣闊延宕徵稅急迫怪獸憑著所見承攬挪威掩飾損傷撤出文壇明代有幸木板棉花正向民宅氣憤油脂注視海灣濕地火花片名版圖瑣碎男的病逝盤子眼裡礦工笑了簽下純樸經學繁複職籃肺癌背包臉孔興盛色系行家衝撞西岸誤差請辭識字走訪蹺家身價身兼近視追趕退的連忙運費過海過量遣返選單那年鄭重重傷重力金星雪地電燈青山頑皮鮪魚一幕一齊上流不息丟給中信中鋒人主付給仲裁佛法作息便捷傑克備用先例先用全天出獄出產利基則為北歐升為厚厚口試同音名氣含糊哪來問政多關大勝大肆大臣大馬太晚委任字詞安安室友小巷布料平溪幹掉底片延攬德文愈多成家成對或有打發拆開拉到拉近持久採樣提振搬出搭上放電文革新詩曾有有味木雕梯次樂府此行氣管水池水龍沉船河床治癒洽詢流連牛郎甘蔗甚多產能留著病痛發財相識省錢破解禪師童工組裝結成老共藍綠裝在請願論戰諱言貨車貼心踏入踏出近乎過失道出都受重來金針開關除役面會順應顆粒香檳魚塭鹽水鹿港黑盒一票上人之於九條互惠五行亞軍企畫作多來上供奉供電依依保人備有償還先在公害公館分院切斷副署動亂勤勞南管去去口吻可悲同感名言咳嗽哪邊在即報刊墳墓天母太郎夾雜套用套餐妳是子路學得定論家政實業小販年所引入往常很愛忘卻想你想家想見憲兵成行戲團抑或抱負探視接軌揭發新疆時事晶體暑期暴漲更生服氣望著本無李家林旺桿菌樸實水牛沒去消去漁工烹飪無視燒掉爬到爭吵父權牛角特約犯錯理了理應甘肅生過石板硬幣禮服科大筷子純真群聚翻新翻身而會肩負育嬰脈動腳本臉部自傳致死茄苳葫蘆裝扮觸角誠品請客論調譯本賣力造物運河遷徙鉛筆錢包長成關說隔絕雨天預報頭條風聲高年高架鮮花龍潭一想上床不掉二種人種佔用催眠僱主兒科內褲出錯勤務北邊南人取捨名將向日和服商銀地瓜堅守大火太會定能宿命小額局限履歷已於已知店內座椅微波情操我被戶政打中找得抹黑控球提交改以教士既是日幣林業構思樂見民心治國治好波灣洶湧流於海濱清白漲停為非烏龜特考王朝產製畫質發源相愛知己磨練祈福神氣科幻稅務窘境立下笑說約旦綿延聽話肉品自學自得自豪茁壯草擬萬萬行時要錢規章質問赤道輾轉逍遙逛逛連到遍及遞給選課開槍防曬隱瞞難找預訂飲水香山驗收體表高原魄力點字一學一排一輛三振不善並重久久乘坐五星作樂保住傳單優勝先民光環全島全集兩地其事冰冰准許初選到頭南大反共反動反思可為右傾各人各校同好名勝嚇人回首國策在演場外天津安娜家務對準小黃少量巧合幾歲後台徒步微風悠悠愛用成因打得招攬挑剔探望接在接過搖擺摘下撞到擬訂攀升攻防放開敬請新婚時節更動最難機緣橡皮武俠毅力母校毛巾法條泡湯濃郁無需燈火爬山牆面獲選球團甜點產科真愛石塊石雕稍稍立時糧商翻閱聲調肝病能減舉發色素衰竭裁決裕隆覺醒計時諸葛貿然賠錢賣到起跑軍訓轉回迄今迷惑逃逸道士那本金瓜關島阻撓飯碗體罰鹼基黨產一圈一概中鋼亂碼修好偏頗做飯六條出沒分立包辦升上即已原名又能口音叮嚀合金吸取呆帳嚐試四項回過圖樣地處塗鴉墨畫壽險大將大慶天後好似委外學識定都射出峽谷師法平坦年限彈劾影本心疼必有思念怪異慶幸懷舊打從捨棄授予提款握有擴建敲定新創旋風旗山曖昧更少格調楚楚概不標語沒開流到液體淚水深化深山滑翔漢代牛仔產線當政當晚監護石子研修破的祖宗祖廟神像神色票券立意筆墨純潔綠燈縮寫翹課聲望致癌舉債良知菜色萬歲蔚為視同觀感訴諸課徵讀過購置跟前跨出軍中辛勤近人送去造林適逢關頭陰暗隨處頭目風采飲茶骨骼高居鯨魚不光二名併入來給倉頡僵化僵硬入獄兩難再跟出奇出差出線出處初始初學利國剪輯力爭功德加開助選動量區間千分友情叛逃口碑古巴同聲善後單方回溯國債團團執意壓倒多就大功大喊天命寂靜寄出寫過寬容將到專為小事小於巨額平穩庭園庭院影迷成都才算扼殺抵押排定換掉揭示搜集收據放手放著數理料到新潮旅途景致書生本錢松鼠殊榮派人深切滑雪滿地漫遊烈酒無遺特技玩耍琉璃環島環球留任病床盎然直轄省長砲彈紙本細微經意線性總有罪犯肆虐臍帶自此航海荒野葉門蛻變襯衫要角計中設限講起變態趕走車主迷糊遠傳邀約鄉人醫事野蠻量測銀幕防洪陳菊隔閡頸部香腸馬蘭一門三度下人不講不透中經之夜亮度今夜做工僵局克拉內人公義出訪動線匯款半世參閱及物古時叫好合體吉普吳鳳和樂問過噴出圓環在先在辦坡度城區境外外殼天子天色奔波女中女弟好漢字句定好客車密密寒冬實情實錄小姑就拿岡山左傳市街布置帶了幼童延平強者快去情書情誼愉悅打完掉到排序掛了搖晃敷衍新月新港新片日來晚期智利會意有罪本隊杏仁桃源棘手檔名武陵死不水裡沐浴沸騰淑女游擊烹調熱線燈具犯人異於登入盲點真人礙於神社租賃稀奇空空笑臉笛子筆電結尾絕無老將耕作聲樂聽完聽覺腰包航行花瓣薄膜行者襲擊訴願評斷證件譯者趕出車程輟學逃走連假遇過過目選字重組金庸金色關上雙邊離子雲南顧到飛舞食慾飽和不含不常世家中式中指也把二部互補任由位居位相位階何方便在修補停擺光亮光源全職六時再出出乎出兵分部判處別說加國南極卸下受騙可得合照合用名次君主呵呵命案員林問答嘴唇四四國法圍觀地中坐上埋怨堅固大林大武大綱大雅天亮天皇太婆子貢富翁對勁少於帶過平價平權平淡年滿幻燈廢土強行態勢應酬成見戰隊戶戶手持才在拉長探訪接洽接續推估援手搬遷擬具收聽攻打政商教主散熱敬意文具新教明瞭時速有當案發櫃檯正經水瓶汗水洋溢淘氣清淨源源濱海片面牧場猛烈珍藏甜的異樣登台盎司盛開盟軍眼珠福州精明納粹耳熟聖火聽力自給舞劇航運色澤花木藝廊藥性藥材衝到表徵親和記了誠信說詞谷底豬公贏家赫然身段輔選近百過夜遏止邊陲開著陣頭隱含雙子難為電壓青花鞭炮食譜餵食騰騰驚醒骯髒髮型一倍一有一架一瓶三小三菱下挫下架不談並有之時二哥交情以身倒在做夢傳入兩本分給初級動議勝地協奏南灣叢生口語口述台新同種周延售票報警多台大漲大白大錢天時孩兒學好家境射箭將上山莊市集平息幼教康寧廟會延燒弟兄弱點後裔德里怡君性愛惠普我願戰勝房市打動拍得挺身掛上搬運擊中敦化新春斷了既不晶瑩曹操最美木瓜東門染上極地橫山歸咎民家水患海龜港灣無償照亮爬起犯規狹隘猩猩留住畫圖疲憊病態皆可皮鞋看在石器碰撞祇有票數突擊籌劃粽子結實經傳繳費罵人老了而以而提耐力聚合聯席聽來肯亞背叛胡說臉頰自營自足至上英美菜單蓮社藥商西餐誕辰講台變相超然跌幅車業通風過節遙遙遲到邊際閃亮阿媽雙人顯露高地高工鮮血黑手一包一站下鄉不敷不樂並行中譯五名五屆休憩借給偏高債權兩台兩週制式前世副理力克助力助攻區段十倍原生反感可收可要合式吉利喔喔國都圓的外行大名大英天良奧妙女神好感如願學區學報寄主實物將領尖石師表府會復發微型慣用成龍房舍打打打拚抬起拜年排成換得搞定搭檔擁護查明根基條規橫行正中正文此地水產求償汽水洋人洗禮海綿消逝湯姆滑水滿天無私焦急照料熱氣甚為田中病理病症真情眼花知覺禁令租屋積欠立新競相竹筍笑笑箱子精通精選紅白純化結案聲光能來能取自成自知舉出舉止芒果若無苦悶英鎊菜市蒼蠅藏文行蹤裝有調薪論者象牙走完起火車廠辭去迎合近似通勤運到遲疑里約金子長髮開挖閱聽陸陸雄厚難堪餐點駕照騙局高聳一進七天上身丟了中止主宰二輪五元交會交界交配低估住進保佑倒下做做健行偷竊充沛入社分在到校動彈口才台詞同期和風哪有嚇阻地層壯大大本大片天數失明婦聯客服宴會寬度專有山洞巴掌帥哥帶上帶入心上快點想成想盡慘重成蟲我試戰役手帕打進承銷挑起排練提下搖身擱淺放眼文王旁聽星團未完末年架子柏油查閱樣品次級歇業歲入歸來毆打母子法商流會漁村火燒無一爭辯球經畫成白痴白菜盡心社論秀麗秋節稅捐稻作章節籠子精細紀元絕佳經商編班而又育雛胸懷臥室苦痛英勇草藥菊花著迷蒼白藻類製藥西湖要公要命警衛買氣費力購入車輪較之輕忽轉入迷失這股造船進程遠近銷毀鎮民鑽研開跑陶醉陽春隔音雪白領悟頭大風土馬可騙人高薪鯊魚鴉片一版一變上過下限不把丟臉並可乳房交織他方何能修道儲值典故分到分班前日剛出加熱加註勸導北車北醫參政反面合夥名學品嚐四次執導多部大千大戶大行大過奔放奔跑字元安撫宋代宋朝定於將對專職小東小班就上就走年份廈門廣西弟妹後座後龍得下徵召快來急著性向性慾恰巧我等戲碼投訴抽取拉扯提煉政變敞開新車施加昏倒木蘭校內樂天橋梁櫥窗歌星正妹歷來歷練沒出治權泡茶洋蔥洗車流淚湯圓火警為準無誤狹義班次用作用是發亮皆是盛產目擊相隔看下看重矮人祝賀福氣算命管用纜車羅丹耐煩肚皮背上良多落伍蜻蜓裁示西式說成講演譬喻議場變換豬排資政趕來軟弱退役退步逢甲遊艇遠見選中野狼銘傳闢建雙贏非你領事騷動骨折高能鬼神一輪三屆上周下海不切不畏二指人後代號低了低薪依附停了先知先請公訴兼職出事出品利空加薪助手助長北門卵巢原意受人可恥右腳合時同工吶喊告發呼喚咀嚼地攤城牆埔里外衣多高夢境天敵套牢好過嫉妒存下審定小偷尚有就將就進就過尾牙尾聲巴哈廠房後去得用從早徬徨悲痛感傷懂事懷裡或在扶助拿手拿給換算搭機擋住救命星雲曙光有功有年有病有色本片本金本體核武栽種梗塞榮幸樂生武帝歧異水桶沒完治病流下海道淋漓淡的滄桑漢城照理照著熱中燒錄牌照物流理成異鄉皮皮盛事盜伐相親穩健簽定結算統整綱要考中考證耽誤自備致意航權蒸汽虛假行在裸露訪視試探詩句詩意詬病調動譯為資管跳票輕度輪車輸送迎戰連勝遊記適任遲早配角醫治野台鐘聲鐵絲閉上陣線陷於非但風水飛去體外黑影黨紀
 a4前一陣子家庭暴力
 a3世界性企圖心健保卡冬山河十三個十幾個協奏曲原始碼
-a2不作並存中樞先驅光耀全場全校六家共犯兼差再審出力出過划船前項割禮卻說可喜可與吃緊名號哈利唱出嘻嘻嚴正四書土城塞進多來夠好好喝安人官邸定型審視寬闊專員專書筆錄
+a2不作並存中樞先驅光耀全場全校六家共犯兼差再審出力出過划船前項割禮卻說可喜可與吃緊名號哈利唱出嘻嘻嚴正四書土城塞進多來夠好好喝安人官邸定型審視寬闊專員專書開庭筆錄
 73審判長
 53書記官
 52和弦
-32速記`,
+32速記
+14交互詰問`,
 ZX:`我們 ㄨㄛˇ,ㄇㄣ˙ ㄨㄛˇ,ㄇㄣˊ
 他們 ㄊㄚ,ㄇㄣ˙ ㄊㄚ,ㄇㄣˊ
 一個 ㄧ,ㄍㄜ˙ ㄧˋ,ㄍㄜ˙ ㄧˊ,ㄍㄜ˙
@@ -6234,7 +6235,7 @@ const LOG_N=24.5;
     for(let i=0;i<a.length;i+=len){ const w=a.slice(i,i+len), ws=w.join(''), df=w.map(c=>Z.read.get(c)[0][0]), rs=ex.get(ws)||[df], score=sc+2.2*(len-1)-LOG_N;
       Z.wread.set(ws,rs[0]); for(const r of rs)put(r.join(' '),ws,score); put(df.join(' '),ws,score); } }
 })();
-const E = { map:new Map(DATA.EN.split('\n').map(l=>{const i=l.indexOf(' ');return [l.slice(0,i),l.slice(i+1)];})), rev:null, custom:null, max:6 };
+const E = { map:new Map(DATA.EN.split('\n').map(l=>{const i=l.indexOf(' ');return [l.slice(0,i),l.slice(i+1)];})), rev:null, custom:null };
 const enGet = k => E.map.get(k) ?? E.custom?.get(k);
 function enRev(){ if(E.rev)return E.rev; const r=new Map(); const add=(k,v)=>{const w=v.toLowerCase();const l=r.get(w);if(!l)r.set(w,[k]);else if(!l.includes(k))l.push(k);};
   E.map.forEach((v,k)=>add(k,v)); E.custom?.forEach((v,k)=>add(k,v)); return E.rev=r; }
@@ -6246,9 +6247,9 @@ const BRIEF_WORDS = {
 const readWord = w => Z.wread.get(w) || [...w].map(c=>Z.read.get(c)?.[0][0]);
 function briefKeys(w){ const r=readWord(w), a=zhParts(r[0]), b=zhParts(r[r.length-1]);
   return zhSort([...(a.i?KEYS_OF[a.i]:[]),...MED_KEYS[b.m],...(b.f?[b.f==='ㄝ'?'ㄜ':b.f]:[]),'˙']); }
-const BRIEF=new Map(), BRIEF_REV=new Map(), BRIEF_SKIP=[];
+const BRIEF=new Map(), BRIEF_REV=new Map();
 for(const w of [...BRIEF_WORDS.daily,...BRIEF_WORDS.court]){ const k=briefKeys(w), id=k.join(''), s=zhDecode(k);
-  if(BRIEF.has(id)||(s&&Z.syl.has(s)&&Z.read.get(Z.syl.get(s)[0][0])[0][0]===s)) BRIEF_SKIP.push(w+'×'+(BRIEF.get(id)||s)); else { BRIEF.set(id,w); BRIEF_REV.set(w,k); } }
+  if(!BRIEF.has(id)&&!(s&&Z.syl.has(s)&&Z.read.get(Z.syl.get(s)[0][0])[0][0]===s)){ BRIEF.set(id,w); BRIEF_REV.set(w,k); } }
 
 /* ───────── 5. 中文選字：找整句最順的組合 ───────── */
 function bestChars(items){ // items:[{syl,ch,fixed}]，直接改寫 ch
@@ -6257,7 +6258,7 @@ function bestChars(items){ // items:[{syl,ch,fixed}]，直接改寫 ch
     for(let L=1;L<=4&&i+L<=n;L++){ const seg=items.slice(i,i+L), l=L===1?Z.syl.get(seg[0].syl):Z.word.get(seg.map(x=>x.syl).join(' ')); 
       const hit=l?.find(([w])=>seg.every((x,j)=>!x.fixed||x.ch===[...w][j])) || (L===1?[seg[0].ch||seg[0].syl,-30]:null); if(!hit)continue;
       const s=best[i].s+hit[1]; if(!best[i+L]||s>best[i+L].s)best[i+L]={s,p:i,w:hit[0]}; } }
-  for(let k=n;k>0;k=best[k].p)[...best[k].w].forEach((c,j)=>{ if(best[k].p+j<k) items[best[k].p+j].ch=c; });
+  for(let k=n;k>0;k=best[k].p)[...best[k].w].forEach((c,j)=>{ if(best[k].p+j<k) Object.assign(items[best[k].p+j],{ch:c,head:!j}); });
 }
 function candidates(items,idx){ // 先列詞、再列單字
   const out=[]; for(let L=4;L>=2;L--){ const st=idx-L+1; if(st<0)continue; const seg=items.slice(st,idx+1); if(seg.some(x=>!x.syl))continue;
@@ -6273,10 +6274,10 @@ function enLookup(key){ const v=enGet(key); if(v!=null)return v;
     const b=enGet([...parts.slice(0,-1),enEncode(last.filter(x=>x!==s))].join('/')); if(b!=null&&!b.startsWith('{')) return b+suf; }
   return null; }
 function enPush(tr,stroke){ // tr: 已翻譯清單
-  for(let k=Math.min(tr.length,E.max);k>0;k--){ const tail=tr.slice(-k), key=[...tail.flatMap(t=>t.st),stroke].join('/'), v=enLookup(key);
+  for(let k=Math.min(tr.length,6);k>0;k--){ const tail=tr.slice(-k), key=[...tail.flatMap(t=>t.st),stroke].join('/'), v=enLookup(key);
     if(v!=null&&tail.every(t=>!t.nl)){ tr.splice(-k,k,{st:[...tail.flatMap(t=>t.st),stroke],out:v,old:tail}); return v; } }
   let v=enLookup(stroke); if(v==null) v=/^\d+$/.test(stroke)?`{&${stroke}}`:null;
-  tr.push({st:[stroke],out:v??stroke,raw:v==null,old:[]}); return v; }
+  tr.push({st:[stroke],out:v??stroke,old:[]}); return v; }
 function enUndo(tr){ const t=tr.pop(); if(t)tr.push(...t.old); return !!t; }
 function joinSuffix(w,suf){ const m=/([A-Za-z]+)$/.exec(w); if(!m||!/^(s|ed|ing|er|est)$/.test(suf))return w+suf; const x=m[1];
   if(suf==='s') return /(s|x|z|ch|sh)$/i.test(x)?w+'es':/[^aeiou]y$/i.test(x)?w.slice(0,-1)+'ies':w+'s';
@@ -6292,7 +6293,7 @@ function enRender(tr){ let t='',glue=true,cap=true,letter=false;
       const b=a.slice(1,-1);
       if(b==='.'||b==='?'||b==='!'){t+=b;cap=true;glue=false;letter=false;} else if(b===','||b===':'||b===';'){t+=b;glue=false;letter=false;}
       else if(b==='-|'){cap=true;} else if(b===''){glue=false;letter=false;} else if(b==='^'||b==='^^'){glue=true;} else if(b[0]==='&'){word(b.slice(1),false,true);}
-      else if(/^(PLOVER|MODE|#|>|<|\*|~)/.test(b)||b[0]==='#'){ if(/Return/.test(b)){t+='\n';glue=true;} }
+      else if(/^(PLOVER|MODE|#|>|<|\*|~)/.test(b)){ if(/Return/.test(b)){t+='\n';glue=true;} }
       else { const s=b[0]==='^',e=b.at(-1)==='^', c=b.replace(/^\^|\^$/g,''); if(s&&c){t=joinSuffix(t,c);glue=false;letter=false;} else word(c,s); if(e)glue=true; } } }
   return t; }
 const enPretty = v => v==null?null:v.replace(/\{([^{}]*)\}/g,(_,b,at)=>b==='-|'?'':b===''?'':b.replace(/^&/,'').replace(/^\^(?=.)/,at?'':'-').replace(/\^$/,'-')).trim()||'（格式指令）';
@@ -6300,58 +6301,58 @@ const enPretty = v => v==null?null:v.replace(/\{([^{}]*)\}/g,(_,b,at)=>b==='-|'?
 /* ───────── 7. 關卡 ───────── */
 const zk=(...a)=>a.map(s=>({show:s,keys:zhSort([...s])}));               // 直接指定按鍵
 const zs=str=>str.split(' ').map(s=>({show:s,keys:zhEncode(s)}));         // 注音音節
-const zc=str=>[...str].map((c,i,a)=>({show:c,sub:Z.read.get(c)[0][0],keys:zhEncode(Z.read.get(c)[0][0])}));
-const zp=list=>list.flatMap(w=>{ if(BRIEF_REV.has(w)) return [{show:w,sub:readWord(w).join(' '),keys:BRIEF_REV.get(w),brief:1}]; const r=readWord(w); return [...w].map((c,i)=>({show:c,sub:r[i],keys:zhEncode(r[i])})); });
+const zc=str=>[...str].map(c=>({show:c,sub:Z.read.get(c)[0][0],keys:zhEncode(Z.read.get(c)[0][0])}));
+const zp=list=>list.flatMap(w=>{ if(BRIEF_REV.has(w)) return [{show:w,sub:readWord(w).join(' '),keys:BRIEF_REV.get(w)}]; const r=readWord(w); return [...w].map((c,i)=>({show:c,sub:r[i],keys:zhEncode(r[i])})); });
 const zb=list=>zp(list.filter(w=>BRIEF_REV.has(w)));
 const ek=str=>str.split(' ').map(p=>{const [show,st]=p.split('=');return {show,sub:st&&st!==show?st:'',keys:enParse(st||show)};});
 const ew=str=>str.split('|').map(p=>{const [w,st]=p.split('=');const s=st||(enRev().get(w.toLowerCase())||[]).find(k=>!k.includes('/')); if(!s)throw Error('缺 '+w);return {show:w,sub:s,text:w,keys:enParse(s)};});
 const LESSONS={
  zh:[
-  {t:'單手鍵位',d:'一次一鍵，先記位置',l:[
+  {t:'單手鍵位',l:[
    ['左手上排','ㄅㄉㄍㄏ 由外往內，ㄋ 在食指內側',()=>zk('ㄅ','ㄉ','ㄍ','ㄏ','ㄋ')],
    ['左手中排','ㄗㄘㄙㄖ 是出現最多的一排',()=>zk('ㄗ','ㄘ','ㄙ','ㄖ','ㄌ')],
    ['左手下排','ㄇㄈ 用小指與無名指，ㄧㄨ 用左拇指',()=>zk('ㄇ','ㄈ','ㄧ','ㄨ')],
    ['右手上排','ㄞㄟㄠㄡ 連成一排，ㄚ 往內、ㄦ 往外',()=>zk('ㄚ','ㄞ','ㄟ','ㄠ','ㄡ','ㄦ')],
    ['右手中排','ㄢㄣㄤㄥ 是右手的家，ㄜ 往內、ㄛ 往外',()=>zk('ㄢ','ㄣ','ㄤ','ㄥ','ㄜ','ㄛ')],
    ['聲調','右拇指：ˊ ˋ；˙ 在中間。一聲不用按',()=>zk('ˊ','ˋ','˙')]]},
-  {t:'雙鍵和弦',d:'兩指同時按，組出其他注音',l:[
+  {t:'雙鍵和弦',l:[
    ['送氣 ㄆㄊㄎ','ㄅㄉㄍ 加 ㄏ，就變成 ㄆㄊㄎ',()=>zs('ㄆ ㄊ ㄎ')],
    ['捲舌 ㄓㄔㄕ','ㄗㄘㄙ 加 ㄖ，就變成 ㄓㄔㄕ',()=>zs('ㄓ ㄔ ㄕ')],
    ['ㄐㄑㄒ','ㄗㄘㄙ 遇到 ㄧ，自動變成 ㄐㄑㄒ',()=>zs('ㄐㄧ ㄑㄧ ㄒㄧ')],
    ['拇指雙鍵','ㄧ＋ㄨ＝ㄩ，ˊ＋ˋ＝ˇ',()=>[...zs('ㄩ ㄩˇ ㄧˇ ㄨˇ'),...zk('ˊˋ').map(x=>({...x,show:'ˇ'}))]],
    ['ㄧ 結合韻','左拇指 ㄧ 加右手韻母；ㄝ 和 ㄜ 同一鍵',()=>zs('ㄧㄚ ㄧㄝ ㄧㄠ ㄧㄡ ㄧㄢ ㄧㄣ ㄧㄤ ㄧㄥ')],
    ['ㄨ 結合韻','左拇指 ㄨ 加右手韻母',()=>zs('ㄨㄚ ㄨㄛ ㄨㄞ ㄨㄟ ㄨㄢ ㄨㄣ ㄨㄤ ㄨㄥ')]]},
-  {t:'一拍一字',d:'雙手一起按，一拍打出一個字',l:[
+  {t:'一拍一字',l:[
    ['一聲字','不用按聲調，最好上手',()=>zc('他天書中開心高花山生吃說')],
    ['高頻字 1','最常出現的字',()=>zc('的是我不在有人這大來')],
    ['高頻字 2','開始出現三聲與捲舌',()=>zc('你好可以會上到時要就')],
    ['大和弦','五到六鍵，最考驗鍵盤',()=>zc('想講選廣轉床強全雙兩')],
    ['短句：天氣','照順序打完整句',()=>zp(['今','天','天','氣','很','好','我','想','出','去','走','走']),1],
    ['短句：筆記','照順序打完整句',()=>zc('請你慢慢說我會把重點寫下來'),1]]},
-  {t:'簡碼',d:'首字聲母＋末字韻母＋˙，一拍一個詞',l:[
+  {t:'簡碼',l:[
    ['日常詞 1','例：因為＝ㄨㄟ＋˙',()=>zb(BRIEF_WORDS.daily.slice(0,14))],
    ['日常詞 2','例：謝謝＝ㄒ＋ㄧㄝ＋˙',()=>zb(BRIEF_WORDS.daily.slice(14))],
    ['法庭用語','例：法官＝ㄈ＋ㄨㄢ＋˙',()=>zb(BRIEF_WORDS.court)],
    ['混合短句','簡碼和單字交替',()=>zp(['我們','現在','開庭','請','證人','說','明']),1]]}],
  en:[
-  {t:'單手鍵位',d:'一次一鍵，先記位置',l:[
+  {t:'單手鍵位',l:[
    ['左手','兩排由外往內：S、TK、PW、HR',()=>ek('S-=S T-=T K-=K P-=P W-=W H-=H R-=R')],
    ['右手','兩排由內往外：FR、PB、LG、TS',()=>ek('-F -R -P -B -L -G -T -S')],
    ['右手外側','小指往外伸：D、Z',()=>ek('-T -S -D -Z')],
    ['拇指母音','左拇指 A O，右拇指 E U',()=>ek('A O E U *')]]},
-  {t:'雙鍵和弦',d:'缺少的字母用組合鍵湊',l:[
+  {t:'雙鍵和弦',l:[
    ['字首 1','左手兩鍵湊出 D B L F M',()=>ek('d=TK b=PW l=HR f=TP m=PH')],
    ['字首 2','n g y v 與 ch',()=>ek('n=TPH g=TKPW y=KWR v=SR ch=KH q=KW')],
    ['字尾','右手兩鍵湊出 n m k ch sh',()=>ek('-n=-PB -m=-PL -k=-BG -ch=-FP -sh=-RB -ng=-PBG')],
    ['短母音 i 與雙母音','E＋U＝短 i',()=>ek('i=EU aw=AU ow=OU oy=OEU')],
    ['長母音','長 a e i o u',()=>ek('ay=AEU ee=AOE eye=AOEU oh=OE oo=AO you=AOU')]]},
-  {t:'一拍一字',d:'字首＋母音＋字尾，一次按下',l:[
+  {t:'一拍一字',l:[
    ['短母音單字 1','三到四鍵',()=>ew('cat|hat|top|red|sit|cup|hot|pot|let|set')],
    ['短母音單字 2','加入雙鍵子音',()=>ew('dog|big|map|run|sun|ten|bed|leg|pen|net')],
    ['長母音單字','母音區一次按兩到四鍵',()=>ew('see|day|time|like|make|take|home|feel|light|night')],
    ['混合單字','字首字尾都是組合鍵',()=>ew('good|book|black|street|green|world|work|small|house|great')],
    ['短句','照順序打完整句',()=>ew('I|see|a=AEU|big|black|dog|run|down|the|green|street'),1]]},
-  {t:'簡碼',d:'常用字和片語的縮寫',l:[
+  {t:'簡碼',l:[
    ['最常用字','有些只要一鍵',()=>ew('the|of|and|to|in|that|it|is=S|for|with|you|have')],
    ['長字縮寫','只打關鍵音',()=>ew('because=PWAUS|people=PAOEPL|about=PW|something=S-G|question=KWE|government=TKPWOFT|information=TP-FGS|different=TKEUFRPBT|together=TOGT|experience=SPAOERPBS')],
    ['片語','好幾個字一拍完成',()=>ew("of the=-FT|in the=TPH-T|to the=TOT|on the=OPBT|for the=TP-RT|do you=TKOU|did you=TKU|I think=KWREUBG|as soon as=S-PBS|a lot of=HROEFLT")],
@@ -6420,7 +6421,7 @@ addEventListener('blur',()=>{ eng.reset(); T.held.clear(); });
 
 function describe(c){ // 目前按住的鍵 → 原始碼與預計輸出
   if(S.mode==='zh'){ const k=zhSort(c), raw=k.join(''), b=BRIEF.get(raw); if(b)return {raw,out:b}; const s=zhDecode(k); if(s==null)return {raw,out:null}; const l=Z.syl.get(s);
-    let out=l?l[0][0]:null; if(l&&viewNow()==='free'){const it=[...F.zh.slice(tailStart()),{syl:s}].map(x=>({...x}));bestChars(it);out=it.at(-1).ch;} return {raw,syl:s,out:out?`${s} ${out}`:s}; }
+    let out=l?l[0][0]:null; if(l&&viewNow()==='free'){const it=[...F.zh.slice(tailStart()),{syl:s}].map(x=>({...x}));bestChars(it);out=it.at(-1).ch;} return {raw,out:out?`${s} ${out}`:s}; }
   const raw=enEncode(c); let v=null; if(viewNow()==='free'){const tr=F.en.slice();v=enPush(tr,raw);}else v=enLookup(raw); return {raw,out:enPretty(v)}; }
 function preview(){ const c=[...eng.chord], raws=$$('[data-raw]'), outs=$$('[data-out]'); 
   if(!c.length){ const m=marks, t=viewNow()==='learn'&&(m.miss.length||m.extra.length)?[m.miss.length?'少按 '+m.miss.map(lab).join(' '):'',m.extra.length?'多按 '+m.extra.map(lab).join(' '):''].filter(Boolean).join('，'):''; raws.forEach(r=>r.innerHTML=t?`<span class="miss">${esc(t)}</span>`:''); outs.forEach(o=>o.textContent=''); return; }
@@ -6455,7 +6456,7 @@ function nextLesson(){ let [a,b]=S.at[S.mode]; if(++b>=LESSONS[S.mode][a].l.leng
 /* ───────── 13. 自由打字 ───────── */
 const ZH_PUNCT={Comma:'，',Period:'。',Slash:'？',BracketRight:'、',Backslash:'！'};
 const F={zh:[],en:[],tape:{zh:[],en:[]},stat:{zh:{n:0,ms:0,last:0},en:{n:0,ms:0,last:0}},sel:null,page:0,gid:0};
-const tailStart=()=>{let i=F.zh.length;while(i>0&&F.zh[i-1].syl&&F.zh.length-i<14)i--;return i;};
+const tailStart=()=>{let i=F.zh.length;while(i>0&&F.zh[i-1].syl&&(F.zh.length-i<14||F.zh[i]?.head===false))i--;return i;}; // 切點只落在詞的開頭，避免把詞切半後選錯字
 const rethink=()=>{const st=tailStart(),t=F.zh.slice(st);if(t.length)bestChars(t);};
 function freeStroke(c,t0){ const s=F.stat[S.mode], now=performance.now(); let out,raw,cols;
   if(S.mode==='zh'){ raw=c.join(''); const b=BRIEF.get(raw), syl=zhDecode(c); 
@@ -6482,8 +6483,8 @@ function drawFree(){ const t=$('#text'), txt=freeText();
 function onStroke(c,t0){ viewNow()==='free'?freeStroke(c,t0):lessonStroke(c,t0); }
 
 /* ───────── 14. 反查 ───────── */
-let hits=[], hitAt=0; 
-function look(){ const q=$('#q').value.trim(); hits=[]; hitAt=0; const rows=[]; const add=(b,i,keys)=>hits.push({b,i,keys})-1;
+let hits=[];
+function look(){ const q=$('#q').value.trim(); hits=[]; const rows=[]; const add=(b,i,keys)=>hits.push({b,i,keys})-1;
   if(q&&S.mode==='zh'){ const han=[...q].filter(c=>Z.read.has(c)).slice(0,24), w=han.join('');
     if(BRIEF_REV.has(w))rows.push(['簡碼',[add(w,BRIEF_REV.get(w).join(''),BRIEF_REV.get(w))]]);
     if(han.length===1)rows.push(['單字',Z.read.get(w).slice(0,5).map(([s])=>add(w,s,zhEncode(s)))]);
@@ -6491,7 +6492,7 @@ function look(){ const q=$('#q').value.trim(); hits=[]; hitAt=0; const rows=[]; 
   else if(q){ const rev=enRev(), one=x=>(rev.get(x.toLowerCase())||[]).slice().sort((a,b)=>a.split('/').length-b.split('/').length), whole=one(q), row=(lb,list)=>list.slice(0,4).forEach((k,n)=>rows.push([n?'':lb,k.split('/').map(p=>add('',p,enParse(p)||[]))]));
     if(whole.length)row(q,whole); else for(const w of q.split(/\s+/).slice(0,8)){const f=one(w);if(f.length)row(w,f.slice(0,1));} }
   $('#res').innerHTML=rows.map(([lb,ids])=>`<div class="row"><span${S.mode==='en'?' style="width:auto;min-width:72px;color:var(--text)"':''}>${esc(lb)}</span>${ids.map(i=>`<button class="hit" data-h="${i}">${hits[i].b?`<b>${esc(hits[i].b)}</b>`:''}<i>${esc(hits[i].i)}</i><small>${esc(capsOf(hits[i].keys))}</small></button>`).join('')}</div>`).join('')||(q?`<p class="muted">${S.mode==='zh'?'找不到這個字。請輸入中文字或詞。':`字典裡沒有「${esc(q)}」。${E.custom?'試試原形或別的拼法。':'內建約三千個常用字，可以從右上角選單匯入完整 Plover 字典。'}`}</p>`:`<p class="muted">${S.mode==='zh'?'輸入中文字或詞，鍵盤會亮起對應按鍵。例如：因為、廣場':'輸入英文單字，鍵盤會亮起對應按鍵。例如：because、in the'}</p>`); showHit(0); }
-function showHit(i){ hitAt=i; lookKeys=hits[i]?.keys||[]; $$('.hit').forEach(h=>h.setAttribute('aria-pressed',+h.dataset.h===i)); paint(); }
+function showHit(i){ lookKeys=hits[i]?.keys||[]; $$('.hit').forEach(h=>h.setAttribute('aria-pressed',+h.dataset.h===i)); paint(); }
 
 /* ───────── 15. 鍵盤檢測 ───────── */
 const T={held:new Set(),seen:new Set(),max:0,at:0,res:{},fail:0};
@@ -6528,8 +6529,8 @@ function rules(){ $('#rTitle').textContent=S.mode==='zh'?'中文和弦規則':'�
    <h3>標點與字尾</h3>${pairs([['.','TP-PL'],[',','KW-BG'],['?','H-F'],['!','TP-BG'],['-ing','-G'],['-ed','-D'],['-s','-S']])}`; }
 
 /* ───────── 17. 匯入字典（存在瀏覽器的 IndexedDB） ───────── */
-const idb=(mode,fn)=>new Promise((ok,no)=>{let r;try{r=indexedDB.open('steno-trainer',1);}catch(e){return no(e);} r.onupgradeneeded=()=>r.result.createObjectStore('d'); r.onerror=()=>no(r.error); r.onsuccess=()=>{const t=r.result.transaction('d',mode),q=fn(t.objectStore('d'));t.oncomplete=()=>{r.result.close();ok(q.result);};t.onerror=()=>no(t.error);};});
-function useDict(o){ E.custom=o?new Map(Object.entries(o)):null; E.rev=null; E.max=6; $('#mDict').textContent=o?`${E.custom.size.toLocaleString()} 筆`:`內建 ${E.map.size.toLocaleString()} 筆`; $('#mUnimport').hidden=!o; }
+const idb=(mode,fn)=>new Promise((ok,no)=>{let r;try{r=indexedDB.open('steno-trainer',1);}catch(e){return no(e);} r.onupgradeneeded=()=>r.result.createObjectStore('d'); r.onerror=()=>no(r.error); r.onsuccess=()=>{const t=r.result.transaction('d',mode),q=fn(t.objectStore('d'));t.oncomplete=()=>{r.result.close();ok(q.result);};t.onabort=()=>no(t.error);};});
+function useDict(o){ E.custom=o?new Map(Object.entries(o)):null; E.rev=null; $('#mDict').textContent=o?`${E.custom.size.toLocaleString()} 筆`:`內建 ${E.map.size.toLocaleString()} 筆`; $('#mUnimport').hidden=!o; }
 async function importDict(f){ let o; try{o=JSON.parse(await f.text());}catch{return toast('讀不懂這個檔案。請選 Plover 的 main.json');}
   const es=o&&typeof o==='object'&&!Array.isArray(o)?Object.entries(o).filter(([k,v])=>typeof v==='string'&&/^[#STKPWHRAO*EUFBLGDZ0-9\/-]+$/.test(k)):[]; if(!es.length)return toast('檔案裡沒有速記字典。請選 Plover 的 main.json');
   o=Object.fromEntries(es); useDict(o); try{await idb('readwrite',s=>s.put(o,'dict'));toast(`已匯入 ${es.length.toLocaleString()} 筆`);}catch{toast('已匯入，但瀏覽器不讓儲存，重新整理後要再匯入一次');} look(); }
@@ -6539,11 +6540,12 @@ function hint(){ const h=$('#hint'); h.classList.toggle('warn',eng.paused); h.te
 function render(){ document.documentElement.dataset.theme=S.theme; const v=viewNow(); $('#vLearn').hidden=v!=='learn'; $('#vFree').hidden=v!=='free'; $('#vLook').hidden=v!=='look';
   $$('[data-view]').forEach(b=>b.dataset.view===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')); $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode)); $$('[data-input]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.input===S.input));
   $$('[data-tg]').forEach(b=>b.setAttribute('aria-checked',S[b.dataset.tg])); $('#mSound').setAttribute('aria-checked',S.sound); $('#q').placeholder=S.mode==='zh'?'輸入中文字或詞':'輸入英文單字'; hint(); drawKb(); paint(); }
-function go(){ eng.reset(); save(); render(); if(viewNow()==='learn')startLesson(); if(viewNow()==='free')drawFree(); if(viewNow()==='look'){look(); if(!phone.matches)$('#q').focus();} }
-let clearT; function toggleMore(on){ $('#more').hidden=!on; $('#bMore').setAttribute('aria-expanded',on); $('#mClear span').textContent='清除練習紀錄'; delete $('#mClear').dataset.sure; if(!on&&$('#more').contains(document.activeElement))$('#bMore').focus(); }
+function go(){ marks={miss:[],extra:[]}; eng.reset(); save(); render(); if(viewNow()==='learn')startLesson(); if(viewNow()==='free')drawFree(); if(viewNow()==='look'){look(); if(!phone.matches)$('#q').focus();} }
+function toggleMore(on){ $('#more').hidden=!on; $('#bMore').setAttribute('aria-expanded',on); $('#mClear span').textContent='清除練習紀錄'; delete $('#mClear').dataset.sure; if(!on&&$('#more').contains(document.activeElement))$('#bMore').focus(); }
 document.addEventListener('click',e=>{ const b=e.target.closest('button,[data-i]'); if(!$('#more').hidden&&!e.target.closest('.tools'))toggleMore(false);
   if(e.target.matches('dialog'))e.target.close(); if(!b)return; const d=b.dataset;
-  if(d.view){S.view=d.view;go();} else if(d.mode){ if(S.mode!==d.mode){S.mode=d.mode;lookKeys=[];marks={miss:[],extra:[]};F.sel=null;F.page=0;$('#q').value='';go();} } else if(d.input){S.input=d.input;save();eng.reset();render();}
+  if(e.detail>0&&document.activeElement?.matches('button'))document.activeElement.blur(); // 要在開彈窗前，否則關閉後焦點回到按鈕，會搶走空白鍵
+  if(d.view){S.view=d.view;go();} else if(d.mode){ if(S.mode!==d.mode){S.mode=d.mode;lookKeys=[];F.sel=null;F.page=0;$('#q').value='';go();} } else if(d.input){S.input=d.input;save();eng.reset();render();}
   else if(d.tg){S[d.tg]=!S[d.tg];save();render();} else if(d.st){S.at[S.mode]=[+d.st,0];save();startLesson();} else if(d.le){S.at[S.mode][1]=+d.le;save();startLesson();}
   else if(d.c)pickCand(+d.c); else if(d.i){F.sel=F.sel===+d.i?null:+d.i;F.page=0;drawFree();} else if(d.h)showHit(+d.h); else if(d.t){T.at=+d.t;T.fail=0;delete T.res[SETS[T.at][0]];$('#tMsg').textContent='';drawTest();}
   else if(d.use){S.input=d.use;save();$('#dTest').close();render();} else if('close' in d)b.closest('dialog').close();
@@ -6553,8 +6555,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('button,[data-i]
     case 'mSound':S.sound=!S.sound;save();render();beep('done');break; case 'mImport':$('#fDict').click();break; case 'mUnimport':useDict(null);idb('readwrite',s=>s.delete('dict')).catch(()=>{});toast('已改回內建字典');look();break;
     case 'mClear':if(!d.sure){d.sure=1;b.querySelector('span').textContent='再按一次，確定清除';}else{S.best={};save();toggleMore(false);drawTabs();toast('練習紀錄已清除');}break;
     case 'bCopy':navigator.clipboard?.writeText(freeText()).then(()=>toast('已複製'),()=>toast('無法複製，請直接選取文字'))??toast('無法複製，請直接選取文字');break;
-    case 'bWipe':F[S.mode]=[];F.tape[S.mode]=[];F.stat[S.mode]={n:0,ms:0,last:0};F.sel=null;drawFree();break; }
-  if(e.detail>0&&document.activeElement?.matches('button'))document.activeElement.blur(); });
+    case 'bWipe':F[S.mode]=[];F.tape[S.mode]=[];F.stat[S.mode]={n:0,ms:0,last:0};F.sel=null;drawFree();break; } });
 $('#q').addEventListener('input',look); $('#fDict').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';toggleMore(false);if(f)importDict(f);});
 phone.addEventListener('change',go);
 useDict(null); go(); idb('readonly',s=>s.get('dict')).then(o=>{if(o){useDict(o);if(viewNow()==='look')look();}}).catch(()=>{});
