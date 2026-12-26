@@ -1,0 +1,6550 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>和弦速記 Steno Trainer</title>
+<meta name="description" content="用一般鍵盤練習中文注音與英文 Plover 速記">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23476B82'/%3E%3Cg fill='%23fff'%3E%3Crect x='6' y='8' width='5' height='11' rx='1.5'/%3E%3Crect x='13.5' y='8' width='5' height='11' rx='1.5'/%3E%3Crect x='21' y='8' width='5' height='11' rx='1.5'/%3E%3Crect x='10' y='21.5' width='12' height='3.5' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+<style>:root{ /* 顏色、間距、圓角都集中在這裡改 */
+  --bg:#F7F6F2;--surface:#FFFEFB;--sunk:#ECEAE3;--line:#DDDAD1;--line-2:#918D82;--text:#232220;--text-2:#5F5C55;--text-3:#716E66;
+  --accent:#476B82;--accent-soft:#D9E4EB;--accent-line:#6F92A8;--accent-ink:#FFFFFF;--accent-text:#3B5C72;--bad:#A8492F;--bad-soft:#F4E0D8;
+  --cap-edge:#CFCBC0;--overlay:rgba(35,34,32,.38);--shadow:0 12px 32px -12px rgba(35,34,32,.28);
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+  --r-s:6px;--r-m:9px;--r-l:16px;
+  --f1:12px;--f2:14px;--f3:16px;--f4:22px;--f5:clamp(56px,9vh,88px);
+  --fast:90ms;--base:180ms;--ease:cubic-bezier(.2,.8,.2,1);
+  --z-pop:200;--z-toast:500;
+  --sans:Inter,"SF Pro Text","Taipei Sans TC","PingFang TC",-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --zh:"Taipei Sans TC","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,"PingFang TC","Noto Sans TC","Noto Sans CJK TC",monospace;
+  --k:min(66px,calc((100vw - 32px)/12.6));--kh:clamp(40px,7vh,60px);
+}
+[data-theme=dark]{--bg:#1A1A1A;--surface:#242424;--sunk:#121212;--line:#363635;--line-2:#7E7B75;--text:#E9E6DF;--text-2:#B3AFA6;--text-3:#9A968D;
+  --accent:#8FB2C8;--accent-soft:#2A3B46;--accent-line:#5F8499;--accent-ink:#14202A;--accent-text:#A6C6DA;--bad:#E69A80;--bad-soft:#43291F;--cap-edge:#0E0E0E;--overlay:rgba(0,0,0,.55);--shadow:0 12px 32px -12px rgba(0,0,0,.7);color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--bg);color:var(--text);font:var(--f2)/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:var(--s1) var(--s3);min-height:32px;border-radius:var(--r-s);transition:background-color var(--base),color var(--base)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover){button:hover{background:var(--sunk)}}
+svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+svg .fill{fill:currentColor;stroke:none}
+.muted{color:var(--text-2)}
+
+/* 頂列 */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:var(--s3) var(--s5)}
+.views{display:flex;gap:var(--s1);margin-left:calc(-1*var(--s3))}
+.views button{color:var(--text-2)} .views button[aria-current=page]{color:var(--text);font-weight:600}
+.tools{justify-self:end;display:flex;align-items:center;gap:var(--s1);position:relative;margin-right:calc(-1*var(--s2));color:var(--text-2)}
+.ico{padding:6px;min-width:32px}
+.seg{display:inline-flex;background:var(--sunk);border-radius:var(--r-m);padding:3px}
+.seg button{min-height:28px;color:var(--text-2);white-space:nowrap} .seg button[aria-pressed=true]{background:var(--surface);color:var(--text);font-weight:600}
+.mode button{min-width:84px}
+.pop{position:absolute;right:0;top:calc(100% + var(--s2));z-index:var(--z-pop);width:260px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--shadow);padding:var(--s1);color:var(--text)}
+.pop button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:40px;text-align:left}
+.pop em{font-style:normal;color:var(--text-3);font-size:var(--f1)}
+.sw{display:inline-block;width:28px;height:16px;border-radius:8px;background:var(--line-2);position:relative;flex:none;transition:background-color var(--base)}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--surface);transition:transform var(--base) var(--ease)}
+[aria-checked=true] .sw{background:var(--accent)} [aria-checked=true] .sw::after{transform:translateX(12px)}
+
+/* 課程 */
+main{padding:0 var(--s5);display:grid;min-width:0} main>section{width:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;min-width:0}
+.stages{display:flex;gap:var(--s5);justify-content:center;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.stages button{padding:var(--s2) 0;border-radius:0;color:var(--text-2);border-bottom:2px solid transparent;margin-bottom:-1px;background:none}
+.stages button span{font-variant-numeric:tabular-nums;margin-right:6px;color:var(--text-3)}
+.stages button[aria-current=true]{color:var(--text);font-weight:600;border-color:var(--accent)}
+.lessons{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s1);padding-top:var(--s3)}
+.lessons button{color:var(--text-2);display:flex;align-items:baseline;gap:6px}
+.lessons button small{font-size:var(--f1);color:var(--text-3);font-variant-numeric:tabular-nums}
+.lessons button[aria-current=true]{background:var(--accent-soft);color:var(--accent-text);font-weight:600} .lessons button[aria-current=true] small{color:var(--accent-text);font-weight:400}
+.board{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--s4) 0;gap:var(--s3);min-width:0}
+.strip{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--s6);width:100%;font-family:var(--zh);white-space:nowrap}
+.prev,.next{display:flex;gap:var(--s5);font-size:var(--f4);color:var(--line-2);overflow:hidden}
+.prev{justify-content:flex-end;opacity:.6} .next{mask-image:linear-gradient(to right,#000 72%,transparent)}
+.cur{display:flex;flex-direction:column;align-items:center}
+.cur b{font-size:var(--f5);line-height:1.15;font-weight:600;letter-spacing:.01em}
+.cur b.long{font-size:calc(var(--f5)*.72)}
+.cur small{font:var(--f3)/1.5 var(--mono);color:var(--text-2);min-height:24px}
+.live{display:flex;align-items:baseline;justify-content:center;gap:var(--s4);min-height:44px;font-size:var(--f4);width:100%}
+.raw{font-family:var(--mono);letter-spacing:.06em;color:var(--text-2)} .out{font-weight:600;color:var(--accent-text)}
+.live .miss{color:var(--bad);font-weight:400;font-size:var(--f3);font-family:var(--sans);letter-spacing:0}
+.bar{width:220px;height:3px;border-radius:2px;background:var(--line);overflow:hidden} .bar i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform var(--base) var(--ease)}
+.tip{color:var(--text-2);text-align:center}
+.done .nums{display:flex;gap:var(--s7);text-align:center} .nums b{display:block;font-size:40px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums} .nums span{color:var(--text-2)}
+.acts{display:flex;gap:var(--s2);margin-top:var(--s3)} .acts button{min-height:40px;padding:0 var(--s4)} .acts kbd{font:var(--f1) var(--sans);opacity:.8;margin-left:var(--s2)}
+.pri{background:var(--accent);color:var(--accent-ink);font-weight:600} @media(hover:hover){.pri:hover{background:var(--accent-text)}}
+
+/* 自由打字：右邊是速記機的紙帶 */
+.freewrap{flex:1;display:grid;grid-template-columns:1fr 280px;gap:var(--s5);padding-top:var(--s3);min-height:220px}
+.paper{display:flex;flex-direction:column;min-width:0}
+.text{flex:1 1 0;min-height:130px;overflow-y:auto;font:var(--f4)/1.75 var(--zh);white-space:pre-wrap;overflow-wrap:anywhere;padding:var(--s2) 0}
+.text .c{cursor:pointer;border-radius:3px} .text .sel{background:var(--accent-soft);color:var(--accent-text)}
+.text .cr{display:inline-block;width:2px;height:1.15em;background:var(--accent);vertical-align:-.2em;margin-left:1px} .text .ph{color:var(--text-3);font-size:var(--f3)}
+.cands{display:flex;flex-wrap:wrap;gap:2px;min-height:36px;font-family:var(--zh)} .cands button{font-size:var(--f3);padding:2px var(--s2)} .cands small{color:var(--text-3);font-size:var(--f1);margin-right:4px}
+.tape{position:relative;flex:1 1 0;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-bottom-style:dashed;border-radius:var(--r-s) var(--r-s) 0 0;padding:var(--s2) var(--s3);display:flex;flex-direction:column;justify-content:flex-end;font:var(--f1)/1.75 var(--mono);height:0;min-height:100%}
+.tape div{display:flex;justify-content:space-between;gap:var(--s3);white-space:pre} .tape span{color:var(--text-2)} .tape em{font-style:normal;overflow:hidden;text-overflow:ellipsis;font-family:var(--zh)} .tape p{color:var(--text-3);font-family:var(--sans);margin:auto}
+.live.left{justify-content:flex-start;align-items:center;flex-wrap:wrap} .stats{margin-left:auto;font-size:var(--f2);color:var(--text-2);font-variant-numeric:tabular-nums} .lnk{font-size:var(--f2);color:var(--text-2)}
+
+/* 反查 */
+#vLook{max-width:640px;padding-top:var(--s5);gap:var(--s4)}
+#q{width:100%;font:var(--f4)/1.4 var(--zh);padding:var(--s3) var(--s4);border:1px solid var(--line-2);border-radius:var(--r-m);background:var(--surface);appearance:none}
+.res{display:flex;flex-direction:column;gap:var(--s4)} .res .row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center} .res .row>span{color:var(--text-3);width:44px;flex:none}
+.hit{border:1px solid var(--line);background:var(--surface);display:flex;gap:var(--s2);align-items:center;min-height:44px;padding:var(--s1) var(--s3);border-radius:var(--r-m)}
+.hit b{font:600 var(--f4)/1.3 var(--zh)} .hit i{font:normal var(--f2) var(--mono);color:var(--text-2)} .hit small{font:var(--f1) var(--mono);color:var(--text-3)}
+.hit[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)} .hit[aria-pressed=true] :is(i,small){color:var(--accent-text)}
+
+/* 速記鍵盤 */
+footer{padding:var(--s2) var(--s4) var(--s3);display:flex;flex-direction:column;align-items:center;gap:var(--s3);min-width:0}
+.kb{display:grid;grid-template-columns:repeat(12,var(--k));justify-content:center}
+.key{position:relative;margin:2.5px;height:calc(var(--kh) - 5px);border-radius:var(--r-s);background:var(--surface);border:1px solid var(--line);border-bottom:3px solid var(--cap-edge);display:grid;place-items:center;font:500 20px/1 var(--zh);transition:background-color var(--fast),transform var(--fast),border-color var(--fast);user-select:none;cursor:default}
+.en .key{font-family:var(--sans)}
+.key.tall{height:calc(var(--kh)*2 - 5px)} .key.thumb{margin-top:10px} .key.numb{height:22px;font-size:var(--f1)}
+.key small{position:absolute;right:5px;top:4px;font:var(--f1)/1 var(--sans);color:var(--text-3)} .key.tall small{line-height:1.3;text-align:right;white-space:pre}
+.nocaps .key small{visibility:hidden}
+.key.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-text)} .key.on small{color:var(--accent-text)}
+.key.down{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);transform:translateY(2px);border-bottom-width:1px;height:calc(var(--kh) - 7px)} .key.tall.down{height:calc(var(--kh)*2 - 7px)} .key.numb.down{height:20px} .key.down small{color:var(--accent-ink)}
+.key.miss{border:2px dashed var(--bad);color:var(--bad)} .key.extra{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)} .key:is(.miss,.extra) small{color:var(--bad)}
+.kbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:min(100%,calc(var(--k)*12));color:var(--text-2);gap:var(--s3)} .kbar .seg{justify-self:start} .tg{justify-self:end;display:flex} .tg button{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2);white-space:nowrap}
+.hint{color:var(--text-2);text-align:center} .hint.warn{color:var(--bad)}
+
+/* 彈窗 */
+dialog{border:0;border-radius:var(--r-l);background:var(--surface);color:var(--text);width:min(720px,calc(100vw - 32px));max-height:calc(100dvh - 48px);margin:auto;padding:0;box-shadow:var(--shadow);overflow:auto}
+dialog::backdrop{background:var(--overlay)}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:var(--s4) var(--s5) 0} .dhead h2{font-size:var(--f4);font-weight:600} .dbody{padding:var(--s3) var(--s5) var(--s5)}
+.dbody h3{font-size:var(--f3);font-weight:600;margin:var(--s5) 0 var(--s2)} .dbody h3:first-child{margin-top:0}
+.pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 var(--s5)} .pairs div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0} .pairs b{font:600 var(--f3) var(--zh)} .pairs span{font-family:var(--mono);color:var(--text-2)}
+.tnum{display:flex;gap:var(--s6);align-items:center;margin-bottom:var(--s4)} .tnum b{display:block;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums} .tnum span{color:var(--text-2)} .tnum p{flex:1;min-height:44px;display:flex;align-items:center}
+.mini{display:flex;flex-direction:column;gap:4px;align-items:center;margin-bottom:var(--s4)} .mini div{display:flex;gap:4px} .mini i{width:34px;height:30px;border-radius:5px;background:var(--sunk);display:grid;place-items:center;font:normal var(--f1) var(--sans);color:var(--text-2)} .mini i.sp{width:200px} .mini i.want{box-shadow:inset 0 0 0 1.5px var(--accent)} .mini i.lit{background:var(--accent);color:var(--accent-ink)}
+.tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:var(--s2);margin-top:var(--s3)} .tests button{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s2);align-items:center;text-align:left;border:1px solid var(--line);min-height:44px} .tests b{font-family:var(--zh)} .tests span{font:var(--f1) var(--mono);color:var(--text-2)} .tests em{font-style:normal;font-size:var(--f1);color:var(--text-2)} .tests .ok em{color:var(--accent-text);font-weight:600} .tests .no em{color:var(--bad);font-weight:600} .tests [aria-current=true]{border-color:var(--accent);background:var(--accent-soft)}
+.tend{display:flex;gap:var(--s3);align-items:center;margin-top:var(--s4);min-height:40px} .tend button{min-height:40px;padding:0 var(--s4)}
+.toast{position:fixed;left:50%;top:60px;translate:-50% 0;z-index:var(--z-toast);background:var(--text);color:var(--bg);padding:var(--s2) var(--s4);border-radius:var(--r-m);opacity:0;pointer-events:none;transition:opacity var(--base);max-width:calc(100vw - 32px)} .toast.show{opacity:1}
+
+@media(max-width:900px){.freewrap{grid-template-columns:1fr 200px}.next>:nth-child(n+4),.prev>:first-child:nth-last-child(2){display:none}.hint{display:none}.kbar{grid-template-columns:auto auto;justify-content:space-between}}
+@media(max-width:719px){ /* 手機：只留反查與鍵位圖 */
+  .kb-only,.views{display:none}.top{grid-template-columns:auto 1fr;padding:var(--s3) var(--s4)}.mode button{min-width:68px;min-height:38px}.tools button{min-height:44px;min-width:44px}
+  main{padding:0 var(--s4)}#vLook{padding-top:var(--s2)}#q{font-size:18px}.key{font-size:15px;margin:1.5px;height:calc(var(--kh) - 3px)}.key.tall{height:calc(var(--kh)*2 - 3px)}.key small{right:2px;top:2px;font-size:10px}footer{padding:var(--s2) var(--s2) var(--s4)}:root{--k:calc((100vw - 16px)/12);--kh:50px}.pop button{min-height:44px}.dbody{padding:var(--s3) var(--s4) var(--s5)}.dhead{padding:var(--s3) var(--s4) 0}}
+@media(max-height:720px) and (min-width:720px){.top{padding:var(--s2) var(--s5)}.board{padding:var(--s2) 0;gap:var(--s2)}.lessons{padding-top:var(--s2)}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition-duration:1ms!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <nav class="views" aria-label="功能">
+    <button data-view="learn">課程</button><button data-view="free">自由打字</button><button data-view="look">反查</button>
+  </nav>
+  <div class="seg mode" role="group" aria-label="速記系統"><button data-mode="zh">中文</button><button data-mode="en">English</button></div>
+  <div class="tools">
+    <button id="bRules">規則</button><button id="bTest" class="kb-only">鍵盤檢測</button>
+    <button id="bTheme" class="ico" aria-label="切換深淺色" title="切換深淺色"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" class="fill"/></svg></button>
+    <button id="bMore" class="ico" aria-label="更多設定" title="更多設定" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 20 20"><g class="fill"><circle cx="4.5" cy="10" r="1.4"/><circle cx="10" cy="10" r="1.4"/><circle cx="15.5" cy="10" r="1.4"/></g></svg></button>
+    <div id="more" class="pop" hidden>
+      <button id="mSound" role="switch"><span>按鍵音效</span><i class="sw"></i></button>
+      <button id="mImport"><span>匯入 Plover 字典</span><em id="mDict"></em></button>
+      <button id="mUnimport" hidden><span>移除匯入的字典</span></button>
+      <button id="mClear"><span>清除練習紀錄</span></button>
+      <input type="file" id="fDict" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="vLearn">
+    <div class="stages" id="stages"></div>
+    <div class="lessons" id="lessons"></div>
+    <div class="board" id="board">
+      <div class="strip"><div class="prev" id="prev"></div><div class="cur"><b id="cur"></b><small id="sub"></small></div><div class="next" id="next"></div></div>
+      <div class="live"><span class="raw" data-raw></span><span class="out" data-out></span></div>
+      <div class="bar"><i id="bar"></i></div>
+      <p class="tip" id="tip"></p>
+    </div>
+    <div class="board done" id="done" hidden></div>
+  </section>
+
+  <section id="vFree" hidden>
+    <div class="freewrap">
+      <div class="paper"><div class="text" id="text" aria-label="輸出文字"></div><div class="cands" id="cands"></div></div>
+      <div class="tape" id="tape" aria-label="筆畫紀錄"></div>
+    </div>
+    <div class="live left"><span class="raw" data-raw></span><span class="out" data-out></span>
+      <span class="stats" id="stats"></span><button class="lnk" id="bCopy">複製</button><button class="lnk" id="bWipe">清空</button></div>
+  </section>
+
+  <section id="vLook" hidden>
+    <input id="q" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="反查">
+    <div id="res" class="res"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="kb" id="kb"></div>
+  <div class="kbar kb-only">
+    <div class="seg" role="group" aria-label="輸入方式"><button data-input="chord" title="所有鍵放開才送出">同時按</button><button data-input="step" title="一鍵一鍵按，空白鍵送出">逐鍵</button></div>
+    <span id="hint" class="hint"></span>
+    <span class="tg"><button data-tg="glow" role="switch"><i class="sw"></i>亮鍵提示</button><button data-tg="caps" role="switch"><i class="sw"></i>鍵位字母</button></span>
+  </div>
+</footer>
+
+<dialog id="dRules"><div class="dhead"><h2 id="rTitle"></h2><button class="ico" data-close aria-label="關閉"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div><div class="dbody" id="rBody"></div></dialog>
+<dialog id="dTest"><div class="dhead"><h2>鍵盤檢測</h2><button class="ico" data-close aria-label="關閉"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div><div class="dbody">
+  <div class="tnum"><div><b id="tNow">0</b><span>目前按住</span></div><div><b id="tMax">0</b><span>同時最多</span></div><p id="tMsg"></p></div>
+  <div class="mini" id="mini"></div>
+  <p class="muted">依序同時按住每一組，再全部放開。全都通過，就能放心用「同時按」。</p>
+  <div class="tests" id="tests"></div>
+  <div class="tend" id="tEnd"></div>
+</div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+/* 字典來源：中文詞頻取自小麥注音 McBopomofo（MIT License, Copyright (c) 2011-2026 Mengjuei Hsieh et al.）；
+   英文筆畫整理自 Plover 與 Typey Type 的開源字典（Open Steno Project，Plover 為 GPL v2+）。 */
+const DATA={
+ZC:`ㄉㄜ˙ 的z得r地e
+ㄉㄧˋ 地s第q的p弟l帝j遞h締g蒂g諦c棣a娣9旳6杕6玓4睇3禘2碲1
+ㄉㄧˊ 的k敵i迪h笛e狄d滌b嘀8翟7荻7嫡5苖2蹢1覿1犒1
+ㄕˋ 是w事r市r式q示p視p世p士o識n試n勢m適m室m釋l氏j飾j逝g誓f仕e侍d嗜d拭c噬c柿b恃9筮9舐7軾7弒7媞6奭4螫4豉4跩3使1貰1鯷0
+ㄧ 一u醫o依n衣k伊kㄧd壹c漪a猗8咿8揖7噫7銥6鷖5禕4黟2欹1
+ㄧˋ 一s意q議p義o易n藝n益m異m億l亦l譯k憶j役i疫i抑h液h毅h翼g逸g裔f溢e奕e誼d曳c懿c翌b繹b艾b邑b挹b熠a屹a蜴a臆9軼9翊9俋9驛9弋9羿9佚9腋8翳8詣8埸8囈7肄7刈7薏6縊6悒6弈6佾6蓺5斁5掖5懌4仡4衣3浥2饐1鐿1鎰1瘞1殪1嫕1勩1乂0
+ㄧˊ 一s移l疑l宜l遺k儀j怡i誼f夷f姨e胰c頤b蛇a咦9羡9貽9沂8飴7痍7詒5衪4圯4迻2洟2迤2鈶1桋1彞1嶷1呲1
+ㄅㄨˋ 不u部r步n布n佈j怖h簿e埠c蔀4鈽1
+ㄅㄨˊ 不t
+ㄧㄡˇ 有v友o黝a莠7酉7牖5槱1
+ㄧㄡˋ 又p右l幼j誘h佑e祐b釉b柚9宥9囿9莠7鈾7鼬6侑3有1迶1卣1
+ㄗㄞˋ 在v再p載i
+ㄨㄛˇ 我v
+ㄖㄣˊ 人v仁k壬9紝7任3
+ㄓㄜˋ 這u蔗c浙c鷓6宅1柘1
+ㄌㄜ˙ 了u
+ㄌㄧㄠˇ 了n瞭j蓼3暸2
+ㄍㄜˋ 個t各q箇a鉻7
+ㄍㄜ˙ 個r
+ㄧˇ 以u已q椅h矣g乙g蟻e倚e尾d苡5迤5旖3螘1艤1礒1檥1扡1
+ㄏㄨㄟˇ 會i毀i悔g虫9燬8誨8虺5賄1譭1
+ㄏㄨㄟˋ 會u慧k惠j匯j繪i彙g賄f蕙f彗e諱e卉d晦c穢a薈a喙a燴9誨8嘒6詴6翽4篲3濊2潰1
+ㄎㄨㄞˋ 快o塊l會g筷c檜c膾9劊8儈5噲4獪1
+ㄉㄚˋ 大u
+ㄉㄞˋ 代q帶o待m袋j貸i戴i黛c怠c大c殆c岱b迨8玳7逮6紿1
+ㄨㄟˋ 為t位q未o味m衛m謂l胃h慰h偽g魏f畏f蔚f餵e尉b喂b渭9蝟6亹4遺4穌3
+ㄨㄟˊ 為q維m圍l微l危k違k唯k惟g韋e薇e巍b帷a桅8囗8闈8幃4嵬3濰1溦1
+ㄌㄞˋ 賴k睞d瀨b籟a癩6賚4來1
+ㄌㄞˊ 來u萊h徠9錸6騋1棶1崍1
+ㄧㄠ 要m邀k腰h妖d喲c么b夭b吆9喓4葽1
+ㄧㄠˋ 要t藥m耀h鑰d曜c燿7葯7樂6鷂6拗5
+ㄓㄨㄥ 中t終m鐘k忠j鍾i衷f螽9盅8柊1忪1
+ㄓㄨㄥˋ 重q眾o中l種i仲h尰1
+ㄍㄨㄛˊ 國t幗6馘4摑4虢1
+ㄊㄚ 他t她p它p牠k塌d祂a褟2
+ㄉㄠˋ 到t道q倒j盜i蹈h稻h悼c翿2纛1導1
+ㄐㄧㄡˋ 就t究p舊l救l鷲f舅e咎c臼b疚b柩5捄4廄4
+ㄇㄣˊ 們p門o捫7穈2鍆1
+ㄇㄣ˙ 們t
+ㄕㄤˇ 賞k上b晌a
+ㄕㄤˋ 上t尚k
+ㄎㄜˇ 可t渴f坷a堁1哿1
+ㄎㄜˋ 客n課n克n刻l喀b剋a嗑9恪8可6溘4緙2
+ㄧㄝˇ 也t野l冶c
+ㄋㄧㄢˊ 年t黏g粘c拈8哖1
+ㄕˊ 時t十s實r食n石m拾g蝕f鰣8什6蒔6湜3寔2碩1塒1提1射1
+ㄕㄥ 生t聲o升m昇i牲h勝f笙d甥8陞7泩2
+ㄔㄨ 出t初m齣f
+ㄒㄩㄝˊ 學t穴7斈4踅3鷽1壆1
+ㄒㄧㄠˊ 洨7學1
+ㄋㄥˊ 能s
+ㄓ 之s知q支n織m隻l枝i肢g芝g汁g脂g蜘c吱b祗9氏7ㄓ6胝5枳4梔2祇2只1鴟1跖1
+ㄊㄞˊ 台s抬h颱h檯e苔b跆9邰8鮐1
+ㄉㄨㄟˋ 對s隊n兌f懟7
+ㄔㄥˊ 成s程p城m承l呈k誠j乘i懲g澄f橙c埕c丞9晟9盛8裎6澂5塍3棖2鋮1酲1
+ㄉㄨㄛ 多s朵d哆8掇1
+ㄉㄨㄛˊ 奪i多g鐸a掇3
+ㄩㄥˋ 用s佣c
+ㄍㄨㄛˋ 過s
+ㄙㄨㄛˇ 所s索k鎖i瑣e嗩b
+ㄍㄨ 家l估k孤h姑h辜f菇e咕d鈷9箍8沽8呱7鴣5觚4酤2蛄1罛1痼1
+ㄐㄧㄚ 家s加q佳k嘉j傢e茄c迦a珈a枷9伽8鎵7葭5袈4痂4夾2
+ㄉㄡ 都r兜c
+ㄉㄨ 都o督j嘟c闍3
+ㄕㄨㄛ 說s
+ㄕㄨㄟˋ 稅l睡k說h蛻1帨1
+ㄩㄝˋ 月q越n樂l閱j躍i悅g岳e粵a嶽9玥6鉞5籥4趯4曜3耀2說2軏1禴1刖1鑰1
+ㄉㄧ˙ 弟h地b
+ㄏㄡˋ 後s候p厚j后h逅8鱟5
+ㄉㄜˊ 得p德n淂1
+ㄉㄟˇ 得e
+ㄦˊ 而s兒n鴯1荋1
+ㄗˋ 自s字o漬b恣b孳1胾1
+ㄗㄨㄛˋ 作s做q座m坐l鑿9祚7酢7柞6怍4阼1
+ㄗㄨㄛˊ 昨m作7
+ㄗㄨㄛ 作2
+ㄨ 屋l污j烏j汙e巫d嗚cㄨa鄔6誣5鎢4於1惡1洿1杇1
+ㄩˊ 於s魚l餘l漁j于h余h愉g娛g瑜g逾f愚f輿e虞d隅b渝a俞a榆a覦a予9腴9踰9畬8妤8揄7臾7盂7諛6旟5竽4歟4崳4禺3雩2褕1蝓1窬1瘐1楰1
+ㄏㄤˋ 行9沆2
+ㄏㄤˊ 行n航l杭d吭6頏4桁1
+ㄒㄧㄥˋ 性q興l幸k姓k行e杏d倖c悻7荇3
+ㄒㄧㄥˊ 行r形o型o刑j邢7陘1鉶1濴1
+ㄒㄧㄚˋ 下s夏k嚇g廈d罅4暇1
+ㄒㄧㄚ˙ 下e
+ㄋㄧˇ 你s妳l擬k昵3薿2旎2抳1禰0
+ㄈㄚˇ 法s髮i鍅1
+ㄈㄚˋ 法i琺8
+ㄈㄚˊ 乏j罰j伐e法c閥a筏7茷2砝2
+ㄩˇ 與r語o雨l予k宇i羽h嶼g禹b噢8庾8窳7圄6齬6俁5瑀5与5圉4楀2噳2傴1
+ㄩˋ 育p與p預n域l遇k愈k玉k欲i籲i慾h譽h裕h獄h浴g喻g寓g鬱g郁f禦e癒e豫e御d芋c毓c諭c昱b鈺b俞a鷸a馭9聿8煜8嫗7燠6遹6瘉5棫5鴥4彧4堉4鬻4砡4熨3鵒3禺3峪3谷3罭2尉1語1驈1饇1飫1閾1蜮1薁1緎1淯1淢1
+ㄏㄠˇ 好s郝g
+ㄏㄠˋ 號n好l耗h浩g昊b皓9顥7鎬6澔4灝4涸3秏1
+ㄈㄚ 發s伐f
+ㄐㄧㄥ 經s精n京l驚k睛i晶i菁f鯨f莖c兢c荊c更b涇7旌7黥2箐1惊1粳0
+ㄗˇ 子r仔i紫g梓c籽b姊a訾6笫4訿4秭3滓3耔1
+ㄗ˙ 子o
+ㄗㄜˇ 怎j子0
+ㄊㄧㄢ 天s添i
+ㄋㄚ 那2
+ㄋㄚˇ 那m哪m
+ㄋㄚˋ 那r納l娜g吶e鈉a捺9衲6訥6軜1
+ㄋㄟˇ 餒9那2哪1
+ㄋㄟˋ 內q那2
+ㄒㄧㄢˋ 現s線o縣n限n獻k憲j陷i腺e羨e餡c見7莧4峴4霰3蜆3晛2僩2睍1俔1
+ㄈㄤ 方r芳i坊g枋a
+ㄇㄛˋ 末j莫j默j墨i沒g漠g寞f陌f沫d膜d妺b驀b脈a茉a磨9歿6秣5万4饃4瘼4貘3貊3嘜3霢1枺1嚜1
+ㄇㄟˊ 沒r媒m梅j眉i玫f枚f煤f莓d楣c霉c湄c黴a酶9嵋4鋂1郿1
+ㄎㄢ 刊k堪h看g勘e戡9龕8
+ㄎㄢˋ 看r瞰a闞3衎3磡2勘1鬫1
+ㄈㄣ 分r紛k氛i芬h吩b酚7棻4雰2饙1
+ㄈㄣˋ 分o份n奮i憤h糞e忿c僨2
+ㄧㄣ 因r音o陰i姻h殷f茵e湮8氤7慇5禋5銦4瘖4駰3闉1喑1
+ㄍㄨㄥ 公r工r功n供m攻k宮k恭f弓e躬d龔c蚣a紅5觥5肱5共1釭0
+ㄍㄨㄥ˙ 公b
+ㄏㄢˋ 漢l汗h憾g翰f旱f撼e捍d悍c瀚b焊9頷8銲7和5頜5扞4暵3菡2犴1熯1
+ㄏㄨㄛˋ 或q獲m貨m禍h惑g霍f穫e豁b和a壑9藿6蠖4硅2鑊1矱1濩1
+ㄏㄨㄛ˙ 和d
+ㄏㄜˋ 賀g赫g喝f嚇f荷e和e鶴d暍5翯2熇2郝2佫1
+ㄏㄜˊ 和r合q何p核l河l荷h盒h褐d禾c閡b劾b闔a涸9曷8紇8覈7閤5盍4嗑3貉3蝎2蓋2龢1餲1翮1滆1
+ㄉㄨㄥˋ 動r洞i凍i棟h恫8胴6
+ㄖㄨˊ 如r儒h茹b濡a孺9蠕8嚅7薷2銣1醹1襦1
+ㄏㄣˇ 很r狠f
+ㄇㄧㄣˊ 民r玟9旻7岷6緡4痻3旼3
+ㄑㄧㄢˊ 前r錢n潛j虔d乾d箝9鉗9掮7鈐7黔5漧2鬵1
+ㄏㄞˊ 還r孩n骸d頦2
+ㄏㄨㄢˊ 環o還g鍰c桓b寰a圜9鐶4嬛3萑2狟2雈1貆1
+ㄒㄩㄢˊ 旋h懸g玄f璿a漩9璇9玹6蜁1縣1還0
+ㄒㄧㄠˇ 小r曉i筱a篠5
+ㄑㄩˋ 去r趣m漆a覷8闃4娶3
+ㄅㄣˇ 本r苯b畚4
+ㄓㄤˇ 長q掌k漲k仉1
+ㄓㄤˋ 障l帳j丈h脹h仗e杖c賬b瘴8漲6嶂4幛4長2
+ㄔㄤˊ 常q長o償i嘗i腸h場f嚐f嫦9徜9萇4裳3鱨2粻1
+ㄇㄚˊ 麻k嘛h痲8麼7蔴4蟆4犘1
+ㄇㄛˊ 模m摩j魔i磨h膜g謨b摹b蘑8摸1麼0
+ㄇㄛ˙ 麼n
+ㄇㄜ˙ 麼r
+ㄓㄨˇ 主r煮h矚f囑c貯b屬8拄8渚7麈6著0
+ㄎㄞ 開r揩7
+ㄨㄣˋ 問q紊b汶a文8聞6妏3免1
+ㄨㄣˊ 文r聞n紋h蚊g雯d玟9琝1
+ㄖㄢˊ 然r燃h髯7
+ㄧㄝˋ 業r夜m葉l頁k液g咽a燁8靨7腋7謁7曄5鄴5射3饁3拽3
+ㄒㄧㄣ 心r新r辛j欣j薪j馨g鑫c莘a昕a鋅8芯8歆7忻4炘4訢1
+ㄓㄜˇ 者r赭7鍺1
+ㄇㄧㄢˋ 面r麵j
+ㄓㄥˋ 政r正q證n症k鄭j幀8掙7
+ㄉㄤ 當r噹c襠8鐺6璫5
+ㄉㄤˇ 黨o檔l擋g當4党4讜2
+ㄉㄤˋ 當l盪g蕩f宕b愓4擋2礑1
+ㄑㄧˊ 其r期q奇m旗j齊j騎i歧h祈f棋f琪f淇d崎d臍c祺c琦c旂b碁b耆b祇a祁a麒a岐a萁a鰭9枝8錡8騏6墘6畦6蘄5圻5蠐5埼5頎4衹4跂4軝3鮨1綦1懠1亓1
+ㄐㄧ 機q基p積m激l幾k績k雞j跡i蹟i肌h稽f磯e飢e姬d羈c饑c譏b畸b碁b嘰a躋a乩9几9璣8箕8奇7畿7屐6犄5机4唧3笄3隮2嵇2其1居1癘1期1霙0
+ㄉㄢˋ 但r蛋j淡j彈j旦j誕i擔c氮a澹a憚9啖5髧2石1萏1癉1噉1儋1僤1殫1
+ㄙㄢ 三r參6叁2鬖1
+ㄙㄢˋ 散k三7
+ㄊㄨㄥˊ 同r童l銅h桐d瞳a酮9彤8峒7佟7硐7潼6茼5僮5侗4仝3迵2罿1
+ㄖˋ 日r馹2
+ㄉㄧㄥˋ 定r訂l釘a錠9碇8啶4萣3
+ㄗㄨㄟˋ 最r罪k醉h蕞4墬4晬2
+ㄐㄧˊ 及r即o集n級n極n擊m急l籍k輯k吉j疾j寂g棘f亟d脊c嫉c汲b吃b笈9瘠9鶺9岌9唧9藉9戢5芨4楫4佶4踖4嶯4蕺2蒺2濈2洁2姞2蹐1殛1楖1极1圾1
+ㄩㄢˊ 員r原p元p園n源n圓k援k緣j袁e爰d媛c猿c垣b轅8湲3沅3嫄3螈2芫2圜1鶢1騵1榞1萲0
+ㄩㄣˋ 運p孕h韻g蘊e醞c熨8暈7慍7韞3惲2員1
+ㄌㄧˇ 理r裡q李n禮l里l哩f鯉b鋰a俚8醴7豊6浬6邐5娌5澧2鱧1蠡0
+ㄍㄠ 高r糕g膏e羔a睪8篙7皋7鼛2櫜2
+ㄧㄤˋ 樣r漾b養a恙9怏6煬1
+ㄑㄧㄤ 槍i腔g鏘b羌9鎗8蜣5搶5嗆3瑲3將3斨2鏹1蹌1
+ㄐㄧㄤ 將q江l僵f疆f姜f漿e薑c殭9韁7橿1
+ㄐㄧㄤˋ 將l降l醬g匠e強9彊5絳4漿3糨2
+ㄦˋ 二r貳b
+ㄨㄞˋ 外r
+ㄓㄨˋ 助o住o注m著l註j祝i駐i柱g鑄d蛀a佇a杼7箸5炷5苧2馵1翥1羜1紵1柷1
+ㄓㄨㄛˊ 著i卓g酌e濁d拙c琢c茁b灼b啄b鐲9濯8擢7斲6倬6焯6浞5椓4斫4蝃2鷟1禚1梲1圴0
+ㄓㄜ˙ 著q晢3遮1
+ㄓㄠ 招k昭i朝h召c著c釗8晁2嘲1
+ㄓㄠˊ 著i
+ㄐㄧㄢ 間r監k堅k兼j尖i肩h艱g煎e姦d奸c緘a殲9漸9箋8菅7戔4鶼3濺3鰹2蕑2縑2湔2鰜1鬋1豜1蒹1籛1
+ㄐㄧㄢˋ 建q見p件o健m漸l鍵k鑑i間h薦h劍g踐g艦g箭g賤e鑒c濺a諫a荐9腱9澗9餞8毽7監7僭7俴2檻1閒1
+ㄊㄧˇ 體r体9
+ㄓㄨㄥˇ 種r腫g塚a踵a冢5
+ㄒㄧㄝ 些r歇f蠍a蝎2
+ㄐㄧㄣˋ 進r近p盡l禁k儘i晉g勁f浸e噤9燼9靳7覲5藎2寖2妗2僅1蓳1縉1僸1
+ㄒㄧㄤˇ 想r響n享l饗c餉6饟1
+ㄧ˙ 意f
+ㄧㄜˋ 意9
+ㄐㄧㄠ 交p教l焦j膠h礁f郊f嬌f驕e椒e蕉e澆d跤9鷦6姣5茭4蛟4憍3鷮1鮫1艽0
+ㄐㄧㄠˋ 教q較o叫n覺g校f轎e窖8醮8嶠1噭1徼0
+ㄌㄧˋ 力q立q利p例n歷n麗l勵l厲h莉h粒h曆h栗g隸e壢d俐c靂c吏b瀝b蒞b笠b礫a礪a儷a戾a痢a荔9慄9琍7櫟7唳6蠣6櫪4嚦4酈3篥3砅2癘2瓅2瑮2唎2靋1轢1詈1苙1栵1
+ㄔㄨㄥˊ 重n蟲k崇i虫5种3翀1
+ㄉㄧㄢˋ 電q店m殿f墊e甸e奠e澱d佃9惦8玷7鈿5踮4淀4靛4坫3簟2癜1
+ㄓˇ 只q指o止m紙k址i旨g祇f祉c趾b芷9咫9酯8沚5阯4枳4厎2徵1
+ㄍㄨㄢ 關q觀p官n冠f棺c倌6鰥5矜4瘝4毌4綸2莞1
+ㄉㄧㄢˇ 點q典l碘9錪1
+ㄑㄩㄢˊ 全q權p泉i詮g拳f銓a痊a蜷7荃7卷7顴6鬈6佺6筌4醛3犬2踡1
+ㄧㄡˊ 由q遊n油m尤k游k郵i猶h猷b疣a魷a蝣6鈾5輶2訧2莤2浟2斿2优2
+ㄨㄢ 灣q彎h蜿9豌8剜4莞1
+ㄧㄥ 應p英n嬰h鷹g櫻f鶯e瑛c瓔b膺a鸚9纓8罌7嚶4攖3嫈3渶1霙0
+ㄧㄥˋ 應o硬k映j瀅5
+ㄍㄨㄛˇ 果q裹e粿a槨3蜾1
+ㄇㄟˇ 美q每p鎂9浼3媺3
+ㄗ 資q滋i姿h諮h茲h孳b吱b孜a咨a貲8ㄗ7緇5齊5錙4齜4髭4菑3鶿2鼒1鯔1鎡1椔1
+ㄑㄧˇ 起q啟k豈f乞d綺b杞a芑5稽4棨2綮1屺1
+ㄅㄧㄠˇ 表q錶f裱8婊8俵3
+ㄑㄧㄥˊ 情q晴g擎f黥2
+ㄉㄥˇ 等q
+ㄌㄧㄤˇ 兩q倆d
+ㄅㄧˇ 比q筆l彼j鄙b匕8妣6秕1屄1蚍0
+ㄅㄧˋ 必o避l畢l幣l閉i壁i弊g碧g比f蔽e斃d痺d庇d臂d敝c璧c俾c辟b嗶9婢7裨6駜6蓖6篳6弼6陛6畀6稗5睥5薜5蓽4毖4祕4髀3閟3觱3苾3愎3篦2痹2怭2賁2埤2鄙1飶1鉍1蹕1詖1芘1箄1疪1珌1狴1楅1嬖1嫳1泌1縪0
+ㄆㄧˊ 皮l疲g啤e脾e琵e埤c毗9枇7蜱4陂4羆3毘3貔2裨2罷1比1膍1紕1蚍0
+ㄏㄨㄚ 花o嘩b華7化6
+ㄏㄨㄚˋ 化q話p畫p劃n樺c華a嬅2
+ㄓㄥ 爭n徵l掙f征f蒸f睜f箏d癥c正b怔a烝9錚9猙6崢5諍3鉦2丁2
+ㄒㄧㄤ 相q香m鄉m箱i廂d襄d湘c鑲b驤4薌2
+ㄒㄧㄤˋ 像q向p象o項o相k巷h嚮d橡d曏1鄉1
+ㄔㄤˇ 場q廠m敞d昶a氅5
+ㄊㄧˊ 提q題q堤e蹄c啼c緹a醍8隄6鵜5荑4鶗1鯷0
+ㄉㄨˋ 度q杜i渡i肚g妒c鍍b蠹8
+ㄉㄨㄛˋ 墮e惰c舵a咄9度9踱9剁9跺6馱5垛4嶞1
+ㄨˊ 無q吳l吾f巫d毋d唔b蕪a蜈a梧a浯9誣8嘸8亡7鼯5麌2膴2譕1牾1
+ㄇㄨˋ 目q木l幕k牧i募h慕g墓g穆e暮c沐c睦b苜6鶩1霂1鉬1楘1
+ㄘˇ 此q玼3佌2泚1
+ㄇㄧㄥˊ 明q名q銘i鳴g冥d茗a瞑8酩7暝6螟6溟4鄍1
+ㄘㄨㄥ 聰h匆g從e蔥e囪a璁4樅2驄1瑽1
+ㄘㄨㄥˊ 從q叢h琮8淙7錝1潀1
+ㄗㄨㄥˋ 綜i從h縱h粽d
+ㄅㄧㄥˋ 並q病n併i摒a并9
+ㄕˇ 使q始o史n駛h屎d矢c豕7弛3
+ㄨㄟ 威l萎c偎a委6葳6詴6煨5隈5崴4逶1燰1
+ㄨㄟˇ 委q偉j尾j緯e萎c瑋c鮪b葦a娓a猥9痿7煒7諉7暐6洧5唯5韙4亹4韡2薳1
+ㄨˇ 五q午m舞l武l伍h侮d嫵9鵡8嘸8摀7捂7忤7憮3廡2嵨1
+ㄕㄜˋ 社q設p攝l射k涉j舍i赦c麝6韘5拾5葉2歙2猞1厙1
+ㄙˋ 四q似n寺h伺f飼e肆e祀d賜c俟b嗣b姒7駟6巳6兕6耜5泗5涘4汜2食2笥1
+ㄍㄥ 更l耕h庚e羹c賡8焿6粳0
+ㄍㄥˋ 更p亙5
+ㄐㄧㄣ 今q金p津i斤i禁g筋g巾e襟d矜9觔6衿2浸1
+ㄓˋ 至p制p治o製n致m置m志l智l誌k秩g緻g稚g滯e幟d痣c窒c摯c炙c雉b峙b質b識9桎9陟8蛭8痔7躓6寘6輊5忮4知4彘4帙3鷙2鋕2郅2豸2疐2挃2銍1贄1臸1庤1
+ㄐㄧˋ 計q記o際o紀o濟o技o繼m季l既k寄j祭i劑i忌g暨f妓f冀c騎b悸a伎a驥a繫a覬a稷a髻7鯽7薊7霽5塈4薺3躋1穧1洎1
+ㄘˋ 次q刺j賜e伺8莿6佽3廁3
+ㄖㄨˋ 入q辱d褥8縟4茹4溽4洳2孺1
+ㄅㄟˋ 被q備n背l貝j輩j倍j臂e焙d憊b蓓a悖9狽9邶8孛6褙4琲1牬1奰1
+ㄆㄧ 批l匹f披f霹c劈c被b丕9紕7坯7坏3秠2伾2駓1砒1
+ㄕㄨㄟˇ 水q
+ㄕㄨㄟ˙ 水d
+ㄌㄠˇ 老q佬b荖7姥6栳1
+ㄨˋ 物q務p誤k霧h悟g勿f惡e塢e晤d兀b戊9鶩9騖7寤7鋈3軏1杌1扤1婺1噁1鎢0堊0
+ㄏㄨㄛˊ 活q佸1
+ㄕㄜˊ 什l蛇h甚g舌f佘5
+ㄕㄣˊ 什p神n甚g
+ㄅㄠˇ 保q寶l堡i飽h葆g褓7鴇6
+ㄧㄥˇ 影p穎f癭2潁2郢1景1
+ㄔㄢˇ 產p闡d鏟a剷a諂6嘽6幝2
+ㄘㄞˊ 才p財n材l裁j纔b
+ㄖㄤˋ 讓p
+ㄩㄢˋ 院p願m怨i苑d愿b遠8媛6瑗4夗1
+ㄏㄨㄟˊ 回p迴i洄7蛔4茴2
+ㄡ 歐l毆c鷗c謳7ㄡ6甌2嘔1區1
+ㄑㄩ 區p趨j曲i驅g屈g軀d嶇9袪7祛7瞿7蛆6呿2砠1
+ㄌㄨˋ 路p錄o陸n露j鹿h祿f碌e鷺e麓a戮a賂9轆9氯8漉8潞8蓼8璐7逯4籙4輅3穋2甪1淥1廘1僇1
+ㄅㄟˇ 北p
+ㄐㄧˇ 己p幾o給j擠i脊d濟b戟8魕8几7麂4泲1掎1庋1
+ㄊㄨㄥˇ 統p桶g筒f捅7
+ㄊㄨㄥ 通p痌3恫2
+ㄍㄞ 該p賅6垓1
+ㄕㄡˇ 手p首n守l掱1
+ㄆㄧㄣˇ 品p
+ㄓㄢˇ 展p斬d嶄d盞c輾b搌1
+ㄕㄠˇ 少p
+ㄕㄠˋ 紹k少j哨e邵c劭7潲3卲3召1
+ㄅㄚˇ 把p靶b鈀3
+ㄅㄚˋ 爸k罷h霸h壩d把d耙7伯2
+ㄅㄠˋ 報p暴k抱k爆k鮑e豹e刨8
+ㄍㄨㄢˋ 慣k冠j貫h灌h罐f盥8鸛7觀7摜5祼4瓘2丱1
+ㄕㄡˋ 受p授m售k壽i瘦g獸g狩c綬7
+ㄕㄨ 書p輸l殊j舒i疏h蔬f紓f抒e樞d梳c姝9樗2荼2綀1祋1殳1
+ㄊㄜˋ 特p忑8慝6忒5
+ㄢˋ 案p岸l按k暗j黯c闇7菴7桉2犴1
+ㄅㄞˇ 百p擺j佰b襬3捭3
+ㄔㄨˇ 處o楚l礎j杵8褚8儲4楮1
+ㄔㄨˋ 處n觸k畜d矗c絀a搐8黜8怵8俶6亍3
+ㄒㄩㄢˇ 選p咺2癬1烜1
+ㄉㄨㄥ 東p冬j咚b苳b鶇7鼕4蝀4崠3涷1
+ㄓㄣ 真p針l珍j偵i貞f甄f禎c榛c臻c楨b斟b箴8砧8溱7蓁6鍼5禛2診1
+ㄖㄨˇ 乳h汝d辱d女1
+ㄋㄩˇ 女p
+ㄐㄩㄝˊ 覺p決o絕m角j掘g爵f訣d嚼c崛c抉c厥b獗b譎a堀9攫9孓9蕨9倔8蹶8玨6玦3躩2桷2噱1腳1鱖1觼1蠼1蟨1臄1矍1炔1鴃0
+ㄆㄧㄢˋ 片p騙i遍h
+ㄐㄧㄝ 接p階l街l皆j揭h偕c嗟a喈6結5湝2袺0
+ㄕㄨˇ 屬m署l鼠i暑h數g薯e蜀a黍9藷6糬6癙1
+ㄕㄨˋ 數p術p樹m述l束k尌g署f豎d庶d恕d墅c曙c漱9倏8疏6戍5澍4鉥1
+ㄕㄨㄛˋ 碩h爍b朔b鑠7勺4蒴4妁2帥2率1蟀1數1
+ㄐㄧㄝˇ 解p姐j姊h
+ㄐㄧㄝˋ 界p介l藉k屆k借j戒i誡c芥b解6喈6玠4疥2价2蚧1
+ㄒㄧㄝˋ 謝m洩g械g卸f蟹e屑d瀉d懈c泄c褻a邂8榭8楔7燮7廨6絏2瀣2渫2解2寫2契1屜1躞1薤1紲1媟1駭1
+ㄒㄧㄢ 先p鮮j仙h纖g掀e暹3姍3秈2僊2銛1
+ㄖㄣˋ 任p認p韌c刃c飪b紉a賃9軔6妊6恁5仞4訒3衽1肕1牣1
+ㄊㄡˊ 頭p投o
+ㄊㄡ˙ 頭j
+ㄧㄢˋ 驗n厭h燕h宴g彥f艷e豔e雁c焰c嚥b諺b晏b燄a堰9讞8硯8懨6唁6灩6焱5鴈5饜4嬿3贗2讌2沿2咽1淹1鷰1釅1觾1喭1研1
+ㄧㄢˊ 研p言o嚴m延l顏j炎i沿i癌h岩h鹽h簷c巖b閻b妍b蜒9檐9筵8閰1
+ㄍㄢˇ 感p趕k敢k桿f橄d稈5
+ㄕㄣ 身p深n申l伸i參e紳e呻a蔘8砷8莘8燊7娠4鯓4甡3駪2詵2信1
+ㄐㄩㄢ 捐j娟g鵑c涓8鐫6身2圈1蠲1
+ㄐㄧㄝˊ 結p節o捷j潔i傑i截h劫f竭e杰d擷c睫b頡b櫛a孑a拮a詰9婕9桀8羯8訐8桔7碣6絜5偈5鮚3癤3楬2迼1緁1榤1袺0
+ㄕ 師p失n施n詩m獅h濕h屍f溼f虱9尸8ㄕ7蝨7蓍6鳲4噓4
+ㄗㄜˊ 則p責m擇l澤j嘖a咋8賊4賾2幘2窄2
+ㄍㄨㄢˇ 管p館m莞5脘3錧2痯2筦1琯1
+ㄍㄟˇ 給p
+ㄅㄧㄢˋ 變p便n遍i辯h辨h辮a汴9弁8卞7釆3閞1忭1
+ㄅㄧㄝˊ 別p蹩5
+ㄉㄠˇ 導p島l倒k禱e搗c擣3
+ㄐㄧㄠˇ 較m角m腳l繳i矯e攪e絞c餃c皎a狡a僥a佼9剿9筊8姣5鉸4勦3皦2曒1徼0
+ㄍㄣ 跟p根n
+ㄍㄨㄤ 光p胱9洸4
+ㄈㄨˇ 府p輔k腐h撫f甫f俯d釜d斧c腑9父7脯6黼2拊1莆1軵0
+ㄊㄞˋ 太p態n泰k汰f鈦a傣1
+ㄊㄞ˙ 太3
+ㄗㄨㄥˇ 總p傯4
+ㄐㄩ 居m拘f駒9狙8疽8車8据8雎5罝5裾4蛆3苴2琚2椐2俱1沮1鮈1趄1菹1鋸1
+ㄔㄜ 車p硨2
+ㄆㄧㄥˊ 平p評m屏i瓶i蘋i憑i坪g萍f馮8苹3缾1
+ㄒㄧ 西p希o吸l析k溪k稀i悉h犧g攜g兮g嬉f犀e熙e晰e膝d嘻d禧c蟋c烯b蠵b蜥a曦a奚9羲9皙9熹9蹊9唏8淅8醯7晞7谿6硒5欷5畦3巇3僖3觿2窸2潝2恓2螅2棲1釐1樨1誒0
+ㄒㄧ˙ 係3西1
+ㄉㄚˇ 打p
+ㄉㄚˊ 達o答l打8妲7噠6韃5靼5怛3荅2褟2瘩1
+ㄨㄢˊ 完p玩m丸f頑e烷8芄3紈2
+ㄅㄚ 八p巴l吧i芭f叭d疤c峇b笆9捌6扒3豝2粑1
+ㄈㄤˇ 訪m仿h彷g紡e舫8倣6髣2放1
+ㄈㄤˋ 放p
+ㄌㄧㄡˋ 六p餾8溜5陸5蹓4霤4塯1
+ㄐㄧㄡˇ 九p久m酒l灸b玖9韭7赳7糾1
+ㄅㄢˋ 辦p半n伴j扮i拌d瓣d絆b爿4
+ㄌㄜˋ 樂o垃i勒i肋a捋3泐1氻1
+ㄈㄟ 非p飛m啡i菲i妃e緋b扉9霏8騑5蜚5婓1鯡1
+ㄕㄤ 商p傷l湯a裳a觴8殤5熵2
+ㄑㄧˋ 氣p器n企n棄k汽j契i緝f憩f迄f泣e砌c葺7訖6汔6磧5亟2妻1愒1
+ㄏㄨˇ 虎i許b唬b琥9滸9
+ㄒㄩˇ 許p栩c煦b詡8湑6咻2喣1呴1眭0
+ㄌㄨㄣˋ 論p
+ㄌㄨㄣˊ 輪k倫k淪f崙c侖c論b綸8圇8掄7
+ㄨㄤˇ 網p往o枉d惘b罔b网6魍2輞2
+ㄑㄧㄥˇ 請p頃g
+ㄢ 安p胺c諳a鞍a庵9氨9ㄢ5鵪4峖2銨1盦1痷1垵1
+ㄌㄧㄤˋ 量o亮l輛i諒g踉8晾8喨4涼1
+ㄌㄧㄤˊ 良l量k涼i梁h糧h樑f粱a椋2踉1
+ㄕㄢ 山p刪h珊h杉f衫e煽b姍a跚8搧8羶7扇7舢6潸4芟2挻1
+ㄨㄤˋ 望p忘k旺h妄d王2
+ㄍㄞˇ 改p
+ㄓㄨㄢˋ 賺j傳g撰g轉c篆a饌7僎1
+ㄔㄨㄢˊ 傳o船k遄5椽4輲1
+ㄨㄢˋ 萬p玩f腕e惋a卍4万4翫2仴1
+ㄓㄥˇ 整p拯d
+ㄈㄟˋ 費o廢k肺g沸d吠a狒8鯡6癈5芾5怫1
+ㄉㄧㄠˋ 調n掉m釣g吊f弔c蓧1
+ㄊㄧㄠˊ 條o調m迢b佻6鞗4苕4蜩3鰷1
+ㄍㄨㄥˇ 拱d鞏c汞a栱4珙1共1礦1
+ㄍㄨㄥˋ 共o供l貢i摃3
+ㄓㄨㄢ 專o磚g顓4篿1耑0
+ㄈㄢˇ 反o返i
+ㄒㄧㄠˋ 校o效n笑m孝i肖e酵e嘯d傚6
+ㄏㄞˇ 海o醢1
+ㄒㄧㄣˋ 信o釁a芯5囟3
+ㄙ 司o思n斯n私l絲j撕d廝b嘶b鷥9ㄙ7虒5偲4鍶2蟴2螄2蕬2緦2凘1俬1
+ㄉㄢ 單o擔m丹i耽c眈9簞4殫3鄲2襌1酖0
+ㄕㄢˋ 善m扇f擅f膳c繕a訕a汕7鱔7贍7禪7疝7嬗6赸4墠2煽1單1
+ㄔㄢˊ 禪h纏f蟬e潺9嬋9饞8孱7讒7蟾6巉6單5瀍3廛3躔1毚1
+ㄗㄠˋ 造o燥e噪e躁e皂d灶c譟6竈2皁1
+ㄗㄨˇ 組o祖k阻j詛b俎5
+ㄙㄜˋ 色o圾i塞g瑟e澀e嗇9銫7穡6
+ㄊㄨㄟ 推o蓷4
+ㄑㄧㄡˊ 求o球o囚d裘b酋9泅6遒6毬5虯4逑3觩3蝤3俅2仇1銶1絿1厹1艽0
+ㄎㄠˇ 考o烤g拷d攷4栲3
+ㄌㄧㄣˊ 林o臨l鄰i琳g淋g麟f遴e霖d鱗c磷b粼8燐6嶙5璘4痳1
+ㄎㄜ 科o顆j柯i棵g刻f苛c蚵c瞌a珂a磕a窠9軻8蝌7嵙2峇1薖1
+ㄧㄢˇ 演o眼n掩g衍g儼c琰b魘b偃8棪3嬿3鰋2渰2巘2鼴1揜1剡1惔0
+ㄓˊ 直o質o值m職m執m植k殖i擲d姪a蟄9侄8躑5縶4蹠1膱1稙1埴1桎1
+ㄎㄨㄥ 空o箜4悾2倥1崆1
+ㄎㄨㄥˋ 控l空h
+ㄒㄧˋ 系o係n細m戲m繫i夕h矽d隙d汐c潟a鬩7翕6舄4郤3綌3肸2歙2餼1穸1禊1醯1咥0
+ㄑㄧ 七o妻j棲h欺g漆f戚f淒d悽b萋9凄7栖5柒5槭5谿3沏2慼2僛2溪1攲1徛1嘁1
+ㄎㄡˇ 口o
+ㄊㄨㄢˊ 團o糰a摶6慱2漙1
+ㄘㄢ 參o餐l驂5
+ㄘㄣ 參b
+ㄍㄨㄟ 規o歸k鮭g龜g瑰f圭d閨a皈6硅2珪2槻1傀0
+ㄑㄩㄝˋ 卻o確n雀f鵲b怯a榷9恪7闋5闕3确2殼2
+ㄌㄟˋ 類o淚h累f擂2肋2纇1
+ㄈㄥ 風o豐k封j峰j鋒h瘋g蜂f楓e烽b丰9諷8葑5
+ㄑㄧㄤˇ 搶j強h襁6羥0
+ㄑㄧㄤˊ 強o牆j戕9薔8墻6彊5爿4
+ㄋㄢˋ 難j
+ㄋㄢˊ 南o難o男n喃c楠c
+ㄍㄚ˙ 價1
+ㄐㄧㄚˋ 價o架l假k駕i嫁g稼a賈6夾5价2
+ㄔㄨˊ 除o儲j廚i雛e櫥c鋤b躇9芻9滁6蜍6鶵3躕2跦2篨2
+ㄒㄩ 需o須n虛j噓f鬚b墟b胥9吁8戌8訏5盱4繻3歔3嬬1
+ㄓㄤ 張o章m彰i璋d蟑c樟c漳a獐4鄣3
+ㄑㄧㄝˇ 且o
+ㄕㄡ 收o荍1
+ㄌㄧㄢˊ 連o聯o蓮j廉h憐h簾c漣a濂9鐮8帘8槤8璉7鎌7蠊5奩5鰱2覝2
+ㄖㄨㄥˊ 容o榮l融l溶e蓉d榕d戎d絨d熔b茸b鎔b嶸6蠑1瑢1
+ㄔˊ 持o池j遲i馳f匙c弛c墀9坻4踟2箎2茬2
+ㄞˋ 愛o礙j艾h隘b曖b璦4噯4靉4僾1誒0乂0
+ㄍㄨˋ 故m顧m固k雇h僱f告a錮9梏9痼3估3牿1凅1
+ㄍㄠˋ 告o誥5鋯1
+ㄌㄧㄡˊ 流o留m劉k瘤g瀏f琉e硫c榴b遛8騮6鏐2鎏1旒1懰1
+ㄔㄨㄤ 窗j瘡c創b戧2囪1
+ㄔㄨㄤˋ 創o愴9闖2
+ㄑㄧㄥ 清o輕n青m傾i卿f氫c蜻b鯖7氰7頃1
+ㄈㄨˊ 服o福m符k幅k浮i扶g彿g伏g輻f弗e芙d袱d縛d蝠c拂b俘b孚a沸9氟8匐8鳧7巿6蜉6茀6桴5芾5茯4咈3黻2夫2葍1紼1怫1枹0莩0
+ㄔㄣˊ 陳o沉i晨i臣h塵g沈g辰e忱c宸7諶7娠4茞3煁1伔1
+ㄐㄩˊ 局o菊f橘f侷d鞠c掬9桔8焗7鞫4挶2匊2跼1箤1鴃0
+ㄍㄜˊ 格o革l隔k閣i葛e骼b鎘9咯6嗝6蛤6閤3膈2韐1茖1搿1佮1
+ㄑㄩˇ 取o曲k娶e齲8
+ㄗㄡˇ 走o
+ㄐㄧㄤˇ 講o獎m蔣h槳8顜1
+ㄅㄠ 包o胞j苞c褒b煲8孢5枹0
+ㄆㄧㄢˊ 便j駢9胼5
+ㄐㄩˋ 具o據n劇m句l距k聚k巨j拒i俱g懼g鉅e鋸c遽b炬a颶a苣9踞9据8詎6屨5倨5足4秬4怚4沮3虡2瞿2窶1埧1佢1
+ㄙㄨㄢˋ 算o蒜d
+ㄏㄨㄚˊ 華o滑i划e嘩9譁9猾7驊7劃6樺2鏵1豁1
+ㄅㄧㄠ 標o飆e彪b鏢a鑣9嘌4儦4驫3膘3羆3摽3杓3麃2瀌2熛1滮1
+ㄓㄚ 渣c扎c喳8楂4查4
+ㄔㄚˊ 查o察m茶l碴8搽7槎4茬0
+ㄒㄩˋ 續o序k緒i敘h蓄h旭d畜c恤c婿c酗b絮b卹a慉4鱮3勗3洫2勖2頊1藚1藇1芧1漵1垿1侐1旮0
+ㄓㄢˋ 戰o站n佔j暫j占i顫e綻c湛c棧c蘸7輚1
+ㄦ 兒iㄦ5
+ㄋㄧˊ 尼l呢k泥i妮f倪c霓9怩5麑1鯢1輗1兒1
+ㄒㄩㄣˋ 訊o訓l迅h遜g殉c汛9蕈9巽8徇3馴1侚1
+ㄊㄧㄥ 聽o廳k汀d烴2
+ㄊㄧㄥˋ 聽c
+ㄐㄩˇ 舉o矩f沮c咀b莒b踽7齟6櫸5袓3蒟3筥3柜0
+ㄓㄠˋ 照o召k趙i兆g罩f肇e炤b詔a櫂9旐6棹5晁2
+ㄌㄧㄠˋ 料o廖h瞭8撂5燎3
+ㄇㄚˇ 馬o碼k瑪i嗎e螞d嘜3鎷1
+ㄅㄞˊ 白o
+ㄅㄛˊ 博l伯k柏i薄h勃g駁f泊f搏d脖d白c舶a帛a箔a膊8礡7餑5鉑5渤5荸4鎛2礴2蔔1鵓1駮1鈸1襮1檗1
+ㄅㄧㄢ 邊o編m鞭f蝙b籩6砭6煸1
+ㄐㄧㄥˋ 境o競l竟l靜k鏡k敬j淨i徑i勁f靖e逕d靚a脛a痙9婧1俓1凊0
+ㄒㄧㄠ 消o銷l蕭i宵e削e囂c瀟b逍b霄b哮b硝a梟9鴞8簫8洨7驍6魈5蠨1虓1烋1枵1嘐1蛸0
+ㄒㄧㄝˇ 寫o血m
+ㄍㄡˋ 夠o構n購m垢b詬b覯7搆5媾4冓3雊1傋1
+ㄗㄣˇ 怎n
+ㄓㄨㄢˇ 轉n囀6
+ㄇㄚ 媽n嗎h嬤e
+ㄇㄚ˙ 嗎n嘛i蟆7
+ㄔ 吃n癡e痴d喫c嗤9笞7ㄔ6鴟6蚩5絺4螭3魑2摛2黐0
+ㄍㄤ 剛n鋼j綱g岡f崗e缸d肛c扛2杠1釭0
+ㄩㄝ 約n曰i噦5
+ㄧㄥˊ 營n迎k贏i螢i盈g瑩e蠅d瀛c縈9熒5嬴5楹4塋3瀅2籯1滎1
+ㄑㄧㄢ 千n簽j遷j牽i籤g鉛e謙e嵌d仟d騫9芊9韆7愆6褰4慳4僉4阡3扦3顅1搴1
+ㄇㄧㄥˋ 命n暝3
+ㄇㄢˇ 滿n
+ㄑㄧㄥˋ 慶k親9磬8罄8謦1罊1綮1凊0
+ㄑㄧㄣ 親n侵j欽f衾5駸2嶔2綅1
+ㄑㄧㄣˋ 沁9親7撳3
+ㄌㄧㄥˋ 另n令m
+ㄓㄠˇ 找n爪d沼d
+ㄙ˙ 思i
+ㄋㄧㄢˋ 念n廿j唸h
+ㄊㄨˊ 圖n突l途j徒j塗g凸f屠e涂c荼b余4瘏2跿1稌1
+ㄧㄣˇ 引n隱j飲j癮f尹d蚓a靷1讔1听1
+ㄙㄨㄟ 雖n綏a睢4滖2荽1眭0
+ㄒㄧㄡ 修n休l羞f脩9咻9髹2饈2鎀1貅1
+ㄋㄜ 呢e
+ㄋㄜ˙ 呢m
+ㄇㄞˇ 買n
+ㄏㄠˊ 豪i毫i嚎b號a壕9蠔6濠6嗥4鶴2貉2
+ㄨㄤˊ 王n亡j
+ㄐㄩㄣ 軍n均m君j鈞e龜8麇4皸1囷1
+ㄊㄠˇ 討n
+ㄘㄥˊ 曾n層m
+ㄗㄥ 增n曾i憎c
+ㄎㄨㄤˋ 況n礦g曠d爌8框4鄺4貺1眶1
+ㄍㄨㄤˇ 廣n獷9
+ㄒㄧㄥ 星n興l腥d猩d惺b騂6胜4馨2
+ㄘㄨㄣˊ 存n
+ㄆㄥˊ 朋n澎i膨h彭h蓬g棚f鵬f篷b芃8硼4
+ㄕㄨㄞˋ 率h帥g蟀c
+ㄌㄩˋ 率n律m慮l綠k濾e氯b
+ㄒㄧˊ 習n席n息m惜j錫i襲h昔f媳e熄c隰9蓆8檄4腊3褶2螅2裼1瘜1
+ㄗㄠˇ 早n澡f藻e棗c蚤a繰4
+ㄓㄨㄣˇ 準n准i隼8
+ㄏㄨㄤˊ 黃n皇i煌g惶d潢c凰c隍c遑b簧b蝗b徨b磺9璜7喤5騜2篁2湟2
+ㄅㄢˇ 版n板l闆i阪d坂8舨4鈑3粄3昄1
+ㄌㄚˋ 辣g臘f蠟e剌a落4腊3鑞1
+ㄌㄨㄛˋ 落n絡j洛j駱c酪c咯9珞4硌2犖2烙2雒1
+ㄌㄠˋ 落b烙b勞9酪9絡1
+ㄋㄠˇ 腦n惱g瑙6
+ㄉㄧˇ 底n抵j邸b柢a牴9砥8詆7扺4坻4氐3軧1
+ㄏㄨㄢ 歡n獾2讙1懽1
+ㄒㄧㄢˇ 顯n險m鮮c癬a蘚8銑7玁6燹5蜆3洗2獮1獫1尟1
+ㄒㄧㄝˊ 協n鞋i脅h諧g斜g邪f偕b挾a絜5頡1攜1擷1襭1脥1劦1
+ㄩㄢˇ 遠n
+ㄉㄨㄢˋ 段n斷n鍛c緞a
+ㄉㄧ 低n滴h氐3羝2熵2袛1
+ㄌㄧㄥˇ 領n嶺f
+ㄒㄩㄥˊ 雄n熊i
+ㄏㄨˋ 護n戶m互l滬b扈8瓠7祜6怙6謢4糊3笏2戽2岵2槴1楛0
+ㄊㄢˊ 談n彈j壇i潭f譚d痰a檀a曇a覃8罈6錟4醰2惔2驔1餤1
+ㄔㄥ 稱n撐h瞠7琤4檉3赬1偁0
+ㄔㄥˋ 稱d秤b偁0
+ㄔㄣˋ 趁g襯e稱c讖9疢1
+ㄌㄧㄝˋ 列n烈k裂i獵h劣f捩9冽9鬣8洌5颲2茢2
+ㄚ 阿m啊fㄚd
+ㄚ˙ 啊n阿2
+ㄘㄜˋ 策n測m冊i側i廁f惻9畟2茦1筴0
+ㄅㄚ˙ 吧m爸h巴d罷1琶1杷1
+ㄙˇ 死n
+ㄖㄜˋ 熱n
+ㄋㄨㄥˊ 農n濃j儂b膿9穠7噥7
+ㄉㄡˋ 鬥j豆i逗e痘b荳a竇a鬬8鬪6讀5闘2
+ㄉㄨˊ 讀n獨m毒l瀆a犢8牘8髑2櫝2黷1纛1
+ㄊㄡˋ 透n
+ㄒㄧˇ 喜n洗k徙b璽a鰓8囍5葸4屣3蟢1纚1縰1
+ㄗㄨˊ 族n足n卒c崒1
+ㄊㄨˇ 土n吐e釷1
+ㄙㄞˋ 賽n塞g
+ㄆㄧˇ 痞b匹b癖9仳6圮5否4疋2
+ㄈㄡˇ 否n缶1
+ㄌㄚ 拉n啦l菈3喇3
+ㄌㄧˊ 離n璃h黎h罹g釐f梨f籬c狸c厘b漓b犁a麗a驪9藜7鸝6鱺4貍4褵4蜊4犛3喱3黧2蠡2縭1黐0
+ㄐㄧㄥˇ 景n警m井h頸g阱e憬b璟6儆6璥4丼4暻2憼2
+ㄧㄚˇ 亞m雅k啞c疋1
+ㄧㄚˋ 亞i訝f軋a揠5錏3迓3氬2婭1
+ㄕㄣˋ 甚m慎h腎f滲e蜃5葚3沁3椹2
+ㄐㄧㄢˇ 檢n簡m減m剪i撿f鹼e儉c繭b柬a揀a翦9囝7瞼6謇5筧4戩2蹇1堿1
+ㄅㄢ 般n班m搬i斑h頒h扳b瘢1
+ㄅㄛ 波k播i撥h玻h剝g缽f蔔b菠a般8砵3啵2岥1
+ㄆㄢˊ 盤l磐9槃8蹣6胖4蟠4踫3磻3般2跘1
+ㄓㄨㄤ 裝n莊j妝h庄e樁d粧7
+ㄘㄞˇ 採n彩l采h踩f綵b睬9
+ㄆㄟˋ 配n佩h沛d珮c轡7霈6旆6姵2
+ㄏㄨ 乎n呼l忽j虎a惚a膴2幠2戲1糊1猢0
+ㄋㄚˊ 拿n拏4
+ㄘㄨˋ 促k醋c猝b簇a蹴7卒6蹙6槭5踧4鏃2趨1錯1趣1
+ㄘㄨㄛˋ 錯m措j挫h厝d撮a銼8剉2齰1
+ㄖㄥˊ 仍m礽2
+ㄔㄠ 超m抄f鈔f弨3剿1勦1
+ㄆㄞˊ 排m牌k徘c俳7
+ㄆㄞ 拍m啪2
+ㄑㄩㄣˊ 群m裙e
+ㄘ 雌c疵c差cㄘ6
+ㄔㄚ 差m插i叉f喳7杈2
+ㄔㄚˋ 差h剎e岔a詫8侘3衩1
+ㄔㄞ 拆i差f釵9
+ㄈㄤˊ 防m房m妨h肪d魴6坊1
+ㄇㄨˇ 母m姆h畝d牡d拇c姥0
+ㄓㄨㄤˋ 狀m壯i撞h
+ㄙㄨㄟˊ 隨m隋a
+ㄐㄧㄚˇ 假l甲j賈d鉀9舺8岬7胛6夏5榎2斝1
+ㄈㄨˋ 負m父m復m富l副l付l附l婦l複k覆i赴h腹h賦h傅g咐b阜8訃7駙7馥7褔7复4鮒1蝮1
+ㄇㄡˇ 某m冇7
+ㄓㄞˋ 債i寨d砦6瘵2祭2責1
+ㄍㄨˇ 古m股m鼓l骨j谷i穀f賈c榖a蠱a牯7罟7盬7詁7瞽5嘏5轂4汩4鈷3鵠1凸1滑1羖1
+ㄚˋ 阿b
+ㄜ 阿a婀7ㄜ6痾4屙1
+ㄇㄧㄢˇ 免m勉g緬e冕b娩8靦7湎4沔4丏1
+ㄌㄠˊ 勞m牢g嘮a澇a癆6醪1
+ㄨㄢˇ 晚m碗h婉f宛f挽e琬9輓8莞8菀5綰5娩4皖4浣2蜿1睕1畹1
+ㄏㄨㄢˋ 換m患k幻i喚g煥d瘓b宦9奐9豢8渙7
+ㄏㄨㄛˇ 火m夥g伙g
+ㄙㄨˋ 速m訴m素m塑j宿j肅h溯f粟a夙9愫8簌7縮6蓿4愬4蔌3謖2窣2樕1僳1
+ㄑㄧㄝ 切h沏2
+ㄑㄧㄝˋ 切m竊g怯a妾a愜9鍥7挈5篋2朅2契1
+ㄏㄞˋ 害m駭e亥b嗨8氦6嗐1
+ㄆㄧㄠˋ 票m漂h剽8驃4
+ㄙㄨㄥˋ 送m宋i訟g頌e誦d
+ㄙㄨㄟˋ 歲m碎h遂g隧e穗c祟b邃9燧4穟2璲1檖1
+ㄏㄟ 黑m嘿d黒5
+ㄏㄟˇ 黑1
+ㄒㄧㄝ˙ 謝f
+ㄅㄤ 幫m邦j傍e梆8
+ㄇㄨˊ 模a
+ㄧㄤˇ 養m仰i氧h癢e卬4鞅3痒2抰1
+ㄦˇ 爾m耳j餌a邇9薾2洱2鉺1
+ㄎㄚˇ 卡m咳2咔2
+ㄑㄧㄚˇ 卡2
+ㄍㄞˋ 概m蓋k鈣d溉c丐a
+ㄉㄞ 呆g待g獃8
+ㄅㄨˇ 補m捕i卜e埔e哺c
+ㄖㄨㄛˋ 若m弱k偌9蒻3箬1
+ㄖㄜˇ 惹f若b喏2
+ㄇㄞˋ 賣m麥i脈i邁h勱2
+ㄏㄨㄥˊ 紅m洪j宏i鴻h虹f弘e泓c閎7訌6紘6竑5黌4鋐2鞃1触1苰1
+ㄕㄥˇ 省m冼3
+ㄒㄧㄥˇ 醒k省h擤5
+ㄌㄧㄢˋ 練m戀i煉g鍊f鏈e斂c歛8楝7殮6瀲4蘞2
+ㄎㄨㄢˇ 款m
+ㄆㄛˋ 破m迫j魄e珀b醱6泊5粕4朴2釙1
+ㄋㄧㄣˊ 您m
+ㄓㄡ 洲m周m週l州k舟f粥c啁4侜2輈1
+ㄋㄚ˙ 哪7
+ㄋㄨㄛˊ 挪e娜a哪7儺5
+ㄍㄜ 歌m哥l割h戈f擱e鴿d疙a胳9
+ㄕㄣˇ 審m沈i嬸a瀋9哂7諗3矧3
+ㄎㄨㄛˋ 擴k括k闊g廓d鞹2蛞1
+ㄍㄨㄚ 括k瓜i刮f蝸e颳a呱8聒7适3騧2栝1
+ㄘˊ 詞m辭i慈i瓷h磁g雌c祠c茨b茲6呲1疵1
+ㄌㄩˇ 旅m呂h履f侶e屢e鋁d縷b褸7捋3婁2膂1漊0
+ㄕㄨㄤ 雙m霜d孀9
+ㄧㄣˋ 印m蔭d胤9憖1飲1隱1
+ㄧㄚ 壓m呀k鴨g押g鴉e丫a椏7
+ㄈㄨ 夫m膚i敷e孵c麩a伕8跗5趺3衭1罦1
+ㄈㄨ˙ 夫f
+ㄎㄨˇ 苦m楛0
+ㄧㄡ 優m憂i幽h悠h攸d呦9麀4耰1懮1
+ㄒㄩㄢ 宣m軒f喧d萱d瑄b暄8諼8嬛6鶱4壎3煖1儇1萲0
+ㄊㄧㄥˊ 停m庭l廷h婷h亭g霆c蜓b葶1
+ㄍㄤˇ 港m崗c
+ㄔㄨㄥ 充m衝l沖h忡c憧b舂3
+ㄒㄩㄝˋ 削f穴e雪c屑1血1
+ㄌㄧㄠˊ 療m聊j僚g寮f遼d寥b撩b潦9繚9嘹8燎7鷚5鐐5獠4鷯1膋1
+ㄧㄣˊ 銀m吟i淫e垠a寅9齦9誾7鄞4檐4霪3狺2夤1
+ㄈㄢˋ 範m飯l犯k販i泛i范g氾c梵c汎9畈2
+ㄅㄛˋ 播l擘9薄7亳7蘗3薜3簸1譒1檗1挀1
+ㄌㄢˊ 蘭m藍j籃i欄h攔e瀾c婪c嵐b闌a斕7襤7
+ㄆㄞˋ 派m湃9
+ㄘㄠˇ 草l艸9懆2
+ㄐㄧㄣˇ 僅l緊l錦i儘i謹g瑾b堇a槿9饉8覲5墐2巹1
+ㄓㄨˊ 築l竹l逐k燭d筑9竺7朮7躅4蠋2軸2蓫1茿1
+ㄇㄧˋ 密l秘j祕g蜜g覓e泌e謐9汨8宓7糸4冪3嘧1
+ㄑㄩㄝ 缺l闕b
+ㄆㄛ 波k坡j潑g陂4癹1
+ㄇㄢˋ 慢l漫k曼i蔓e鰻a嫚8幔7縵2僈1
+ㄌㄨㄛˊ 羅l邏g螺g蘿e鑼d囉d籮9騾7玀4儸4摞2
+ㄉㄨㄢˇ 短l
+ㄉㄚ 搭j答g瘩9躂4耷1
+ㄉㄥ 登l燈k鐙9
+ㄗㄚˊ 雜l砸d咱6偺0
+ㄧㄤ 央l秧b殃a鴦a鞅8泱6
+ㄩㄥˇ 永l擁k勇j泳h湧g詠e踴d蛹b俑a恿8甬7臃6踊4涌2壅1
+ㄖㄨㄢˇ 軟l阮d蠕7
+ㄆㄨˇ 普l譜h埔g浦e圃c溥a
+ㄊㄨㄟˋ 退l蛻b駾1螁0
+ㄒㄧㄤˊ 祥j詳i翔f降d庠3
+ㄕㄨㄣˋ 順l瞬f舜c
+ㄆㄚˋ 怕l帕e
+ㄔㄨㄣ 春l椿a鰆1
+ㄓㄨㄟ 追l椎e錐b鵻3騅1
+ㄨㄣ 溫l塭b瘟9
+ㄧㄤˊ 陽l洋l楊k揚j羊i瘍d烊a徉9佯8颺7鍚7煬6
+ㄆㄠˇ 跑l
+ㄎㄤˋ 抗l亢b炕9伉6
+ㄎㄨㄣˋ 困l睏8
+ㄅㄟ 悲j杯i盃g卑f碑f背f俾c揹b鵯8埤2裨2
+ㄕㄨㄟˊ 誰7
+ㄕㄟˊ 誰l
+ㄍㄡ 溝k勾g鉤d篝6句2芶1枸0
+ㄆㄢˋ 判l盼g叛g拚f畔d泮8袢1
+ㄗㄨㄛˇ 左l佐f
+ㄔㄤˋ 唱l暢h倡g悵b韔3鬯2
+ㄌㄨㄥˊ 龍l隆k籠g嚨c聾b瓏b朧a窿8瀧6矓5蘢2靇1蠬1礱1曨1巃1
+ㄇㄧˇ 米l靡e弭a敉2
+ㄌㄩㄝˋ 略l掠e撂1
+ㄌㄡˊ 樓l嘍a髏8婁8瞜7螻5僂5廔2蔞1漊0
+ㄜˊ 額l俄g鵝f哦d娥d蛾c峨b訛9莪6蚵6吪1
+ㄊㄠˋ 套l
+ㄌㄧㄥˊ 零l靈l齡j玲i凌h鈴g陵f苓e聆d菱d伶d羚c翎b綾a鴒9蛉7淩7櫺7囹6怜6〇6泠3呤3欞2霝1
+ㄎㄤ 康l慷b糠8鏮2
+ㄍㄨㄟˋ 貴l櫃i桂f跪d鱖1炔1柜0
+ㄘㄨㄣ 村l皴2
+ㄙㄨ 蘇l甦e酥d穌d囌3
+ㄊㄨㄥˋ 痛l慟8衕1
+ㄅㄠ˙ 寶e
+ㄏㄨㄞˊ 懷l徊c淮c踝a槐8
+ㄕㄚ 殺l沙k砂g莎g紗f鯊d煞c痧8鎩6裟5杉1
+ㄕㄞˋ 曬e晒d殺1
+ㄋㄧㄠˇ 鳥l裊9嬝4嫋3蔦2嬲1
+ㄋㄧㄡˊ 牛l
+ㄏㄨㄞˋ 壞l坏3
+ㄔㄠˊ 朝k潮k巢j嘲e晁2
+ㄒㄩㄣˊ 尋l詢k巡i循i旬g馴d荀a珣9洵8蟳6恂4峋4蕁4徇3郇2潯2璿1
+ㄒㄧㄣˊ 尋1
+ㄊㄧㄝˇ 鐵l帖c驖2
+ㄌㄨㄢˋ 亂l
+ㄌㄚ˙ 啦7
+ㄔㄨㄥˋ 銃3衝1
+ㄖㄢˇ 染l冉b苒4髯2
+ㄍㄨ˙ 姑8鼓1
+ㄏㄨㄣ 婚l昏h葷8閽1惛1
+ㄗㄠ 遭l糟h蹧3
+ㄍㄨㄞˋ 怪l
+ㄅㄞˋ 拜l敗k稗5唄5粺1
+ㄌㄥˇ 冷l
+ㄇㄠˊ 毛l矛g茅e髦c錨c蟊4旄3芼0
+ㄎㄨˋ 庫l酷h褲g矻2嚳1
+ㄆㄧㄢ 篇l偏k翩c扁6
+ㄎㄨㄥˇ 恐l孔j倥4
+ㄈㄢ 翻l番i蕃d帆8幡7旛2僠1
+ㄊㄤˊ 堂l糖j唐i塘d棠c醣a膛a螳8搪6鏜4踼3瑭2螗1
+ㄗㄨㄥ 宗l蹤i棕d縱d鬃8綜8鬷2豵2
+ㄒㄧㄡˋ 秀l袖h繡d鏽c嗅b琇b臭8銹7岫6綉4宿3褎3溴2
+ㄖㄡˋ 肉l
+ㄊㄢ 攤i貪g灘g癱c坍a探7
+ㄊㄢˋ 探l嘆g碳f炭d歎d
+ㄍㄢˋ 幹l淦6紺5贛4榦1
+ㄘㄤˊ 藏k
+ㄗㄤˋ 臟h藏g葬f奘5
+ㄇㄧˊ 迷k彌g謎f瀰c獼c靡a糜9麋6醚3縻1冞1禰0
+ㄕㄥˋ 勝k盛k聖k剩i賸a乘8
+ㄙㄢˇ 散f傘f糝1
+ㄩㄣˊ 雲k云f勻d芸c耘c紜a筠9昀8伝5澐5鋆2畇2
+ㄊㄧㄠˋ 跳k眺c糶1
+ㄎㄠˋ 靠k銬7犒6
+ㄇㄤˊ 忙k盲h茫f芒f氓d鋩4邙1痝1尨1
+ㄅㄧㄥ 兵k冰j掤1
+ㄓㄣˋ 鎮k陣k震j振j圳b賑9朕7枕6鴆4桭3娠1酖0
+ㄜˋ 惡k餓h俄d扼d遏c厄c噩b愕b呃b鱷a顎a堊7鄂7鶚6啞6咢6諤5萼4阨3鍔2搤2閼1軛1堮1
+ㄔㄨㄢ 穿k川j氚2
+ㄋㄨˇ 努k弩7
+ㄘㄞˋ 菜k蔡k采1
+ㄠˋ 奧k澳i傲f懊b拗9敖4驁3嶴1奡1
+ㄌㄡˋ 露i漏h陋d鏤8
+ㄏㄨˊ 湖k胡k糊h瑚f蝴f壺e鬍d狐d弧c葫b囫8醐7餬6斛6鵠5鶘4猢2縠1槲1鶻0
+ㄩㄥ 庸g傭c雍b慵a壅9鏞8雝7鄘7墉7邕3廱3擁3饔1臃1
+ㄗㄞˇ 載j仔g宰f崽2
+ㄊㄧㄢˊ 田k甜i填h恬b沺7闐4
+ㄊㄧㄝ 貼k帖5
+ㄌㄧㄢˇ 臉k
+ㄏㄢˊ 含k韓k涵i寒i函h汗a邯2榦1
+ㄇㄥˋ 夢k孟i
+ㄍㄢ 乾k干j肝i甘i竿f尷d杆c柑c咁5矸3坩2酐2疳1玕1泔1
+ㄅㄤˋ 棒k磅c鎊b謗a蚌9傍5甏2旁2蒡1
+ㄆㄤˊ 旁k龐h螃c徬b膀9傍1雱1逄1尨1厖1
+ㄆㄧㄣˊ 頻k貧i嬪7顰6瀕1蘋1
+ㄆㄟˊ 培k賠i陪i裴a荖2
+ㄕㄡˊ 熟j
+ㄕㄨˊ 淑i叔g熟g贖e塾c孰b菽6秫1
+ㄏㄨㄟ 揮k輝j灰i恢h徽e暉b詼9麾6褘5煇5隳1翬1墮1
+ㄔㄨㄣˊ 純k唇f醇e淳b脣8鶉6鯙2漘2錞1
+ㄉㄨㄢ 端k耑0
+ㄆㄨˋ 曝f舖e暴e鋪d瀑c
+ㄊㄧˋ 替k惕c涕b剃b屜a剔9悌9嚏9逖6倜5銻3薙2籊2揥2鵜1鬄1裼1
+ㄍㄠˇ 搞k稿i鎬6縞4槁4杲2攪1
+ㄏㄜ 喝j呵f訶8
+ㄗㄨㄣ 尊k遵h鱒7樽6
+ㄙㄣ 森k
+ㄎㄣˇ 肯k墾h懇e啃b齦1
+ㄌㄤˋ 浪k
+ㄊㄧㄠ 挑h恌1
+ㄊㄧㄠˇ 挑j窕9
+ㄗㄞ 災k栽f哉e
+ㄇㄠˋ 貿k貌i冒i帽g茂g懋8袤6楙6耄3旄3眊1瑁1芼0
+ㄖㄨㄟˋ 瑞k銳g叡c睿c芮a蚋6汭3
+ㄇㄢˊ 蠻j瞞d饅b鰻a埋9謾9蹣7漫5顢4璊2
+ㄔㄡ 抽k瘳3
+ㄈㄛˊ 佛k
+ㄔˇ 尺k齒h恥f侈c呎c鶒5褫5豉4蚇1
+ㄧㄚ˙ 呀9
+ㄇㄥˊ 盟k蒙i萌d濛c檬b朦a矇a懵8虻5甍2幪2饛1
+ㄊㄨㄛ 脫k託i托i拖h魠7扥4
+ㄉㄨㄥˇ 懂k董j
+ㄑㄧㄡ 秋k邱h丘g坵b蚯a鰍8鞦7鶖4楸4龜3萩2恘1
+ㄉㄨㄣˋ 頓k盾g噸g燉d沌c鈍b遁b遯3炖3盹2囤1
+ㄇㄟˋ 妹j魅g昧d媚d寐a袂9瑁7沬5眛3痗2韎1
+ㄇㄟ˙ 妹e
+ㄈㄢˊ 繁k煩j凡i帆d藩c樊a璠8燔5蘩4釩2蕃2鷭1
+ㄒㄩㄝˇ 雪j鱈7
+ㄎㄨㄢ 寬k髖6
+ㄉㄧㄥˇ 頂k鼎f酊6
+ㄨㄛˋ 握j臥f沃d渥a斡8幄6齷5
+ㄨㄣˇ 穩j吻f刎5
+ㄧㄚˊ 牙j涯g芽f衙9蚜7枒4押1犽1
+ㄓㄜˊ 哲j折j摺d輒d懾9褶7謫6蜇6磔5轍5晢3摘2慴1喆1
+ㄞˊ 癌i呆b捱9皚7
+ㄘㄠ 操j糙b
+ㄘㄠˋ 糙a肏2操1
+ㄌㄟˇ 累j壘h蕾g磊a儡8藟6誄2礨2漯2耒1
+ㄌㄟˊ 雷j累b纍9擂8羸6縲4罍3鐳1
+ㄕㄠ 燒j稍j梢b捎6筲1蛸0
+ㄑㄧㄠˊ 橋j瞧g喬g僑g樵b憔a翹9譙9蕎4
+ㄙㄨㄣˇ 損j筍e榫7
+ㄓㄜ 遮f折8螫4晢3
+ㄒㄧㄢˊ 閒j嫌j賢i弦f銜f鹹e閑c咸c絃c癇a嫻a涎9鷴7啣6舷5嫺2唌1
+ㄏㄚ 哈j
+ㄏㄚˇ 哈3
+ㄎㄚ 咖j喀a咔2哈1
+ㄑㄧㄠˇ 巧j悄g鵲1雀1
+ㄌㄢˇ 覽j懶h攬e欖d纜d醂1嬾1
+ㄓㄨㄚ 抓j檛1撾1
+ㄔㄨㄚˇ 抓2
+ㄗㄡˋ 奏j驟g揍9
+ㄇㄧㄣˇ 敏j閩f憫c皿a閔a泯8抿6黽4愍1
+ㄍㄡˇ 狗j苟d枸7茍5笱5耇4
+ㄑㄩㄢˋ 券j勸h
+ㄙㄨㄛ 縮j梭f唆9娑9嗦8簑6蓑4挲4趖3蹜2傞2莎2
+ㄔㄨㄤˊ 床j幢d撞6
+ㄏㄨㄣˇ 混f
+ㄏㄨㄣˋ 混j渾8諢6
+ㄏㄨㄣˊ 魂h渾e混a餛6
+ㄅㄧㄣ 賓j濱h檳f斌d瀕d彬d繽c豳6儐0
+ㄘㄢˊ 殘j慚c蠶b
+ㄛ 喔jㄛ5
+ㄗㄢˋ 贊i讚h瓚4暫1
+ㄖㄠˇ 擾j
+ㄍㄨˊ 骨b鶻0
+ㄔㄡˊ 籌j酬g愁f仇f疇e綢c稠b惆a躊9讎5裯1栦1儔1
+ㄙㄨˊ 俗j
+ㄓㄨㄛ 桌j捉h棹5涿1
+ㄉㄨㄟ 堆j
+ㄗㄨㄟ 堆1
+ㄔㄨㄤˇ 闖f搶2
+ㄐㄩㄣˋ 俊j菌h駿d郡d峻d竣a濬9浚7蕈7珺3雋2畯2晙1
+ㄗㄨㄣˋ 圳b鱒9俊3
+ㄑㄩㄢ 圈j惓1悛1
+ㄑㄩㄢˇ 犬f綣5圈1汱1
+ㄐㄩㄢˋ 卷i眷f倦e絹9雋9狷7圈7睠3悁2
+ㄡˇ 偶j嘔d藕6耦6
+ㄉㄧㄥ 丁j叮e釘e盯d町c帄b仃6疔3酊0
+ㄑㄧㄢˇ 淺h遣g譴e潛7繾5撖1
+ㄖㄣˇ 忍j稔a荏7
+ㄍㄨㄚˋ 掛j卦f褂8挂5罣3
+ㄙㄨㄥ 鬆j松j崧9淞8嵩8忪8菘3娀1
+ㄏㄥˊ 衡j橫i恆h恒9蘅6珩5桁4姮4佷2
+ㄊㄡ 偷j
+ㄋㄨㄛˋ 諾j懦a糯a喏2
+ㄒㄧㄡˇ 朽d宿6
+ㄗㄨ 租j
+ㄓㄞˊ 宅j翟5
+ㄋㄨㄥˋ 弄j
+ㄌㄨㄥˋ 弄a咔2
+ㄙㄞ 塞g腮a鰓8
+ㄑㄧㄣˊ 琴j勤i秦g禽e擒b芹a檎7噙6螓3芩3懃2鈙1
+ㄍㄨㄛ 郭j鍋h堝2嘓1
+ㄧㄢ 煙j菸h淹f焉e咽d醃b奄a閹a燕a嫣9湮8厭7胭7殷5臙3腌3鄢2蔫2
+ㄓㄞ 摘g齋e齊2
+ㄊㄠˊ 桃j逃j陶i淘g萄f濤c啕4咷2鞀1綯1檮1洮0
+ㄇㄧㄠˊ 描j苗i瞄d
+ㄒㄩㄥ 兄j胸i兇f凶e洶d匈c
+ㄌㄨˇ 魯j滷c擄b虜a櫓7鹵6
+ㄏㄨㄢˇ 緩j澣3睆2皖1浣1
+ㄆㄛˊ 婆j鄱3皤2
+ㄆㄛ˙ 婆b
+ㄌㄢˋ 爛j濫h爁1纜1
+ㄙㄨㄣ 孫j蓀6飧6猻2
+ㄋㄞˇ 乃j奶i迺b奈1
+ㄋㄧㄥˊ 寧j凝h檸c嚀b獰8擰7甯5寗1寍1
+ㄓㄨ 朱j諸j豬i珠i株e蛛d茱b侏a誅8硃7洙7櫫6銖6瀦2藷1
+ㄆㄥˋ 碰j椪6掽1
+ㄒㄩˊ 徐j
+ㄎㄨㄚˋ 跨j胯7
+ㄋㄧㄤˊ 娘i孃7
+ㄋㄧㄤ˙ 娘f
+ㄧㄠˊ 搖j遙h謠f姚e瑤d窯d淆d堯c餚b爻9肴9殽7垚5嶢4鰩4繇2崤1僥1洮0
+ㄈㄣˇ 粉j
+ㄐㄩㄢˇ 捲i卷b
+ㄉㄠ 刀j叨b忉5氘2
+ㄈㄥˋ 鳳j奉h諷f縫e俸b
+ㄗㄨㄢˋ 鑽e攥2賺2
+ㄆㄛˇ 頗j叵1剖1
+ㄋㄞ˙ 奶d
+ㄉㄧㄡ 丟i
+ㄓㄣˇ 診i枕e疹c縝9軫5畛4稹4鬒1袗1
+ㄉㄧㄝˊ 碟i跌i蝶h疊h諜c迭b喋a牒7鰈2耋2瓞2堞2垤1咥0
+ㄉㄨㄣ 敦i蹲d墩b鐓5惇2
+ㄓㄚˋ 炸i詐f柵e乍c榨b吒8蚱7搾4咋1
+ㄓㄚˊ 扎f札d紮c炸c閘b鍘7劄1
+ㄋㄠˋ 鬧i淖6
+ㄧㄝ 耶i噎9
+ㄧㄝˊ 爺i椰f揶7耶2
+ㄙㄨㄢ 酸i痠9
+ㄎㄨㄤˊ 狂i誑4鵟3
+ㄙㄠˇ 掃i嫂d埽4
+ㄙㄠˋ 掃9臊7
+ㄅㄧㄥˇ 餅h秉f丙e炳e柄d屏a稟8苪3鞞2昺2怲2
+ㄑㄩㄥˊ 窮i瓊g芎8穹7邛4跫3煢3惸3瞏2
+ㄊㄚˇ 塔i
+ㄏㄥˋ 橫c
+ㄗㄨㄟˇ 嘴i
+ㄇㄧㄠˋ 妙i廟i繆2
+ㄋㄧㄡˇ 紐i扭h鈕e忸4狃1
+ㄇㄠ 貓i
+ㄊㄢˇ 坦i毯e袒a忐8菼2襢1膻1嗿1
+ㄋㄧˋ 逆g膩f匿e溺c暱b泥a睨7惄2鷁1
+ㄊㄤ 湯i鏜4蝪3蹚1
+ㄙㄡ 搜i蒐h颼a餿8廋4嗖4
+ㄌㄟ 勒a
+ㄕㄜˇ 捨g舍4
+ㄍㄨㄟˇ 鬼i軌h詭e癸9簋3匭3垝2氿1晷1佹1
+ㄣ 恩i嗯gㄣ6
+ㄈㄟˊ 肥i腓7
+ㄆㄧˋ 譬i闢g屁f僻d媲9癖9鷿5辟5淠4埤2甓1
+ㄨㄥ 翁i嗡a鶲5
+ㄔㄨㄟ 吹i炊b
+ㄔㄨㄟˋ 炊2吹2
+ㄇㄚˋ 罵i禡1
+ㄎㄞˇ 凱i慨e楷c愷9鎧7豈1闓1暟1
+ㄨㄚˇ 瓦i佤6
+ㄎㄨ 哭i枯f窟c骷8挎3刳1
+ㄅㄧㄢˇ 扁i貶e匾a褊2
+ㄇㄡˊ 謀i牟c繆b眸9哞6呣1
+ㄊㄚˋ 踏i榻a蹋9撻9沓8獺7拓6塌6躂4闥3遢3遝3嗒2漯2龘1
+ㄔㄨㄢˋ 串i釧9玔1
+ㄅㄧˊ 鼻i
+ㄏㄨㄤ 荒i慌g肓6
+ㄉㄢˇ 膽i疸7亶5撢5撣4丼4
+ㄋㄞˋ 耐i奈i鼐7
+ㄎㄡˋ 扣i寇c叩b釦8蔻7佝5
+ㄉㄧㄠ 雕i凋c貂b刁b碉a鵰9叼8鯛7彫5
+ㄓㄢ 詹h沾f瞻e占b氈9霑7旃6譫4鱣3覘1
+ㄌㄤˇ 朗i塱2閬1
+ㄈㄟˇ 匪g翡d斐d誹8菲8悱7蜚6
+ㄆㄠˋ 泡i砲g炮f皰5
+ㄅㄚˊ 拔i跋c魃1鈸1軷1茇1
+ㄔㄤ 昌i娼d猖b菖5鯧4閶2倀2錩1倡1
+ㄆㄧㄠ 飄h漂e慓4
+ㄆㄧㄠˇ 漂a瞟6縹5摽3殍2莩0
+ㄇㄧㄝˋ 滅i蔑b衊7篾2幭1
+ㄗㄜˋ 仄a側2
+ㄨㄚ 挖i哇f蛙f窪9呱8漥5媧2
+ㄐㄧㄝ˙ 姊a
+ㄔˋ 赤i斥g翅g熾b叱9啻8飭8敕7哧6饎3彳3傺3踅3
+ㄕㄨㄞ 衰i摔f
+ㄘㄨㄟ 催g摧e崔e衰4
+ㄕㄢˇ 閃i陝a
+ㄇㄛ 摸i
+ㄋㄨㄢˇ 暖i煖1
+ㄌㄤˊ 郎i狼g廊f榔e螂d瑯c琅b鋃2稂2莨1
+ㄆㄥ 烹d抨d砰a澎9怦8
+ㄅㄠˊ 薄b雹7
+ㄘㄢˇ 慘i憯5
+ㄆㄚˊ 爬i琶c扒b耙7杷7
+ㄆㄧㄣ 拼i姘1
+ㄇㄥˇ 猛i艋a蜢9懵7蠓6錳5懞1
+ㄘㄞ 猜h
+ㄖㄨㄣˋ 潤h閏b
+ㄊㄞ 胎h苔4
+ㄒㄩㄢˋ 炫e眩c旋b渲b絢a鉉a泫5鞙2駽1楦1漩1敻0
+ㄏㄢˇ 喊h罕f厂1
+ㄙㄤ 桑g喪d
+ㄙㄤˋ 喪h
+ㄋㄧㄠˋ 尿h
+ㄍㄨㄣˇ 滾h袞6鯀2緄1
+ㄔㄜˋ 徹h撤h澈d轍c掣8坼4
+ㄔㄠˇ 吵h炒h
+ㄘㄨ 粗h麤1
+ㄌㄨˊ 爐h盧h蘆e廬d顱b鱸8臚6鸕2瀘2鑪1攎1
+ㄆㄧㄥˋ 聘g
+ㄆㄧㄣˋ 聘g牝6
+ㄗㄥˋ 贈h
+ㄋㄨˋ 怒h
+ㄊㄨㄟˇ 腿h
+ㄏㄣˋ 恨h
+ㄖㄡˊ 柔h揉d蹂a鞣3
+ㄎㄜˊ 殼h咳d
+ㄑㄧㄠˋ 翹d俏d峭c竅b鞘a蹺a撬6誚3殼2
+ㄕㄨㄚ 刷h
+ㄩㄣˇ 允h隕c殞8狁6
+ㄅㄤˇ 榜h綁g膀f
+ㄙㄚˋ 卅h薩h颯8趿2
+ㄅㄧ 逼h偪3屄2
+ㄊㄧ 梯h踢g剔c
+ㄊㄨˋ 吐g兔f
+ㄐㄧㄚˊ 夾h頰d挾a舺8莢8浹8蛺7鋏4鵊3戛2筴2
+ㄅㄣ 奔h賁6
+ㄉㄨˇ 賭h睹e堵e肚e篤d
+ㄎㄨㄣ 昆h坤f崑c焜a鯤9錕7髡7琨7
+ㄕㄨㄤˇ 爽h塽2
+ㄇㄞˊ 埋h霾b
+ㄇㄧㄠˇ 秒h渺c藐a淼9杳5緲5邈4眇1杪1
+ㄉㄨㄛˇ 躲h朵g垛4埵1
+ㄊㄨㄛˇ 妥h橢a庹5
+ㄐㄧㄡ 糾h揪c鳩a啾9赳5樛4鬮1萛1
+ㄘㄨㄟˋ 脆h粹h翠h萃c悴a瘁9淬7啐4焠2毳2綷1橇1
+ㄎㄨㄟ 虧h窺e盔a鞹2闚1悝1
+ㄊㄥˊ 騰h疼g藤g籐9謄8滕6螣1
+ㄞ 哀h埃f挨e唉d哎c欸8ㄞ6誒0
+ㄊㄨㄛˋ 拓h唾c蘀5柝1
+ㄖㄠˋ 繞h遶5
+ㄕㄨ˙ 叔c
+ㄈㄥˊ 逢h縫f馮f
+ㄆㄣ 噴h
+ㄙㄠ 騷h艘f搔b臊3慅1
+ㄨㄚˊ 娃g
+ㄨㄚ˙ 娃c
+ㄒㄧㄚˊ 峽h狹g俠f轄f霞f暇d瑕d遐c挾b匣a呷9黠6斜5狎4柙4洽2陜2舝2硤2騢1
+ㄓㄡˋ 宙h咒e皺d晝b縐9紂8冑7籀6胄4繇2酎1咮1
+ㄏㄡˊ 猴h侯g喉e篌4餱4鍭3
+ㄑㄧㄢˋ 欠h歉g茜d倩d塹a芡6蒨3嵌1
+ㄑㄧㄚˋ 恰h洽g
+ㄕㄨㄣˇ 吮8楯8盾1
+ㄊㄧㄥˇ 挺g艇e町d鋌6珽1
+ㄧㄠˇ 咬g窈a舀7夭7杳5鷕1岆1
+ㄍㄜˇ 葛f舸1哿1
+ㄎㄢˇ 砍g檻e坎d侃c崁a嵌5轗1
+ㄆㄤˋ 胖g
+ㄔㄡˋ 臭g溴2
+ㄍㄨㄤˋ 逛g
+ㄛˊ 哦f
+ㄗㄨㄢ 鑽f
+ㄗㄨㄢˇ 纂b纘5鑽2
+ㄘㄚ 擦g嚓8搽4
+ㄆㄢ 潘g攀e
+ㄇㄣ 悶d燜5
+ㄇㄣˋ 悶g懣6燜5
+ㄏㄣˊ 痕g
+ㄔㄞˊ 柴g儕b豺6
+ㄌㄧㄡˇ 柳g罶4綹4
+ㄔㄨㄟˊ 垂g鎚b陲b槌b錘a搥a捶9棰4綞3箠2倕1椎1
+ㄆㄨ 撲g鋪f噗b舖a仆9扑6痡1
+ㄏㄨㄥ 轟g烘f哄d魟6薨6焢5訇1吽0
+ㄌㄨㄛ 囉f捋3
+ㄔㄡˇ 醜g丑b瞅8杻2
+ㄍㄨㄞ 乖g
+ㄇㄧㄢˊ 眠g綿g棉f
+ㄅㄥ 崩g繃c祊1塴1
+ㄑㄧㄠ 敲g蹺c鍬8蹻7橇7撬6磽2塙1
+ㄣ˙ 嗯8
+ㄊㄨㄣ 吞g啍4暾1
+ㄤˊ 昂g卬4
+ㄘㄨㄣˋ 寸g吋f
+ㄘㄤ 蒼g倉g艙e滄d傖7鶬3
+ㄎㄨㄟˋ 潰g饋f愧e匱a喟7簣7餽7聵2鐀1蕢1媿1
+ㄆㄠ 拋g
+ㄎㄥ 坑g鏗a吭8硜4羥0
+ㄉㄥˋ 鄧g瞪d凳c蹬7磴2嶝1
+ㄓㄡˊ 軸g妯5
+ㄉㄡˇ 斗g抖e陡d蚪7枓1敨1
+ㄊㄤˇ 躺g倘d淌9帑9儻5惝3曭1
+ㄆㄠˊ 袍d炮a咆9庖7刨5匏5炰4麃2
+ㄇㄛˇ 抹g
+ㄘㄠˊ 曹g槽e嘈a漕6螬3
+ㄔㄜˇ 扯g
+ㄌㄨㄥˇ 壟g攏e隴9
+ㄎㄨㄚ 誇g夸d
+ㄆㄨˊ 葡g樸f蒲f僕d菩d朴d濮b璞9脯9匍8莆8蹼6酺1
+ㄙㄚ 撒f
+ㄙㄚˇ 灑f撒b洒9
+ㄔㄨㄥˇ 寵g
+ㄆㄣˊ 盆g
+ㄌㄧ 哩a
+ㄌㄧ˙ 哩7
+ㄎㄨㄤ 框f眶a筐a匡9誆3恇1
+ㄌㄨㄛˇ 裸f鎯4蠃1臝1
+ㄕㄚˇ 傻f
+ㄌㄨㄢˇ 卵f
+ㄏㄨㄤˇ 謊f恍d晃c幌a洸4榥1怳1
+ㄏㄨㄤˋ 晃f
+ㄗㄤ 髒f贓c臧a牂3臢1
+ㄕㄚˊ 啥f
+ㄨㄛ 窩f渦b萵a倭9
+ㄉㄞˇ 逮f歹f
+ㄏㄚˊ 蛤7蝦7
+ㄒㄧㄚ 蝦f瞎d岈4
+ㄞˇ 矮f藹b欸a靄a毐3
+ㄌㄧㄚˇ 倆e
+ㄕㄞ 篩f
+ㄅㄣˋ 笨f体5坌2
+ㄔㄨㄢˇ 喘f舛6
+ㄨㄤ 汪f尪9
+ㄌㄧㄡ 溜f蹓3
+ㄉㄧㄢ 顛f癲b巔a滇8掂5瘨2
+ㄓㄞˇ 窄f
+ㄩㄢ 淵f冤e鴛a鳶9蜎2宛1鼘1
+ㄊㄤˋ 趟f燙e
+ㄆㄡ 剖d
+ㄆㄡˇ 剖d瓿2
+ㄘㄡˋ 湊f
+ㄋㄩㄝˋ 虐f謔9瘧8
+ㄋㄤˊ 囊f
+ㄗㄟˊ 賊f
+ㄋㄧㄤˋ 釀f
+ㄊㄠ 掏e濤e滔c饕a韜7慆6搯4叨3絛2
+ㄎㄞˋ 慨c愾7咳2欬1愒1
+ㄇㄧㄡˋ 謬f繆2
+ㄕㄚˋ 煞d廈c霎a嗄5
+ㄕㄥˊ 繩f
+ㄆㄥˇ 捧f
+ㄋㄧㄝ 捏f
+ㄋㄨˊ 奴f駑5孥1
+ㄗㄢˊ 咱f糌1偺0
+ㄊㄨㄛˊ 陀f駝d佗8沱8鴕8馱7跎7坨7橐4鮀3驒2酡2砣2鼉1紽1
+ㄍㄨㄚˇ 寡f剮4
+ㄌㄠ 撈e
+ㄏㄥ 亨e哼d
+ㄖㄠˊ 饒e嬈6蟯1蕘1橈1
+ㄌㄨ˙ 碌2
+ㄓㄨㄣ 諄8肫1屯1
+ㄊㄨㄣˊ 屯e豚e囤b臀b飩6
+ㄆㄟ 胚e呸7坏3
+ㄋㄣˋ 嫩e
+ㄔㄨㄣˇ 蠢e
+ㄈㄣˊ 焚e墳e汾6枌2蕡1濆1棼1幩1
+ㄘㄢˋ 燦e璨a粲7孱1
+ㄠˊ 熬e敖b翱9遨9鰲8嗷7鏖6螯6謷4獒4驁3鼇2聱2磝1摮1廒1
+ㄒㄩㄣ 勳e薰c燻a勛8醺8熏7峋3臐1
+ㄒㄩㄝ 薛e靴a噱a
+ㄓㄨㄚˇ 爪b
+ㄙㄨㄥˇ 聳e悚a慫8竦4
+ㄩㄣ 暈e氳7縕1
+ㄗㄚ 紮c匝8咂3嘁1
+ㄐㄧㄡ˙ 舅a
+ㄨㄞ 歪e
+ㄙㄥ 僧e
+ㄑㄧㄝˊ 茄d伽7
+ㄕ˙ 匙c
+ㄐㄧㄠˊ 嚼c
+ㄨㄚˋ 襪e
+ㄖㄤˇ 壤e嚷d攘7
+ㄕㄜ 奢e賒6
+ㄓㄨㄟˋ 墜e綴d贅c惴8
+ㄎㄨㄟˊ 魁e揆d奎c葵c逵9睽9騤6暌5夔5馗4櫆2
+ㄠ 凹eㄠ7坳3
+ㄙㄨㄟˇ 髓e
+ㄕㄨㄚˇ 耍e
+ㄏㄡˇ 吼e
+ㄌㄚˇ 喇e
+ㄍㄥˇ 梗e耿c哽8埂6鯁6
+ㄍㄨㄣˋ 棍d
+ㄏㄨㄥˇ 哄8
+ㄍㄚˋ 尬d
+ㄉㄧㄝ 爹d
+ㄆㄚ 趴d啪a葩6
+ㄇㄧ 咪d瞇a
+ㄔㄨㄛˋ 輟d綽d啜9齪4惙2
+ㄙㄠ˙ 嫂8
+ㄑㄧㄣˇ 寢d寑1
+ㄡˋ 噢8嘔7漚5
+ㄊㄨ 禿d捸1
+ㄐㄩㄥˇ 窘d迥b炯a囧a冏7褧4泂4熲1煚1炅1
+ㄐㄩㄣˇ 窘8
+˙ ˙d
+ㄏㄞ 嗨8咳2
+ㄎㄨㄚˇ 垮d
+ㄧㄛ 唷d
+ㄘㄨㄢˋ 竄d篡7爨1
+ㄧㄞˊ 崖d
+ㄎㄤˊ 扛d
+ㄤˋ 盎d
+ㄅㄛ˙ 蔔b
+ㄊㄧㄝˋ 帖6餮4
+ㄆㄧㄠˊ 嫖a瓢a朴2
+ㄜˇ 噁d
+ㄆㄧㄝ 撇c瞥b
+ㄆㄧㄝˇ 撇a
+ㄎㄚˋ 喀8
+ㄆㄤ 乓a滂8磅4
+ㄍㄨㄞˇ 拐c枴8柺6
+ㄗㄡ 鄒c謅6騶4陬1鄹1諏1緅1棸1啁1
+ㄖㄥ 扔c
+ㄖㄥˇ 扔2
+ㄊㄨㄟˊ 頹c魋1隤1蹪1橔1
+ㄔㄨㄞˇ 揣c
+ㄋㄧㄢˇ 輾9碾9拈8捻7鯰7攆6撚4輦3
+ㄔㄨㄛ 戳c
+ㄗㄠˊ 鑿b
+ㄙㄤˇ 嗓c搡3
+ㄌㄨ 嚕c
+ㄅㄥˋ 蹦c迸a泵5
+ㄕㄨㄞˇ 甩c
+ㄍㄤˋ 槓c
+ㄑㄩˊ 渠c璩b鴝7衢7麴6劬5蘧2籧2磲2瞿2鼩1
+ㄩㄥˊ 喁6顒4傭2
+ㄓㄚˇ 眨b渣2
+ㄊㄨㄣˋ 褪c螁0
+ㄌㄨㄢˊ 巒c鑾c鸞a欒8孿6臠4
+ㄘㄨㄛ 磋c搓b撮a蹉7瑳2
+ㄇㄠˇ 卯c昴6茆2
+ㄟˋ 欸8
+ㄌㄧㄝ 咧6
+ㄌㄧㄝˇ 咧c
+ㄎㄡ 摳c
+ㄋㄠˊ 撓c呶5鐃1猱1橈1怓1
+ㄍㄚ 嘎c旮0
+ㄔㄢ 摻c攙8襜2梴1
+ㄕㄤ˙ 裳a
+ㄑㄧㄤˋ 嗆c蹌9熗1
+ㄅㄧㄣˋ 殯c鬢9擯4髕2臏1儐0
+ㄓㄡˇ 肘b帚7
+ㄏㄨㄛ 豁6
+ㄎㄤˇ 慷1
+ㄅㄞ 掰b
+ㄌㄡ 摟4
+ㄌㄡˇ 摟b簍8
+ㄌㄧㄠ 撩4
+ㄌㄥˋ 楞b愣a怔a
+ㄌㄥˊ 稜b楞5棱4崚1
+ㄕㄨㄢ 栓b拴9閂8
+ㄩ 淤b迂a瘀7紆4ㄩ4
+ㄔㄥˇ 逞b騁9
+ㄔㄢˋ 懺b羼3
+ㄖㄨㄥˇ 冗b茸2軵0
+ㄌㄧㄣˋ 吝b躪a賃9藺9
+ㄏㄢ 憨b頇b酣a鼾8蚶4
+ㄍㄚˊ 噶b軋8
+ㄙㄡˋ 嗽b
+ㄌㄩˊ 驢b櫚9閭5藘2
+ㄔㄣ 琛b瞋8嗔8郴1
+ㄋㄧㄝˋ 孽b聶9涅8摰8躡7鎳7臬6顳5囁5嚙5鑷3蘗3齧1隉1篞1乜0
+ㄤ 骯bㄤ7腌4
+ㄕㄣ˙ 嬸6
+ㄏㄤ 夯b
+ㄇㄧㄝ 咩b羋1乜0
+ㄖㄨㄟˇ 蕊b惢1
+ㄇㄤˇ 莽b蟒7
+ㄑㄧㄡˇ 糗a
+ㄙㄨㄛ˙ 嗦9
+ㄎㄨㄣˇ 捆a綑9壼6
+ㄟ ㄟa
+ㄖㄤˊ 攘9穰6瀼4瓤2禳1
+ㄋㄧㄡˋ 拗6
+ˇ ˇa
+ㄆㄧㄥ 乒a娉3
+ㄐㄩㄝ 嗟5噘4撅1
+ㄏㄨㄥˋ 鬨8汞3
+ㄌㄚˊ 邋6剌2旯1
+ˋ ˋa
+ㄕㄨㄢˋ 涮a
+ㄌㄧㄣˇ 凜a廩4懍3
+ㄅ ㄅa
+ㄑㄩㄥ 穹8芎7
+ㄌㄧㄥ 拎a
+ㄊㄧㄢˇ 舔a腆7殄6忝6靦1
+ㄘㄨㄟˇ 璀a漼1
+ㄉㄧㄠˇ 屌9
+ㄇㄧㄠ 喵9
+ㄑㄧㄚ 掐9
+ㄍㄣˋ 亙8艮3
+ㄕㄠˊ 韶9杓8勺8芍6玿1圴0
+ㄔㄨㄞˋ 踹9嘬1
+ㄅㄧㄝˇ 癟9
+ㄋㄢ 囡8囝7
+ㄋㄧㄡ 妞9
+ㄊㄨㄢ 湍9
+ㄌㄩㄢˊ 攣9孿5
+ㄘㄥˋ 蹭9
+ㄅㄧㄝˋ 彆9縪0
+ㄋㄥˋ 濘3
+ㄋㄧㄥˋ 濘8佞7甯5寗1
+ㄅㄛˇ 跛9簸7
+ㄘㄨˊ 徂9
+ㄆ ㄆ9
+ㄌㄡ˙ 簍2
+ˊ ˊ8
+ㄍ ㄍ8
+ㄨㄥˋ 甕8瓮1
+ㄠˇ 襖8
+ㄐㄩㄝˋ 倔1
+ㄇ ㄇ8
+ㄘㄨㄢˊ 攢5
+ㄗㄢˇ 攢8拶2寁2喒1
+ㄨㄞˇ 舀6
+ㄎㄨㄟˇ 傀8頍4
+ㄎㄠ 尻8
+ㄙㄡˇ 擻8藪8叟7瞍2籔1
+ㄗㄨㄣˇ 撙8噂2
+ㄢˇ 俺8唵1
+ㄅㄧㄝ 鱉8憋8虌1
+ㄉㄨㄣˇ 盹8躉6
+ㄐㄩㄝˇ 蹶3
+ㄌ ㄌ8
+ㄉㄧㄚ 嗲8
+ㄋㄧㄥˇ 擰4
+ㄌㄨㄣ 掄5
+ㄅㄥˊ 甭7
+ㄉ ㄉ7
+ㄋㄜˋ 訥6
+ㄎ ㄎ7
+ㄘㄨㄣˇ 忖7
+ㄌㄠ˙ 姥3
+ㄘㄣˊ 岑7涔7
+ㄐㄩㄥ 駉7坰4
+ㄗㄢ 簪7
+ㄓㄨㄤˇ 奘5
+ㄋㄢˇ 赧7腩6湳6戁1
+ㄅㄟ˙ 唄5
+ㄑ ㄑ7
+ㄑㄩㄝˊ 瘸7
+ㄗㄣˋ 譖7
+ㄕㄞˇ 骰6
+ㄥ ㄥ6
+ㄏ ㄏ6
+ㄘㄥ 噌6
+ㄘㄨㄛˊ 嵯6痤4瘥2矬1
+ㄐ ㄐ6
+ㄒ ㄒ6
+ㄖㄨㄟˊ 蕤6緌1
+ㄝ ㄝ6
+ㄋ ㄋ6
+ㄈ ㄈ6
+ㄓㄨㄞ 拽3
+ㄓㄨㄞˋ 拽3
+ㄏㄠ 蒿5薅1嚆1
+ㄘㄨㄥˋ 欉5
+ㄊㄨㄢˋ 彖5
+ㄌㄤ 啷5
+ㄈㄡˊ 芣5紑1
+ㄉㄨㄛ˙ 掇3
+ㄓㄨㄞˇ 跩3
+ㄏㄡ 齁5呴1
+ㄨㄥˇ 蓊5
+ㄋㄤ 囔3
+ㄋㄤ˙ 囔3
+ㄔㄞˋ 蠆5
+ㄊㄚ˙ 遢3
+ㄌㄩㄢˇ 孌5
+ㄊ ㄊ4
+ㄍㄣˇ 艮2
+ㄑㄩㄣ 逡4
+ㄘㄨㄛˇ 瑳2
+ㄋㄩˋ 忸0
+ㄅㄨ 逋3餔2晡1
+ㄏㄤˇ 酐2
+ㄎㄨㄞˇ 蒯3
+ㄍㄣˊ 哏3
+ㄆㄡˊ 裒3掊1
+ㄋㄤˇ 曩3
+ㄈㄥˇ 唪3
+ㄝˋ 誒0
+ㄅㄥˇ 菶2琫2
+ㄖ ㄖ2
+ㄖㄡˇ 糅2
+ㄖㄨㄣ 犉2
+ㄘㄨㄢ 躥2汆0
+ㄋㄡˋ 耨2
+ㄋㄠ 孬2
+ㄊㄧㄢˋ 瑱2
+ㄡˊ 吽0
+ㄢˊ 玵1
+ㄇㄣˇ 暪1
+ㄖㄨㄢˊ 壖1
+ㄊㄨㄣˇ 汆0
+ㄣˋ 摁1
+ㄋㄧㄣˇ 拰1
+ㄔㄣˇ 裖1磣1
+ㄒㄩㄥˋ 敻0`,
+ZW:`r2我們可以沒有
+q2台灣他們一個因為
+p2什麼自己所以問題這個可能委員如果就是這樣
+o2現在時候政府但是工作已經研究這些社會應該覺得台北知道今天學生不是還是不過第一目前比較美國教育公司使用
+n2時間開始中國希望經濟國家表示發展認為一些活動很多不會不能生活世界文化大家看到怎麼部分不同朋友地方其實方式進行大學出來之後重要二十以及需要其他因此日本許多國際起來非常然後一樣新聞對於個人雖然必須發現網路
+m2提供能夠孩子一定方面的話由於環境除了東西如何服務系統中心影響關係市場成為而且學校都是資料紀錄計畫未來只是可是今年設計不要特別老師企業國內還有民眾電腦大陸藝術一般資訊出現所有那麼結果人員相關行政無法最後你們一點同時地區發生處理主要一下第二一直包括是不透過總統政治也是管理真的甚至我的自由只有報導過去相當要求北市提出自然這麼事情來的這種好像造成
+l3為什麼紀錄片台北市委員會這樣的的問題
+l2媒體只要決定當然代表歷史空間他的技術高雄增加裡面有的分之完全那個這是不可十二單位一起內容其中以後最近組織喜歡任何觀光為了音樂主義機會十五或是是在是否運動先生昨天了解政策繼續作品電影選擇討論大的三十投資有關下來利用十一完成電視資源建築參加情況辦法成立指出當時開放另外也不調查方法受到過程推動消費部長之間產業中央這一生命傳統接受有人經驗不知一種百分基本所謂大概業者時代參與會議經過變成合作一次直接容易安全國人報告一百以上功能團體學習民國記者國民產品去年主席之前規劃那些要的感覺針對產生科技以前事實法院解決得到這裡規定開發保護建立能力科學後來五十建議行為立法
+k3行政院自己的不知道我覺得小朋友有沒有我們的原住民教育部消費者民進黨
+k2電子銀行表現價格至於成長制度或者根據授權八十進入會有注意創作是說一年通過真正意見原因精神是有目的在台執行樣子清楚實在家庭四十共同支持基金故事說明交通成功獲得作者中華電話生產預算事件之外行動小時主任人類公園立委如此狀況第三具有多少告訴別人不少改變準備教授似乎人民媽媽負責加上有時同學面對努力正式工程價值嚴重我國父母到的你的現代不斷舉辦關心想要都市出版經營公共目標幾乎標準好的意義訓練舉行部份情形十三小孩剛剛回來專業十年十四分析兩個強調女性作為也有實驗競爭考慮原來十六住民多的醫院建設到底曾經就會動物更多例如而是軟體民間商業教學需求存在超過實際本身尤其並不並且衛生申請以為節目十八網站年輕學者人士我想我不配合簡單看看土地到了來看製作整個品質不到相信根本條件七十來自人家顯示現象之一中文知識機構不得全球有點少年健康持續於是正在城市重新我是願意人們十七也許限制影片實施星期來說六十一切世紀加入當中積極人生意思社區都有達到階段觀念不但幫助國小會的環保認識找到
+j3國民黨立法院是不是重要的他們的高雄市這樣子應該是基金會就是說大部分越來越研究所的部分一方面進一步不同的也可以
+j2想到觀察常常以來醫療香港協助即使課程像是老人現場興趣責任語言年度方向擁有生的改善兒童兩岸態度事業院長十分廣告美元新的十九專家推出當地聯合民主法律應用下午歡迎年代英文程度都不主管另一母親大部原本屬於都會聲音提高比賽使得同樣然而文學鼓勵工業有些引起學家創造不管發表晚上下去就不基礎結合避免本來身體長期文章生物結構一步修正經費文字導演分別介紹壓力減少不錯困難員工學術期間我也觀眾同意治療機關生態不好至少溝通每個控制不僅旅遊上面金融該是演出領域形成還沒終於通常效果勞工思考遊戲快樂三年不一選舉回到業務角色計劃各位表演公視自我以下婦女學院議題著作有效公開英國變化吸引解釋附近程式必要為主作業女人攝影工具全部反應取得維持範圍左右提到明天廠商結束中共台中不足小組也就值得協會商品類似出的家長意識為我呈現記得五年原則表達改革大眾大量人口帶來智慧補助訊息不再絕對而已分鐘一方明年擔任反對製造保險國外教師民族力量獨立太多戰爭不用時期等等特色習慣國中心理才能成本一千新竹最大主題畢業特殊首先感到多數思想人物因素高中加強總是這次影像請問居民百萬二月調整重視明顯對象父親交易逐漸即將之下參考重點設備前往理論大多北京仍然多人模式部門關於反而台南貿易越來圖書年來確定正確也沒理想一天措施經常面臨平均九十完整人才數位出去要是分享隨著在於策略健保擔心部落哪裡形式公尺的確醫師爸爸亞洲是個正常適合往往校園歐洲十萬運用相同或許相對聯盟唯一審查全國照片真是還要統計邀請自動整體購買財產想像照顧法官辦理一月人權萬元消息年前突然概念外交印象流行展開發揮官員永遠都沒十多
+i4主任委員中華民國
+i3怎麼樣事實上也就是有時候不可能並沒有中國人看起來青少年在一起的事情會不會可能會圖書館所有的伊拉克可能是第一個一九九有一些一定要內政部所謂的台灣人還沒有也沒有都沒有第一次
+i2只能動作各種發行組成檔案從事四年想法拍攝市長校長司法謝謝豐富最好三個小學提升確實肯定幾個觀點垃圾充滿擴大學的它的推廣財政族群紀念二年交流要不離開好了要有則是規模輔導人數馬上方便檢查瞭解障礙聽到那裡統一體育一位稱為好好感受比例年級將來採用考試機器第四一部能不青年宣布缺乏項目很好收入輸入看法電信台大重大評估老闆安排一日男人降低方案導致醫學不了雜誌政黨記錄關鍵家人縣市她們區域採取爭取利益設施那時六年回家就有千萬系列遇到雙方美麗符合說是這邊成果而不算是合理地點費用具體過來昨日來了外國是用作用每一慢慢三百角度大型權力領導定要福利也會下的危機成績穩定立場權利不必爭議並沒保持複雜我還還不那樣自行做的得很速度咖啡名字董事接觸彼此看來運作道路眼睛小說全面現實尊重看起掌握記憶留下進步內部公平細胞訪問整合有意演講專利女孩污染提案不多畫面很大成員汽車辦公那是叫做上午召開考量錯誤心情閱讀有趣農民警方不只影展不論我在投入法國五百內政當初保障幾年數量有限七月對方直到回答挑戰宗教普遍病人互動天氣市政怎樣距離追求食物西方資金就要保存說的路上別的博士破壞太陽攻擊貨幣資本主委有所連續進口工會快速危險局長負擔它們警察差異接著傳播天下只好德國真實哲學名稱長的八年多元主張做為死亡無論九年漫畫設立交換理由進去整理九月而言都可證明否則某些出了小姐加以順利風格就業和平不見期待九九計算達成小心趨勢一段批評農業是以他人創意勞動版本能源檢討譬如來台我有經理感情難以享受效率那種高興條款博物兩百答案八月為他設定失業不太本人疾病大約主持成了說法一邊採訪維護位於感謝有機好幾兒子欣賞抗議我要森林太太機制規範失去人在團隊引發再度一場培養休閒植物公民遊客探討一家例子免費就像看見背景選手位置十幾顯然每天大會一旦一時來到公布最佳禮拜讀者提醒女兒展出日子東尼協調本席來源滿足人力立刻職業你要促進讓人呼籲國會意外還在主辦國防決議堅持權益研發不然保育台幣當年剛才美術論文銷售地位接下回去專案很難支援工廠事務強烈深入公路會在景氣用來究竟管制翻譯主動狀態程序互相傷害理念綜合似的裡頭這時兄弟過了都在體系飛機結婚發言保留一半平常發出營業六月回應草案那一最高各地機場集團儘管革命辛苦不起反正有個每年做出
+h3經濟部博物館最大的一個人市政府都可以工作者新加坡辦公室候選人衛生署接下來經濟學董事長使用者沒辦法十二月著作權大多數相關的年輕人基本上能不能小孩子差不多的關係研討會大法官不一定不一樣財政部這麼多並不是藝術家已經有我自己現在的或者是十一月這件事二十五一樣的記者會是為了不可以資料庫還可以今天的其實是台北縣最重要那時候網路上實驗室
+h2平等前面旅行共識特定道德既然立即那邊將在測試焦點固定議員工人情緒理解說話分的預計她的才會病毒兩年日前展現不如捷運便宜研討蘇聯十月知名數字因應接近質疑蘋果從來定義高度後面衣服房子很少樂團醫生候選市民編輯高達也要少數水準設置五月就算為何操作放在地球幫忙成就藉由他是感染教練視為分配南部學會中間以外公務集中身分條例紐約是非兩千包含平台過的長大公眾恢復打算最多奇怪我只大小判斷讀書三月個案河川高的現有退休放棄通訊宣傳依據剛好上海充分北部實是為止七年之中竟然給予公里大幅有了看不落實餐廳基因客戶扮演男女紛紛認同如今滿意突破就在片子一一不滿衝突去的展示生存良好作家形象適當多年早期生意航空隨時大法一張尋找上班信心消失上課可惜人事住宅更加一萬國立實現平衡戲劇早上詩社會員行銷分為性別投票秘書還可有用移民很有沒辦物質至今食品客家三千可愛手機機車組合去了國大貢獻遭到黃金保證此外韓國月份痛苦倫敦將近明確不夠主角北縣反映氣氛股市修改管道律師本土這件材料今日該要供應大樓尚未令人懷疑打開報紙人文法令男性作法陸續女生我看特性進來澎湖興建以往患者任務協商供給上述一項你是創新案子衝擊重的參觀化學金額那就其它指導基於地下看了四月近年難道法人舞台依照同仁等於規則體驗印度恐怕我沒數據火車股票中小承認桃園資格因而更新本書做到拒絕麻煩不容利率執政案件相互面積玻璃連結累積體制小小甚麼休息四百外面年齡推薦禁止螢幕地震比如犯罪社團信用看過身心到處一生不對他說出國五千基隆海外出口專門小的才是現出講的官方方的對的都要一塊心靈見到資產關懷刺激一件出發忘記病患合法行業全民同志軍事色彩業界不在趕快風險嘗試畢竟一陣倒是架構一條在地子女指標等到名為所得不需五日法規男子緊張不出失敗副總看的變得空氣暫時一本法案花蓮停止屏東下降同一宜蘭顏色做法象徵上有並非旁邊種種型態認真做了安裝鏡頭分類文獻一致廣場收到漂亮最重上市球員類型深刻作人億元學期就好引進明白關注好不好處運輸年底哪些太平第十恐怖時報海洋發明一開名單統治打擊畫家顯得網頁即可舞蹈颱風外界拿到特徵剩下場所威脅當作委託支付文明澳洲著名都很年紀光碟取代水庫百貨聯邦署長不想搜尋第五詳細假設劇情演奏違反分子文件納入輕鬆上下動力幾天愛的經由貸款適應出席家裡重建中正幸福結論中山報名早已適用會是登記不住衛星釋出須要出生居然布希技巧教材女子聽說陽光仔細不幸頻道高速台東定位採購二百情感期望物理也都風景回收會出嚴格背後我會暴力不良假如新生理性碰到主計心態涉及階級你有婚姻車站優先身為冠軍東京熟悉臨時財務困擾孔子它是核心玩具再來吃飯成熟營運景觀上網保守次長浪費可見大人皮膚財團不行基地好奇形容提昇購物預測宇宙想起能有獎勵監督感動描述居住廣播私人路線神經
+g4國家公園社會主義中國大陸另一方面
+g3陳水扁一般人馬英九愈來愈更多的一開始要不要研究院其他的交通部國防部每個人很大的有機會二十一建築物的原因主要是比較好必須要農委會聯合國那麼多在這裡而不是部分的為我們教科書還是要競爭力電視台不需要多媒體新台幣二十四個人的日本人不得不打電話真的是外交部怎麼辦一九八十五年建築師總經理沒想到一個月如果是中央社尤其是電子書之所以財產權觀光客教育局十二年可以說大概是小時候投資人可能性如果有科學家大學生十一年全世界義大利我沒有很多的負責人二十二如果說輸入法總統府台灣省不只是簡單的太平洋每一個我還是不管是中研院目前的真正的以上的實在是部落格十三年十五日李登輝這就是秘書長不會有不見得我認為父母親美國人出版社問題是
+g2理事不及數學迅速奧運展覽經歷轉換一篇上去公斤別是太空藥物道理九五漸漸白色他在大師主人以免原始親自一台不久份子做好熱鬧二日華人面上單純對台愈來最新飯店之二從小下載也在兩天決策性質意味按照提名民意較好入學掉了標示之類停車教室處長一隻指示會發防部談到個性偉大手段手術預期熱情將會集體辦的下面商店條文這就取消內外據說暑假男生園區行程台電意願愛滋顧客定期飛行在此緊急英語牠們除非座談看出三分在做很不損失此時線上連線體會指揮更是龐大六日哥哥回憶大大每次國語尋求強制手法指定東南面有優勢少女議會身上鐵路傾向所在二個寫的常見指數弱勢拿來東北走到人人彷彿顧問人性市府棒球沒想犧牲證券一群加速某個拿出檢驗允許共產一向客人可不弟弟得以演員街頭陣子國王實質當天案例走向一份內心劇場毫無一堆寫作請教付出單一有看種類車子先進產權一連羅斯全台天空明星癌症一面無線短期綠色主導予以公主公車廣泛膨脹六百忽略排名最終症狀曉得表面四個層面進而隨便三日再次同事現行個體激烈英雄上了構成氣象還好總經轉變一套主流品牌底下徹底果然等待丈夫不易中學忽然支出發起蒐集院士預定一路公所愛情日常練習妻子有利超級估計實力廚房我認自主彰化一片各界彈性朝野足夠始終帶動跟著遊行過年八日公分確保競賽與其人體在上質詢味道工商月底開會不敢又是書面部隊點點他不動詞層次營養二千可憐可行認知送到防治黨團一再對話改為新鮮東方七日住在動機夏天師生找出正面人工傳出審計必然人間獎金古蹟嘉義爆發球隊政大題材十日市立看得這本首度初步各自施工民營球場部會定是題目一名乾淨家族帶著很快是好無限理學硬體動員好看專題普通差別才有測驗眼前高級命運密切通信上升強化聯絡還會一號上來信仰多半正義編列訂定造型連接娛樂建構想想秩序卻是家屬書籍這位儀式義大認定依然包裝四日有錢畫的通知難得也能公益夫妻有其縣長談判預防兩種承諾正是物品當成試試人為困境彩券有助殘障足以重複不清圖片更好武器稍微你說用戶繁殖校方紅色超越典禮台商定會透露有名自從賠償大地房間確認南亞改造印尼喜愛游泳追蹤不願諮詢講話走出共有都還黑色十億學系早就明的補充便是多樣如同格式民生演唱中午修法可怕宿舍收費契約海岸純粹半年問卷上次子曰想說憲法是想泰國消防聰明中市基層複製具備加油市區中油妹妹深度證據不懂不應各國名詞萬人身邊受害小型九日好多學年差距時刻替代籌備之內也好全力日據野生動畫若是名人幹部藝文又有實踐正好有線清華發電賺錢唱片大專年後效應會去樂器用到金錢四千樂的生氣相反空中與會舒服造出電池合併日期露出面前領袖首次事物日報會長美好話題贊成介入反彈生在合約晚間亞太從此更為老婆視覺責人便利原先宣導談話天然巨大打破許可評論詩人開心典藏墾丁留在飲食古典多麼工資性格本質業主都能錄影呼吸檢察華航評審不定用電睡覺買了這類代理國文場地排除物價當局聲明阿拉世代共和夫人慶祝播放爆炸見得言論優秀夜間天天完了昆蟲百姓內閣利潤收藏絕不話說開了預估夢想巴西我來為你過度改進獨特碩士科目筆者過於害怕心裡搭配為國特質標題演的金門錯的不停愉快旅客移動帶領視訊九七日後初期義務規畫不上你在得了某種淡水百億社群這篇開幕麵包前後在家好吃抱怨再生在看地面矛盾荷蘭評鑑一代三點山區樂觀著手收集自殺說出君子姓名巴黎房屋種子通貨厲害懂得水果符號聯繫駕駛公頃對外愛心相機看完同性專輯很久男孩相處興奮處於不妨不當劇團文物給付健全助理微軟留學不明信任全不心臟無聊企圖加州南韓在野大戰幾十會期轉型五萬吸收哪一大哥循環決心競選總共第六證實普及眾多非洲流程石頭走過邏輯上漲人心大都客觀對抗故意營造見面中東我知生長觀賞訴求試圖一度主體個個公告列入受傷熱烈當選農村比起肚子錄音不下動態同步培訓收看有著熱門繁榮衰退飛彈八百生涯鍵盤不安裝置開的電台不合出門地圖成人敏感詢問氣候獲利網友選出平時批判模擬詮釋近日進度
+f4行政院長經濟學家百分之十什麼時候也就是說身心障礙百分之五資本主義財團法人公共電視地方政府通貨膨脹網際網路主管機關立法委員可不可以
+f3勞委會一定會愛滋病我知道台中市公務員好像是西班牙設計師十四年一起來十一日特別是在哪裡譬如說未來的為他們大自然比如說自動化非常的也不是環保署計程車嚴重的感受到要不然主持人影響力有助於副總統二十三完整的大部份影響到東南亞覺得很注意到加拿大重要性生命力親民黨二十八有趣的特別的十九年工程師新聞局還是會一連串一部分一陣子實際上也不會國內外攝影機理事長美術館以色列再加上沒什麼縣政府菲律賓二十六俄羅斯二十七主要的到底是不景氣找不到企業家十六年好不好對不對檢察官法務部高雄縣高科技一百多不應該學年度已經是很清楚台南市無線電裡面的陸委會創作者大規模這些人保護區十八年可不可座談會發展出這方面阿拉伯衛生局現代化信用卡這本書音樂會文建會同性戀今天在八十五副院長過去的外國人最好的研究員第二個主計長半導體價值觀幼稚園一下子毛澤東已經在一點點公聽會只不過大冠鷲房地產國際化可能要十七年就不會中小學從來沒傳統的忍不住應該會現在是執政黨一定是現代人三個月蔡英文十八日搞不好醫學院不能夠二十九修正案不願意二二八女孩子十六日小企業比較多出版品有看到四十五也不能華盛頓做什麼意味著提供給的部份不喜歡二十多因為有國科會當然是許多人
+f2來得為人用心腳步訴訟質的形態想的像我時機活的贊助電力五個其餘如下查詢薪水蛋白走進個別前來清潔長輩開車一帶上帝不大兩位各式門口不覺公會壟斷考生頭髮列為用途較為透明不適事項其次姑娘從前心得抗爭盡量西亞選民創業新興聊天交給在在地理春節這場風氣一會勇氣用於他有回頭成分機械活潑胡適苗栗遭遇升級女士季節數十溫度百年答應車輛主權好玩對手手冊溫暖用在計程防止外籍小弟發動研習站在討厭詞典不動功課成效牛肉義工遺憾陽明人格塑膠電動內涵少的有心百二境界花了西元靈魂播出效益老鼠足球以致保費干擾改成有無海域美食七百人選侵害更有缺點血管二二以便情報葡萄軍隊三萬不禁二八只會所屬職棒關切首長前提前有幼稚延伸極為兩性冬天無所生了課題變遷優惠反省古代外在將軍情勢現任依賴參賽在學換成故宮本文法務無數登場細節縣政能否處分補習警告全體卻不各個培育年內歌曲發覺簡直買的近來凍結分成很高漢人目錄眼光乾脆南市延續後續是誰民俗永續縣府跑到這方郵件魅力主力白天違法主機老年自身薪資依法分布刻意石油但在異常送給長久不相佛教協議浪漫西洋這段典型大致天上審議復興政權構想硬碟解說輩子連串飲料十個瀏覽看著藉著傳輸地址天文文教示範經典還能難過優點冷氣完美害人延長有如本市東縣珍貴變動八點在外日文站上制定台語單元當前二點儘量就讀房地旅館此一爺爺順便事先刑事在下會場無奈現今短暫簡稱補償青春高峰京都南方命令接到文藝為大聚集萬一血液轉移非法克服商人把握推展會計相較私立稅收繪畫體重召集回歸大聲安定師大流浪米酒即時步驟當場見了資深起了遭受代人到時學問挫折放大昭和歐美歧視二次可望回顧書店水平法則潮流相比論壇這兒重量陷入來臨嬰兒將於研擬週年驚人原有天才存款引導及其多多樹林生理該會語法赤字化妝天使好用施行儲存地產多久珊瑚能量規格贏得何時偶爾加了專用幸運強大流通走了高層一兩史上和解四點失望我去打造販賣到達國籍帶給籃球聖誕表情較高馬來一來凌晨取締司機周圍國軍敘述活力騷擾黃色一句內在利息否認平安提前無關禮物七點刪除好友家具得知探索模糊當代一同假日戶外擴張模型深深試驗一座一貫假期教導永久央行美的考驗自信促銷分局回饋意志東部現況立院藥品被迫買賣近期限於高科津貼註冊寶寶服裝機率總會下子代價六個對應帶回抵達日益群眾該有離婚中部倫理動手口味放的筆記職務儲蓄國有學位輸出黑暗下列偏好六千勝利天地拍的期限用水罹患解放投手毒品花費九四傳說台塑實務就把涵蓋調漲傳遞分數創辦參謀學科拍片有權看待穿著自治輔助鋼琴停留匯率大選大門學界推行混亂現金號碼逐步雲林一屆上學不變在想增進常會王子生日真理精彩素材間接不像享有你會和諧廣大陌生五分作戰區分團結天堂工藝所需歌手精緻說到近代卡通參選台上心中會兒比率注音漁民三天出面地上學長巡迴放映誕生負面遊樂判決各項審核引用最低那兒鳥類傳送僅有好意導體潛力牽涉生動要到不致啟用徵收數目施政特地私有色情蝴蝶開辦促使合唱得獎新人清大為例秘密農曆不認傳染充實新娘時空煩惱行人街道鄰居階層難怪啟動無力五點今後傑出回國在場天開家鄉建造感冒致力領先便當傳達固然矚目記載身份院會下了寂寞對此少了忍受檢視糧食脫離虛擬軍人輻射鄉鎮黨籍一人人際分發南非志願手指海軍等人親子長達一則下雨不便出售各樣地形多位大盤強迫恐懼教堂新年樂趣貴的一世先前南投合一影音最早本是油價災害特有美學臨床上台做成嚴肅塑造清晨移植被告開啟難的一口作出債務兩人出自分離勢力哪個唱歌夜市崇拜影帶書記水泥自在週末難免分散協定實用寫了組長老實交往看好行情進出顯著介面元素十歲四周快的歷經百一能用邊緣鄉土一億不去廢除混合無意眾人網球住宿完畢尊嚴斷的熱心總理處處不利不成場合技能歷程腳踏落後貝爾這家通的劇本寫出情境神奇變數光的分裂含有少有得出手上當做短短竹市自覺電廠執照奇蹟常有平面瑞士美洲要帶角落退出非他不佳出身名額坐在將有對面接收演變災難考古變更違規分工後者演藝等的節省融合二一價錢大力奧會年初明明權威無可糾紛花園語文體力上看九點儒家唯有干預拆除期刊行列點兒中南喪失密度確是走上過多鄉民養成上任位在外來宣告弟子待遇擺脫有去輕易千年掙扎死了玫瑰用品疑問進修風貌一波低於光復古老器材密集山地志工戰後手工注重行了許是財富途徑中年做得功夫同情哈哈帳號手續收購料理要點認證遺傳一顆何況傳奇列席周邊明文樂園老虎說服護照資助黨政不時家中巨人幅度掃描新黨時常校務治安營建社員美聯講到走路較大高鐵前為宣稱招生減輕竟是總裁隊伍上路人潮場面將是情人提早球賽等級辯論共享學員毫不消除為的當兵美金言之轉到動人司長常用戀愛有待當事疑慮發布發達監察目中第七藍色變的十點升學句子四分基督完善提起時光溫泉熊貓稀有稍候笑話終身遺址雇主不平口氣忘了性能數百最初有力神話立了評價通膨遵守頭痛不公分開多時扭曲提琴敵人水源真相解除兩萬午餐告知國土安非慢性日人春天曝光海峽碼頭聽起自願釣魚願望入口前進四處實行忙著歡樂營利異議股價處罰設有貴族
+e4中小企業安非他命工作人員馬來西亞一百五十百貨公司台北市長各式各樣三分之一可以說是目前為止公務人員有線電視中央政府社會福利自由市場中國時報共產主義智慧財產
+e3很好的服務業聽起來一百五十七日失業率錄影帶不曉得劇情片十四日的樣子十二日領導人就是了這一個這時候五十萬消基會不錯的烏頭翁科威特三十五當時的研究生動物園生產力俱樂部工研院我也不一直在他自己這次的但是在的確是其他人學生會到時候一件事總預算表現出大台北當事人你們的兩個月可能有就知道新竹市司法院感覺到登革熱怎麼會類似的健保局十三日安全的有線電每個月風景區十九日一九六近年來八十四留下來不出來腳踏車金管會上班族好意思我相信三十一所以在基本的墨西哥自由市記憶體運動會創造出應該有幹細胞明顯的相同的老百姓十多年成長率柯林頓原來的管理處新竹縣波斯灣一會兒在野黨有關係經建會說不定看不到老人家阿里山一百萬沒有用博覽會現階段什麼事共產黨同一個六十五被害人象鼻蟲一世紀以前的來自於所有人工業區環保局考慮到小學生多元化宋楚瑜補習班認為是這裡的第一屆諾貝爾好朋友專業的數位化來不及合作社最主要演唱會畢業生一個個我不是才能夠不見了你自己發言人自然的公部門共和國白頭翁有些人一系列吸引力奇怪的很簡單第二十糖尿病停車場火車站受不了牽涉到自由的試試看一直都工作室提出來三十六到底有桃園縣電子報巧克力三年級之前的呈現出沒關係星期五氣象局洛杉磯美麗的老先生蛋白質企業界凱因斯十五歲經銷商藝術品不論是衛福部一百二地檢署正常的十幾年必要的七十五拿出來相當於公平會有效的原來是商業性我看到老太太基隆河台南縣心目中粒線體錦標賽高爾夫了不起監察院什麼的今天是小小的常見的有人在自來水農產品事務所二十萬十年前屏東縣老年人不同於不小心八十一可說是聯合報這一點這個人合唱團學術界宜蘭縣旅行社共和黨大躍進奧地利江澤民社會學警政署
+e2不完南北問的對比測量神秘老大衍生下水偶像台聯檢測滿了裝飾依舊修訂全新原料地利廢棄成交月亮波斯涉嫌肝炎藝人八千壓迫奈米族人旗津是的會談果真發音趣味勢必擬定改良殖民用地科系花錢被害金屬鬥爭一支下班個中優良十足夫婦好笑實有有感祖先經建編譯虧損裁判訊號輕輕馬路不小企劃你想六點多是學歷悲劇海報經銷而來連署附加今晚向來完工從今慾望指令放心是日榮譽農場雕刻可說師資會看物種眼鏡學到核准歲月血壓轉播光明姊姊從中放寬故鄉有比正當療法績效過關院校雙手不受人群他要十字實習忽視教會有說經貿設法買到去世太大持有模仿機能男友網址輔大人身光是只剩外表安慰定為帝國心力文書新版晶片皇帝簽署舒適費率釐清開口風潮馬祖高山儘速原理微笑思維救援書中海珊異性維修罷了行車請求軌道開設風暴驚訝全文在意從一民航眼淚精確美軍錄取鑑定關稅三角中醫口號市面引力從未惡化描寫最為視障訪談論述辨識通報開創刊登前天增長安心幾次後果撰寫教改春秋本部歌聲決賽溫馨發射立體肌肉若干護理傳承口袋合格我方指責挑選次數求的燈光社長之處劇院名義大雨專長局面戰鬥捕捉搭乘模樣蓬勃賦予不堪偏遠先後合成否定國一天生打工放進書法未必盈餘研議跳舞進展不已侵略募款另類在乎大一很想牛奶病例茶葉解讀重疊開機集合順序侵犯勉強奶奶對待帶有廁所拜訪水質耳朵財經阿里一回二萬入侵兩者寫信專心幹嘛建國從而畫作瘋狂種植童年總長逮捕遠距酒精不免五歲大同大正富有承受既有日記最有本地棲息疫情移到移送簽約苦的趕緊金山黨部七千上限住戶來回啤酒對立平方引擎得分慈濟承擔投保折扣片中玩笑疫苗監獄職員語音貧窮越南錯了額外仲介導向後會氣溫氧化淘汰總局長度阻止中興債券大膽年間引人情節支撐有成查的牙齒簡報股東肢體連戰遊憩鄰近配套鋼鐵長榮閩南陳情馬克前所博覽宣佈年年星星東亞派出流傳流動減肥澄清瞬間試看這點點半作物前途地主娃娃應付戰略戲院投機提倡死的海水白頭答復說了里長一共公寓器官多次女友對了平日幼兒景象標的羅馬聯考面貌師範放到查獲棲地歡喜種族空軍能說視野觀看鄉下首都並未主觀代替低的儀器先來商機四萬國營太過得意潛在爵士第八釋放關聯隨後隱私不算事宜傳來學童將可師傅度過憤怒所長核能準確為政聯想著重處境象鼻門診來賓出爐分佈北韓尺寸有過生病當下笑容腦筋跑去一間中旬偷偷全是原子唸書媽祖實地實體希臘彩色拍照敘事時有景點比方相容號稱警政遙遠雙重頻率餐飲之餘俗稱凝聚商務屆時幻想必需攜帶教的書寫最快發放興起蝸牛表決親切診斷遠遠風光風波人情前者審判我把手中排列有別檳榔通路邁向面向默默以是強力招牌法庭獅子申報簡介道歉選戰高齡不就不符使命兼顧分區列出拍賣早餐更高最愛滋味版權產量相似融入麥克一律信念冬季同胞回合定了展望得主民調氣息消化片段調的何在全身吵架售價天公寶貴明亮演習算了處的要問見證詞彙迎接這套隨意難度高等鳳山人道化成友人學分抽象據點擴充檢舉沒用瓦斯隱藏人和付費公立到來加工北方命名單獨定在對岸後有教訓步道無形莫名說過身材轉向那天體質元月出任單親安靜搖頭放下政局整治會同節奏試辦說起走的躍進農產冒險回台在內夜晚奮鬥官僚成大打出拿起收穫放出水利無比糖尿聽見蔬菜誤解隨即乃是公社創下勇敢在世大使寫下對人強勢忙碌我家政務時會演化珍惜精采而有耐心聚會選項一系出入學費家園時段更不海拔監測移轉而後低價卻沒又要夥伴平的愛國抵抗方人服用極端死刑沒錯球迷申訴觀測鑑於陳列高價上山中藥大賽局部指控歌劇沒人獨自翅膀誇張調高過後關閉阿嬤陰影不盡二號保健信義兩次前夕場景密碼將成已有應變提議收視標誌熱潮網誌美容過世防範一期不自先天北美外銷好人安打容量年時我又瓷器疼痛總部美感聞名自來補貼試用高於濃厚用人社工美女行使農會三峽不該主教價位地板學園封面彌補往來徵求愛好抓住標記武力氣質老公亞運全家原文取向名叫崩潰從頭昨晚發掘精英考察考的與否設的開拓零點雷射一是下次保養八九公佈半島寬頻尼斯復甦懷念晶圓極了聽眾聽過腫瘤販售高職修飾傷心印刷吸食多重奉獻子宮平靜從不承辦採集損害效能樹木洗澡激發為期生出用力百元逃避連鎖一輩上傳作成偵辦化為和尚大於姊妹平原幽默強盜抬頭排斥求學稍後聯誼藉此談談講座賄選靠近風味並在公職可用台視合適心目意圖捐贈更重沒關潛水細菌華視要好起訴辦事金馬錯過開闢阿美二三五號任教南縣嘴巴坐下大事對照對策年在念書憂心欠缺無疑簽名耶誕議案選票錦標一分不肯促成前輩各大國產大道巴士常是心血技藝準的演說焦慮熱帶部屬高手不著以利及時台獨國宅圖像在過城鎮多種天主安置封閉某一溫柔玩家發給診所降到一把五億例外假的傢伙危害喜悅姿態山坡差點廣東所說抑制抓到按摩擴散月初省府腦袋落差諸多軍方醫藥顯現一層不理作文傍晚列車啟發圖案幾百接的核四照護熱愛理會配置離島高低不分不宜九百前年國樂多大幹事形狀急救拿下日圓有空梅花椰子溫和百科處在車禍還真重重預備一批不來作了僅僅兒女凡是吃了回想團員常態心聲成年戰場曲線發燒罕見胚胎跑出鎖定一國一小任意作風六萬員警善意外觀定性屋頂常在年有拿掉縮小行社衡量西部見解開出預料頻繁上游人馬吃完核定深夜港口產物雕塑不准交大公正區別吃到寵物很像期許流失物資猴子白質荒謬調降這句重心零售靈感下令事故僅是力氣半夜卻有各方咱們國旗寶貝尾巴念頭業績震撼高高上演修復先行受訪國教地帶報到多不天真帽子想出我再昂貴晚安標榜缺少自有裝的觸到走入身子電梯黑人不正乃至刊物化解專注年會必定快要新北新增正如比照眼看簡化講究通通遊覽交響住的作曲免疫再說剝削商場媒介搜索有能用以祝福素質縮短考上自稱誠意謹慎運會鮭魚三種下台不曾中毒優美再去創立勞保勞資女的帶到年終才行搶救改編智障期貨格外歹徒漁業留言破產股份融資表明要素議長負起連任過往靈活頭腦一對一聲二樓人氣何處先導周遭年金成品挖掘接獲新光會面激動炸彈痕跡白的納稅蘭嶼視窗遠離全都公約分明品味埃及外匯失蹤張貼悄悄想看推銷文人編制職位若要豪華還得鄉村難題餓死驗證一併一看下游不以不讓伸出伺服即便反抗古人可樂增強外人專科得上懲罰返回邀集高溫一筆三次上週外部山西往後拼音揭露收取譴責阻礙頒獎乘客分組右手幾位店家想去拓展纖維美濃蒙古製成議事郵局長官開學陶瓷鞋子備份備受受理問問學派容積服飾材質深的發聲秋天芭蕾請到這對隊員二天但有來處公文升高反覆大不大國好久嬉皮專屬廉價改名放射整頓椅子沙爾激勵無異玉山現狀缺失老街試著之道前述劃分動了台糖國父字典導覽屋子提及收益書包板橋生死範疇美味老是轉化三位並將八卦太少寫成症候誠實週期電玩偵測光線八號執著大廈尊敬恐嚇拿去掀起援助收拾日劇看似裁縫製品計有通話三通不顧主因冰箱右邊因子在教地步堅定姿勢定居導師成份散文明德樣本次大民政玩的福建第九罷工變為過人都說電機
+d4百分之九主辦單位參謀總長自由貿易著作權法從來沒有教育部長書面報告百分之一知識分子好不容易市場經濟行動電話不好意思兩岸關係非常重要百分之百換句話說民間團體原住民族戈巴契夫日據時期聯邦政府電信總局電子郵件個人電腦八十三年二十世紀一百一十什麼東西台灣地區社會大眾作業系統性別平等四分之一這些東西中華電信不知不覺科學園區縣市政府一九九八生物科技保險公司長久以來絕大多數政治人物理所當然高爾夫球台北市立三分之二世界各地大眾運輸莫名其妙晚間新聞有限公司不可思議九年一貫全民健保知識份子日常生活航空公司
+d3全壘打召集人基督教魯賓遜客家人很喜歡然後就第二次電信局世界上交易所受害者心理學朋友們要注意警察局我也是換句話舊金山都不會黨主席不斷的卻沒有代表性因為是身分證二年級伺服器化妝品大量的指的是星期一剛開始副教授有意思有關的適當的不覺得全台灣十一點另一種可行性存在的彰化縣第三十自由化負責任還不錯人類學任何的別人的好萊塢所得稅更好的複雜的這部片陽明山以為是十五萬很可能性行為準備好營建署症候群都必須一年級之後的九二一方公尺全部都合理的太陽能最新的以下的怎麼做這幾天意識到星期六郝柏村開玩笑上面的五百萬想不到苗栗縣一千多創造力多樣性市場上所做的生醫所看一下還不是阿富汗可能在市議員東北部比方說民主黨蕭萬長還是在四年級對不起年輕的站起來一時間七十八不過是也許是執行長天主教新北市籌備處鎮公所三十三多年來知名的董事會預算案十世紀大哥大從今天甚至於生物學非商業中南部任何人但是有到最後即使是市中心想像力模特兒珊瑚礁相對的看得到芝加哥著名的製造業關鍵字一口氣三十多教育廳星期天這句話才可以接觸到兩百多各縣市女主角所以有所有權他認為研究室社會局覺得說下一個知名度製作人王金平生物科資訊網十二點台東縣張俊雄性騷擾感興趣所以說李應元不適合公權力只剩下台灣鮭小提琴幹什麼最高的望遠鏡發表會高血壓受歡迎四十八性侵害一切都三十萬亞成鳥交響樂加油站瀏覽器等一下阿美族似乎是六年級四十多就不是強烈的現有的留學生足夠的國際性執行官營業額三十四三百萬偉大的多樣化工作坊有幫助有能力相較於藝術節開放的一句話三十八三百多五十五兩個人創辦人可愛的觀光業開放式今天有沒問題自行車這麼做這麼說顯示出一千五做生意努力的十分鐘女朋友我不會一點兒並不會住宅區前總統就應該有人說穩定的這一些都不是健保費勞動力夏威夷而且是雖然是音樂廳一千萬七十六只要有夜間部實際的支持者科學園說的是閩南語電影院可怕的市議會市面上幾個月紀念館不動產不要再性教育游泳池跟我說不幸的充滿了全國性公開賽歌仔戲紐西蘭莫斯科退休金台中縣四十二廢棄物成就感白皮書積極的花蓮縣不能不主計處困難的完全是納稅人雖然有安全性看不懂麥克風如果能攝影師流行的目的地相反的總幹事長時間雜貨店高峰會一家人三十二加起來快樂的我不能托兒所這些事錄音帶不好的做出來其實有劉泰英哲學家機器人特定的當中的第四十通常是雲林縣不得了九一一二十幾只是在星巴克民主化牛肉麵生態系資策會辦事處高中生七十三中文字其實在十萬元理學家發出來都會區開始的不僅是世界盃健康的十一號大概有就不能幾乎是想知道為甚麼管理局電影節麥金塔不足的低收入兩百萬單純的怪怪的民營化物理學結果是這裡是鄉公所鄧小平中華隊五年級副作用原則上反過來好好的注意力考試院一百六大聯盟威尼斯社會科等於是紀念品說出來
+d2一樓三人上百不等主播佔有保有信徒做人充電師父戰時找尋抱歉換句攤販沙漠洗衣理工發佈答覆綠島群島落在車上近有醒來雞蛋高市點頭七個三號中常個數冷靜刪減十大南島商家婦人家有富裕弄得救濟早日明治機密法定清晰生殖盲人睡著莊子跨國逐年適度陸軍一手一舉出血單身外資好事妥善字體寧靜小女捐款暗示最少月中汽油深受照明良心被人連絡關節陣營鼻子一事亦即典範卡片學子山林接納新書晚餐村民母語活水無不無窮登陸票房童話脾氣長遠開記驕傲魔術一流一道一體不絕人手仍有公營圖形均衡寫實左手影印應有改建活在田徑疑似登山直覺總額豆腐起床阿姨預設三億何不妥協屁股常識惡性放假東吳構造標籤水量消耗線條脈絡號召裝備轉為通行邊界部位高潮一線他國何人偶然傳真受益國務國是士兵專欄彗星拜託拿著支票方才書目格局沿海行事要寫親戚談論變了變革財源近在靜靜風雨下跌作坊兩黨南京只需城鄉大海她是子弟就學就醫感激才不排隊放置燃料發作窗口經國起碼來往城堡報酬小吃心思感想懷孕暢銷暫停添加特點率領病變登上盒子盛行簽訂簽證糟糕能看蚊子貨物賭博通車零零體型一首不通主意住家做完助益動產基準好聽心願整天新任未曾比喻河流珍珠相繼空地累計終止緩慢製片西北開來額度一組供水八個利於削減十號南港商標善用外勞外線大隊好嗎宣示影子情景應當拜會散步數人時時智庫最常櫻花消極火山羨慕聽得跡象門檻高階人次北區即日回報左邊建物心智擴展有上末期波動清理產出訂單跳出途中連帶鈔票陷阱類別體認七號交代人去六四可觀同業國片好手妳的官司將從後天感性振興於今昔日更深木材此刻水墨永恆漁船犀牛王國用餐眷村神聖約束老的行李衝動誤會踴躍開賽世人分辨助教可口子孫定時專任憂鬱打扮招呼招待私下空白節慶粒子萬物黨內黨員中縣二分卡特壞人大公大為平地悲哀托兒搬到放入東海每當照相空的精力航線運算頗為龍頭之家信箱儘快公權出路合乎壓抑大街有事每週熱的版面盡力網絡蛋糕親友親愛賣出配備鏡子隊長隧道風情高一一番中廣任期來之充份再不出於剪接大有尼克居家後悔慈善投注摧毀有對渴望統統緊密萬里走勢魚類任職來訪八萬南路在行外省天正客氣專線專訪床上得來抽煙收回散發更換有進本報歸納海參總務考核聯招舉例華文落地藉口運氣還給頁面一到十世史料學學小白就去幾千投影於此書局有聲有錯檢方溪流田野約翰自製華麗語意課外賣場雜貨領取一行傳到動用各級大象威力婆婆島嶼庫存抱持描繪擊敗期盼橫濱欺騙比對濃度用法眾生管線聘請諷刺辭職農地過分還算陪同三成中斷中職住院偏偏兼具助學在生坦承夏季宗旨度假怪怪我到抨擊按下排行整整會要歷年沙灘泳池潰瘍特權瑞典緊緊編碼老家船員著眼藉以讀的遴選開刀不解中原交談人頭你講儲備去處受損多雲大半嫌犯小人就應山水弊案情慾收支收錄整齊根源條約深處為要社交策劃群體課本輿論選定阿公限定音響頻頻黨派七成三大主婦伯伯凸顯友善各縣噪音嚴謹慎重指教教書日漸會所注目漢堡濫用留意目光空難而無葉子親近下車中立保全可否外型就此年中放鬆教職文大望遠桌子樓梯歌舞汙染派系精華觀摩說完關卡防禦陳明離去首要體內一股不高也想仍舊停下元旦八成分割分解匆匆多加存活容許想做戰國未有柏林消滅清水滑鼠漫長潛能病情相近石化突出窮人脂肪規矩說謊調節起源退伍通用連上過境長江面試食用一五中時兩點取出嚴厲堅強外地大方定案將要就來布袋擅長教養早年架設活躍浮現獎項發育終場自強說來輪流錄下防衛集結香蕉一無上場中美中風何必優異全省半數大氣大笑字形客廳收的橋樑泰雅監事示威罰款被動覆蓋證書負荷音色頭上任內入圍再也再見加盟動支北投千億國三多方心想新作暴露東歐東路樹枝水位海灘現身紓解行駛講師議程開展防守青青靜態飲用不做不止倒數加快包袱問到壞了孤獨宣言寒假按鈕收容旗下毛病海膽演練灰色為對留給立國西藏諸如賣給迷人迷信追查雇用上級則有卻又土壤壓縮太好家用少見截至早晨晚會東區歌詞清除滿的物體生人界定神祕稱呼總體而今課業豬肉遠處隨身騎士不忘中西人造來去侷限做事全數分手功率動工化工十元口頭各類周年呼叫圓滿在要外出好在尷尬工夫帶的年期年華後代打到教徒早在果實某人燃燒聆聽金牌關連限水面目養殖體積點在三讀上萬世間中外偽造升到友好只得史學天性子來孩童守護審理工地後人恐慌才開打敗打球新政有得果在法制爛掉班級砂石穿上細膩絲毫經紀聲稱肝癌親身護士讚美迫使造勢週一進場進駐上街下有不為不由乖乖分化務實受限各有圓形室內攸關旋律松山校友段落海底為生確立立於終結統籌耶穌言語造就適時都應付款來來全然分泌卡的反的口感可靠司令吸毒回復國二在職存有家學就用屍體徒刑打字探究揭開改用有理朝向查證桌上為甚監視真不糾正約定素養細細脖子術語起伏轟炸遷移雷達震驚麻醉伴隨光華入境十天右派家電審慎局勢層級應邀新開未婚殺人氧氣法師淪為為民用上祖母祭典總算職場螞蟻行道談起遺忘開花隔壁中和中視串連主演五成何以勞力北國四號圖騰契機子彈容納尺度復健接連擁抱為此用語等候篩選粉絲隔離領隊香味一集中途些小以至伸手你我內湖吃掉型式多出就出山脈強人思索所知指南擔憂敏銳書房本會查核桌面歌唱正視每日決不漲價猶豫率先用錢祕密老爸老舊而為貧困迷你長出不熟中產之初信託先把入會公投列印剎那加重區隔原諒口水向上善良學業學說寧可小子很小後衛感恩手槍排放推測新型本國比利注射滿滿牆壁生前紅的致命蔓延說道譯成離職一成上線之上先發六號六輕出貨出資到家前景可分問世家事師長幼鳥座位懶得拍到日出此次民視源自熱血爭論獵人直航眼神細心美人西門規律說說警局跨越酒店集會麻痺七萬到場地價大展家教就讓店面強度急性打的接任物件皮書總之繪圖繳交萎縮解答週刊過半違背頒發領土顯出點心休假你來北大及人告別土石大安孟子實況將自居留平行心頭所作持股文本方位未能棄物樂曲注入為重無知爸媽理財睡眠督導繼承詐騙週五道家邁入鑽石長年門票防火鮮明點滴不勝不說互助仰賴例行其間分級動脈協力士林她在安寧實說恐龍接待搖滾擊出木柵榮獲樂透標本沒事為公看病硬化稽查腐敗解析論點超商跟人軍官阿曼降價陸地隔間下手下方保羅信賴個例入門兼任出書制服剖析參展古文向前在說平民序列後期忠誠恰當手邊拉丁指紋支配有價核酸由此白皮稱讚節約編號缺陷聚落聯會能為腦部花生處置農夫首頁代謝優雅充足公元出土出走別為升值及早外套多項大麻天花好吧媳婦字幕對付屬性山上很長打壓政見月光本島本期極力海豚漢學漢語無人畫出當今美化老子自助草原親人解開迷宮一週位元佩服信件先是半天厚的叔叔哈佛大夫抗戰抱著掌聲查報水晶無情營區短缺端的華裔萬年西南西都視聽試過護人贊同這回骨頭一所三民位子倡導傷口光榮出租勇於各部四大四川壽命孫子忠孝憲政打死新知期末榮總武裝氣勢法學活用淹沒火災炒作烏龍甄選票選竹東美方蘿蔔觀音誠懇身影身高遵循邪惡開支雲門電訊青蛙點子丟掉仁愛共鳴再回功效北地史記命中喜好報案多達失落字眼平凡幼蟲往年惡劣拯救捷克整修林務派遣海面減低界線發揚祕書穿梭讀經農藥開門顧及也對優待別在南下反射哪兒國慶地獄堪稱嫌疑寺廟岩石帳戶常被店裡想來想在接手摩托改的日月時尚曲子會報有益核電沈重淡江生技白話監控研判突顯總數週六長庚雨量青睞願景黃昏一頁不法中秋人資偵查公關別提包容只在司馬土木多事導遊就得感應旅程林木模組檢索權限歌謠死者毀滅沙發治理流氓無能營收用功畫展登錄短的破碎選拔配偶重申阿舍一級下半世上中元九個低溫免得內建出動卑南名牌地域地政增添多億多餘學運定價政客景色本能欺負死去水管法治流水深遠漢字窗戶簡易老兵褐色計較貴賓贈送起飛迫切過敏道上陪伴頂尖預警不實中期便可個股借款先的免於公教前任友誼叫聲園裡地表坦白外加夜裡天候左派延後情事想過戶籍手腳排水掩埋摸索擺在數千日夜曾在極大標章殺手水道清新港人現成社運票價立起結局羽毛老化聯賽腹部臉色草地語氣質量走去追逐附錄顛覆鼓舞一心上方主軸之地二億五天交叉人因來人入選公家公有六成其後商量嚮往四億國建堅決外公外科學人家家對著師說幕後廢水意涵我上戰火房貸批准林縣機動歸屬準則火鍋為本無效無用理化神情私營約為細緻罪嫌菁英評選警報讀到變異趕到運轉難看餐館一如五大人質以此位數依靠修行到外加深原是反過增設外商外婆大廳太高奇妙幕僚戲曲手臂扣除採行搖搖新新方言更改書展最小死掉海邊海關秒鐘精品義民翡翠肌膚自家自救被打親密請來警覺路徑轉業這筆選區避開附屬隨機電源鬍子點鐘一類三歲不穩九號事後以內佛陀免稅六歲再做切入前衛北上國畫圖文報社好有小鳥層層思議意象戰士戰績推翻新手斷層望你林立機票歐元水溝泥土派員混淆漲幅猶太病房相片看書綁架縣民美妙臉上行經課稅請假送出郊區重現三重不放兩國六億務必半個含量國聯地毯垂直大樹好比媽的應對明知書本服役每人流出源於無辜生機用意畫畫白爛破裂祖父租金維生藝品覆議說好豈不路邊轉成過濾選用遺跡郵票醫護難忘靠著一頭中壢亮麗低調俄國入世兵役其一功力北海合會吉他四小壞掉官兵小兒山谷山頭工務市鎮干涉復育忠實放了明日是嗎更能曾文朝鮮極度火星獎助生化生平石門糊塗緣故能將自認角逐超出較小野外頓時顧慮驚喜體操高大黑白不料九時乾燥伴侶住處冷凍劇中取決只想台股坡地天大寄生察覺實話寫得小牛建成心事性病悲觀新制新建有數步調清朝簡訊終究緩緩能接裁員要了解脫說得買下軟硬輔仁這會選取鑰匙雙眼零件風俗上司下山不怕不難之意二手亞種以其充斥全無共計出頭刑法制裁北路喜劇因果在跟增多大舉女王性感時程晉級月刊有道期中木頭榮民毒性氣團求職河水海上清代理上生於疑惑白人相差相思相連稅率線路總計罪惡聖經脊椎自立見識該說課堂貨櫃造形過渡配上重慶鐘頭點名
+c4一百六十綜合報導多元入學大專院校金融機構交響樂團巴勒斯坦財政部長高速公路一九九二不可或缺中產階級野生動物長期以來解決問題黑面琵鷺國防部長如此一來私有財產十九世紀台灣大學平方公尺無論如何息息相關政府機關台南新報這篇文章應用程式根本就是科技大學表演藝術一九九一哥倫比亞巴基斯坦有史以來一九九五世界貿易民進黨團自由主義一九九三三讀通過不以為然經濟部長一個小時奧林匹克從頭到尾中央銀行偏遠地區市場價格醫療院所除此之外十八世紀維基百科可口可樂表現出來巴塞隆納永續發展十分之一截然不同新聞報導高雄市長二次大戰公益彩券文化中心大大小小層出不窮
+c3六個月各樣的多少錢筆記型維也納維他命觀察到一直是三十七只要是市場價百萬元第一線這邊的陳文茜七十年不斷地作曲家其中的十二個我想到最近的有點像獨特的生產者行政區釣魚台不了解冷氣團原本的只需要多一點智慧型最喜歡男孩子短暫雨聖誕節不會是免費的幾十年適用於都還沒陳定南不致於冰淇淋奧運會我還沒星期四本來是聯誼會錯誤的體會到不能用二零零便宜的最多的標準的男朋友說什麼這個字都應該鍾理和創作人嘉年華工作站平埔族梅花鹿經濟體調查局電視機一塊兒不就是以外的四十三派出所產業界研究者製造商阿根廷不存在不得已五千萬十五分坐下來多少人審計部很高興無異議至少有金馬獎只有在建立起後遺症成交量所以是投審會曾經在有利於有效率英特爾親愛的高中職一大早四小時地下水地方性培養出文化局本報訊水蜜桃理事會看不出觀光局音樂家一輩子二氧化哈薩克四十六多數人如果在布袋戲民航局獨立的百分比稱之為老實說詳細的也會有交通局去年的四十七好幾個子宮頸山坡地巨大的收視率有鑑於精神病考古學說明會財劃法重點是一九三下一代不下去五十一代表隊共同的到處都南台灣受訪者心臟病林務局當地人這種事部落客一個字中文版九世紀四十九塑膠袋怎麼說星期二沙烏地第十一說故事這個月黨中央全球化全面性十五號南投縣大地震時間表沒有的碩士班程式碼經理人芭蕾舞一群人停下來內部的反映出很明顯有別於有的是海基會第三個謝長廷馬克斯高品質三十九出發點博士班四十四國務院捨不得星期三深刻的獎學金連接詞都不能開發案體育館供應商六十九原本是國中生天花板寫出來林書豪流浪狗甚至有究竟是紀念堂語言學軟硬體造出來連續劇開發出零用錢一回事一百八促進會修飾語再一次台積電咖啡店商業區基地台智財權會議室澎湖縣香港人體委會副主委十八號呂秀蓮國際的大陸人晶圓廠李遠哲科學的系列的講的是這幾個顯示器保護法才會有文學家泰雅族無所謂資訊科都能夠九六年五十六可憐的外省人必要性摩托車曾經有殖民地漫畫家爵士樂理論上翻譯成致力於遊樂區一定有八世紀十五億嘉義市不然就不足以六十八前陣子動植物十七號國中小新聞稿盡可能確實是第一名一點也了解到原民會土石流展現出所在地更何況曾志朗有關於漂亮的紅樹林自以為葡萄牙處理器這類的一本書代表團反而是台灣史因此在固定的多功能形容詞情人節曾經是會員國有名的看得出蔣介石還不如五分鐘五十七以至於副主席參選人工務局所以會羅斯福聯想到面對面駕駛人五百億五百多同樣是嘉義縣嚴格的導盲犬就算是才不會投資者排行榜新生兒有限的本土化發展成第二屆紀念日聯合會裡頭的龍山寺一部份人民幣六十七勞基法吸引人土耳其尼泊爾或許是淡水河研究會跑出來高雄港中常會五十四合起來四十一大多是天文學專利權直接的莫過於隱私權馬拉松一大堆主機板企業主免不了兩千多參謀長吃起來合法的大概會天然氣奧斯卡寫程式就不用後面的愛丁堡應該在系主任自主性運動員麥當勞三個人兩個字半小時台灣區好玩的平均數後現代我也沒放出來新人類王永慶英國人農作物黨政軍下面的兩千年國樂團基隆市大提琴愛麗絲我只有比不上相對論立陶宛第一步統治者進步的遊覽車雜誌社三合一也能夠五十八人行道全球性八九年博物院即日起哲學系地下室愛爾蘭打擊樂有新的氧化碳無黨籍看電影荷爾蒙蘇格蘭補助款覆議案輔導金一九二三千多六十三共同體勞工局十三號十六歲合法化合理化夏令營大都會工作權巴格達成功率成績單早期的有用的有錢人比較重生出來癌細胞精彩的舞台劇世界裡典型的提案人新一代核廢料歷年來看電視規定的警分局迪士尼電腦化不至於世界級保守派分公司副局長十二歲協調會慢慢的新聞學最基本端午節這樣會
+c2三七三項下課公報判定刻板又在回教固醇國學壯觀失誤存放寶島年頭慣例懷抱排擠推進揭曉政壇政經檢調消毒災區球季瓶頸白雪穿越精心維基編目習性聯手腦中致詞討好記住護法迴響長短雜交不忍你好修養剝奪參議反倒叢林台鐵問了多國安平引來往下從政想把打架把關未知樓上橄欖歸類水土漢音為文琉球臨檢致使詞類詩文講出讓國趕上轉身速食開朗陳述響起黑道一眼上頭二期修理借用傳聞優質切割卓越國代在心執法奠定婚禮寬廣帶走幾何幾分必修情結拼命捍衛擁擠攝取放款救災新埔映出智能有下本次沿岸活化浴室清醒狂歡狹窄當日紡織綠地美式血球變形路人農田野心開頭電線一早一根一班上千不被之際他來他想佔領出在刊出卡車四季境內大叫天災季風學弟完備尋常幸好彎曲感慨所能新科氾濫沒在深思火箭特區獨家獲取現存生下由來白宮盼望穿過端午編寫老頭肥胖螺旋解散輝煌輪椅連日進到那篇銜接長長關人題在風行體能高壓不打二段亮相供需傷亡光芒公式出人出名十時及第口腔同伴外圍容忍山路帶頭常人德州成群截止探險換的攝氏效力方針業餘欲望比重漏洞煙火父子甄試盛大盜版相傳確有精靈縮減萬分蕭條認可農作都比關掉院子霸凌預約頻寬不信不甘並無來信內有公公公噸再有動向南台去就可貴喇叭喚起回升堆積多有大老套件好心寄給寧願小鎮年成彩虹感人成形找回換上換了改選新店本位橘子況且波蘭液晶源頭瀕臨無從玩意珠寶生育看成算法紀律紅茶總結習俗而生花的表揚表格覓食議論辯護返鄉遠地釜山長在長城關愛難民露營魯迅不惜主場京劇併發便會修憲出色利多劃法加班午後古董品種問道噁心圓山在校夕陽夢幻奧林字型尿液待會心境成名招標改了新進日趨曲目服食水面洪水流露深厚為數熱量禮貌科長算出菸酒費時退回這塊通俗連連進攻開打隨選面子飼養養生黨營三八不予伊朗便民候鳥先看兩部共通前瞻勒索包圍北平即為各行啟示大成愛樂承包抵制捐助推論改版日內旺盛有害本月本案栽培歐盟瑪麗看是紓困緩和葉片表態要件賣掉趁著跟進遇上遺產長途關西一節下滑不外中大亦可估算健身到任化石同年同行名列呼應天后就叫居多山東差的戰機找來抗日招募振動掉下文集最不有餘構圖流量清查炎熱烘焙獨裁用藥省下看清真誠神父精簡紅包絕望美景腦海自發萬名起點路段轉機通關選修選購重整響應下學不支中船代言只看和美單車國寶國泰圍牆奇異姐姐工讀愛上愛護找了拜拜掌控摘要操場改作改制救護柴油檢定民權污水漁會激進焚化疏失療效看守粗糙索取縣立義賣聯隊螢光誘因語系貶值貼上酒吧陰陽零用飛航香水一處九千保安元宵兩隻公私劇烈力推勇士古道喬治單字國度大頭專文對稱嵌入左營抄襲新社海地灌溉玉米生計皇家短線管轄系所肥料船隻良性芬蘭華語解嚴輕重遊說遲遲醫界雙向頂多首創龍山一味三部上前上映上訴二氧人多偏低兩大八歲公子分歧十位南美印製圍繞定下專賣年增待在從業怎能患有情趣慈悲懲處房價抗癌旁人會通有加柔軟校區歡呼步步漢文爆竹猶如生性畫在盡情省立瞧瞧研商祖國稻米線索聖人腎臟自律若有虛構裝設該做走走跳到邁進長老阻塞隔天雨水雲端電報露天頭部食堂鼓山三合中選九世人世任用光纖兔子出家刑警前人包商包機卻因地質報復大開安養就職山羊康熙心胸悠久戰術拋棄效用教務有分本事本院權責此後武功殺害母的每月淡淡現年病友目睹直升福祉籌措紙上脆弱花朵草莓菩薩虐待行走裝潢評量講求貼近起步跑來跟隨路面迴避進軍過頭遵照長安長得長者飾演香菇高了黑面一角上天上當不經丟到也來以期光景出手加值單打外接夠了大觀奇特好評如一宛如家門影評後方想了才對教官散布旋轉日光日新正為殘酷江湖為由爭執獨居產值發酵發點省籍眼中矯正碟片禁忌等地細則緊縮聞報肉體艱難藍圖視力詩歌誘惑諮商貝殼貪污資方速率過期鄉親金龍鋒面隱形默契並列並於來電假裝做起偵訊儼然克里兩邊即是原油去除取名取樣受了可在國公大夥她不實證寶石封鎖對決巡邏廣州感觸我能放學數值旅費書畫村子查出概況歌迷江南流域狂熱等同管教築巢美觀自尊處女行星該去證照起身足跡轉載轎車這般遠景錯字鎮壓際會預告飛到馬達麻雀七七上門事變仍是低迷切實十度取材台積困惑地名報章大溪大腦夸克套裝好壞妨害宣讀對對小明布條幾萬彙整性情應是手動才藝指引插入政委早點每位氛圍氣體沉默流星灣區發票紅樓統合花草豪雨財權車位車行農人追尋送來重劃附帶霹靂鼓掌上半下文主編享用低廉偏見光電六大出海到過南洋受訓各家名片如意定點寶藏小三布農廣義彩繪彰顯我回戰事提報換取敬老文史方程有何有種核子模範沉重深層激起火力生就範例精美編劇聯軍舉動舊有花卉街上要就識別貫徹貼紙過時開戰陽台面孔首相體現點選不死世貿五五代工低落保固假使偏向僱用兩項八世再把冒出分擔反駁合資四方國光園地填寫客運實作年資店員引述張照心意所幸抗拒指稱有毒服從杜絕查緝次要燦爛異國發光盆地盛會看板確切福音籠罩結晶總和職權肩膀著急蘭花設想辭典迷思造訪違約那位重回預售風箏不值不彰二屆交接個兒停電再現制訂力行包裹占有可信可就味全在出大好大甲天台好想妨礙宏碁實例寶座弊端往前急診急速情願想必憂慮截然所為故障救國既定星光普查有到本性林區極限正規民宿氣喘河南洋基海鮮猛禽環繞瓦解當機疏忽移除競技竹子節日籌組精密紅燈缺席老天聲援職責育樂能帶自私舉手落成蟑螂複合視察記號註明逝世部將開採附設餅乾驚奇點出三代下旬不休不服人名信號倉庫偏差傳給公債公演公賣出有出錢列表劑量助人參數四歲增資大王夫子如是委屈威權字樣已久強硬從上復原心地性交戴上抗體控管攜手日日會合會考本週杜鵑樂迷死人殺死比爾民代民運為學爬上百合盲目直線笑聲紙張結盟綽號虛無誤導趨向運送邦交防制除此順手順暢餘額不具不吃人本便於傾聽光輝前線十人十名受難四位因緣婚紗嫁給孕育就到屆滿常委廢料情態慶典投下指向明定是故榮耀澳門為題照樣獲勝理賠界限界面盡可福特紅樹綜藝老板聽障肝臟肥皂自費調味走下走私車道轉彎轉而這隻連繫門市關渡音量飛來休耕保密全程再看創傷北高卻在吃下商圈回覆壞事害羞將由底層座標往事技職播映攤位攻下文宣日式杯子校門桃花構築樂隊水分沒法沿途洋洋活性渾身滲透為難無黨爭奪瑕疵用完百人相遇磁碟禮儀籌碼花上花在蟋蟀設在詐欺該在貝克超市重度金黃院線隱喻離家高出魔鬼鳳凰一階主語乳癌了當五一低頭來襲切除別墅原作名利名家在為壓制夏日外語奪得女郎小妹建檔往上快活恭喜應徵投稿新莊早的有性本家本年樂於民法深感湧入獼猴班機瘦身粉紅自以著想要目解剖請看走在路口載入輕微送醫這片適宜那有醞釀閒置降至飽受高音一團上空不看乾隆佈置倒了全書冷漠厚度古今塞車大考很低愚蠢投信授課控訴推崇有條染色機板活著滾滾無名無言熟練熱水營隊發病發送祈禱篇幅約是而上聲浪見過警訊買進賽事走來追究長子開張阻力隨手集資電波電路震盪風雲食性體諒高明高點一刻一封三星上揚不限並進中獎借貸傳記內文全年公升公然公認准予劇作北極名譽回味國庫士氣外貿夠多大關孝順孤單富士對本嶄新巡視張開微妙心路必備忍耐感官成千招收指頭接管控告揭幕收縮救助日軍晚年更進月球束縛欄位流感流血清清牆上甜蜜盤中罪名行員觀望訂出認養起司跌破轉讓辨認開工飛安齊全二代保單偏重兩樣公信凡事刷卡又會及格合在多於失事征服徘徊悲慘感嘆憑證房東手足掛牌提問提示摸摸收成放給散佈曲折有情民謠決算沙拉法辦版畫獨奏獲獎男士真心稀少稱作空前站台約會總監耗費耳機能進腦子花樣苦難落葉訴說超人身處轉折這間通運隸屬鼓吹三九三國三級不失之子二位五時付錢伸到元首充裕全美剩餘匯集又說可知合起合辦吉祥圈子圖利圖畫坐著孤兒工學巧妙房租抽出抽籤挽回換來放任旗幟星球樣貌殿堂民選浮動渡假無聲王后生來用處疲倦病媒白雲神明章程糖果終端絕種綠化繁體翻開要緊賓語路易返台送上進化遇見部署釋憲防護降落電磁點上七億不耐五四交錯仿冒倒閉傾斜共用再過冷戰券商動輒匆忙反觀受惠叛亂可供台海吃起同體回流報上外包外海多頭天賦好啊好大學程官網寒冷寓言山河巨蛋建商恰好所言手裡打折扭轉拍出改寫攻勢文體朝廷款式此事水電海盜漁港特產療養發包眼皮籃板終極繽紛缺的腸胃色調花旗莫過西區西裝解凍調適講解買回辦桌追隨過得遠東里程重於陶藝隱憂隱約預言香草高效鳥兒黑夜一杯人壽介於保送公用冷的初次則在加大千里印證又再命題嚴密大三大增大理大阪奢侈島上崛起工運席位廢止強暴得利打下打入抉擇捐出接送有期極其樹葉正要每每每隔波及瀰漫災情無罪營部牛排猜測甚或產地發洩睡了籌設約談索引罐頭罹難能去莫大薄弱蜘蛛街友補救褲子要和親手訓導認得講述豐收路程身在車牌通往配的長程關機限量隱隱電量靜坐頻譜風吹點燃一不一雙主講些許以北以防佈局佳績使館依循優越兌換利權力學加到喝酒單單四種坊間報考外移天會太子奈何定出家和尖銳屠殺帶出心跳悠閒握手放上春季時日更正核發樂意止於此為民事泰山浪潮海草清明清洗減稅瀑布煉鋼獻給生成發炎盤勢真好眼見空洞耀眼舉凡艱苦華僑落幕記下設廠講過買票違建那台限期領到館長一元一歲上好九成交互交出交集以降保母信貸倒退停放卸任去過受過古屋可看外文天線好學如有宏觀導引已是常務序幕心愛戒嚴指點挽救書名月下有志框架業經流入演戲為首牧師直播省文真有督促秉持立足績優繁忙羅東聽取胸部自古草根補足課長調和謀生變性豐年賺取躺在軌跡輸給辦案道教遙控配對野獸鐵道長了隕石風災驅動黑熊一堂一趟不爽不肖九歲九萬京華侵入傳授傻瓜兩件公牛勃發化了吃力唱的在座在打大作大堆大腸宣揚寫著工時平和引爆性命想用手錶抽樣撞擊擔保擷取新民染病查到樹種款項正統民團水災油畫泉水漠視煞車片刻特展獲益疲勞社教祈求突變簡體精進繁華續集置身耕耘背書落下解雇詭異誤判貧血買來身後身手通道陣容點到三世上進不許中高二度五位個子倘若兩廳前方創刊動搖募集可笑同等墮胎墮落夏令多寡大餐太極女權如其學理宮廷射擊對等市內延遲後用所要排版改組改裝新奇昏迷時分時髦林家柳琴機組沒收沒落洽談淨化為家特價皮包維繫編成罰鍰苦心苦惱苦苦茫茫莫不華山萬個螺絲要因言行記事負債車票轉動轟動透視週二道地那幾長篇閃閃開過間隔防災風力體貼黑洞下場不單不須中等丹麥主政伙伴作畫信息全景叫作含了國界報表太久妓女威廉封建對生層出層樓履行廚師廚餘情調我媽掛在探測搬家撤銷日間時效暫緩沿用派對減緩渡過準時爭相特效班長理法生效知性禮堂站長細看緬甸虔誠螃蟹西人視頻詳盡跨年踏上逆轉郵政配額閣揆雷霆面談一地一發一絲一見不慎事蹟五條份量佔地傾倒公費到期功用十塊反戰可謂吸血大批天鵝奴隸宣誓寫好建材往返意念投降折磨拉開探親接上教化方形日下時數會審月餅東港民有永和汐止清涼特種獎章省思租界緊接能上行文被單西瓜許久警員貧富車隊返國逼近過份過當違憲都出開播闡述隊友零星革新高分鬆弛黑金一棵中英修的停在偶而偷拍內戰出賣協辦原地吃虧合計向量和政和文品管四肢圈圈國道土著大意如期寫在寬鬆平板幾點廢紙建言悲傷情侶情懷戒毒打錯按鍵掠奪損壞播報整潔曼谷村莊殺掉為名照射獲准理出盡頭直至砍掉稻穀立方竹林編排縱使總督聖母職訓西德評分變色賽程贈品車廂通電逛街都想配方配給鎮長關門雕像靜下預先首獎三軍係數保衛入場再會出外加裝動盪可疑各黨同鄉否決嘔吐國歌城隍外長對地小屋少棒尖峰帝王才看批發拖延拷貝排的摩擦收割時下暗中書院有使有形期日次於步行沮喪泡麵狠狠琵琶突發老爺舌頭苦了衣物要人視線親眼該來證人議價貪婪跳過道具遠方都做量化閒聊附件降雨雙胞雪梨驅逐高樓高漲鴨子鴿子點來一動一新七世上到交道亨利付諸以南低潮低音佔據併案保管停滯僅存元件分地別有利器同來品名商界喉嚨器物團長大抵大水大獎字母孤立家扶專制就做山鄉師院年下幾種後世得罪微弱恆春想念憑藉找個捐血操控文生日語暴動更糟村落林全樹幹歌壇正後氣流水中求生沈默法輪波羅溼地漂流激情無助無心照辦熊膽狩獵疏離白白盡快看上知情立人節點總編考題聘任聲響舉世茫然草叢萬安萬華訂購資優轉運送進逃生過癮道奇銀河閃光開課開闊阻擋隨地雖則雷根青天青草青菜骨髓高檔高空一旁一身下週中低亦有使出依序光緒八大冤枉分行制止削弱勝負區運同心員額善惡團購外傳外野奶油射線將出將與小雅常可年老張大快快意境戀情成敗成語手腕打點排灣搶劫改過格林桂花桌椅桌球橫跨毛毛求助法部港區災民猜想玩了生還發文皇后省政碰觸神仙神通站出節節細部終生給與自用莊嚴蔣公蕃薯藥師訝異認出認清警戒走廊起家趁機跟上路過農家遊玩遲緩閉幕電器首席
+b4內政部長印象深刻意識形態自由時報更進一步這些事情亂七八糟前所未有各行各業東北季風蘋果日報言論自由集體主義專案小組最高法院活動中心世界各國保護主義副總經理北部地區國家安全低收入戶配套措施不約而同兩百五十社會科學蓬勃發展電視節目一模一樣國營事業資源回收一九九四中山大學成千上萬自然而然一年一度告一段落搜尋引擎每一個人看得出來一九九六十七世紀只是為了刑事訴訟日據時代生態環境科學研究一點也不主要原因二氧化碳五分之一交通工具小心翼翼一萬五千共襄盛舉地方法院許許多多醫護人員中華民族呈現出來工商時報文藝復興有期徒刑一天到晚三百六十副秘書長獨一無二移送法辦人民日報兩性平等文化建設活動範圍第三世界九二共識恐怖份子斯馬庫斯最近幾年什麼事情國家主義國民教育昨天晚上立方公尺親朋好友隨選視訊二百五十廣播電台物理學家頒獎典禮一般來說亞太地區學術研究與眾不同世界大戰什麼樣子多采多姿平方公里歷史學家法務部長白色恐怖諾貝爾獎八十年代南部地區台灣銀行福爾摩沙一九九七什麼地方居高不下愛滋病患職業婦女股份有限脫穎而出西伯利亞超級市場陸陸續續二分之一勞動條件大街小巷程式設計中華職棒台灣海峽子宮頸癌家家戶戶年度預算或多或少新新人類最喜歡的環境保護社會問題絕大部分行政部門迫不及待不可避免外交部長如果有人小朋友們白雪公主記錄下來貿易協定這部片子
+b3下水道不必要傷腦筋危險的各方面各部會張愛玲新聞系汽機車經營者總教練說真的軍公教不起來全新的十二號十萬人名古屋巨人隊延伸到強制性從來不林毅夫核電廠活生生滿意度研發出確實有總共有腸病毒西方人轉移到透明化不自覺九十九代理人以後的光碟片公信力十三點整體的柴契爾楊力州激烈的第五十背後的要不是錄下來一年半不會在中文系出版商十四號史學家同意權國際級天安門捷運局提高到教職員認真的證管會陌生人一般性一起去五十九停留在停車位傳染病兩百五公私立公賣局取決於吳健雄垃圾場安理會戲劇性明年的短時間精神科紅血球行動劇資本家金融業代理商傾向於副主任只能在大西洋工業化廿五日教育學最簡單歐洲人法輪功潮間帶直升機研習營總公司美好的講出來雙胞胎公開的剛剛在參賽者應用在指揮官歷史學波士頓烏托邦焚化爐看不見老闆娘范振宗蔣經國記錄下開發中六十二六十六危險性大型的安全感容積率將可以工業局年齡層幾個人新產品方程式會計師歷史性法律系無政府王建民生活上美術系胡錦濤訴訟法認識到說起來資本額印表機參與者吳伯雄大約是大遊行方便的比起來演變成理性的紐約市總編輯英格蘭蘇建和表達出電子化他不是代言人再怎麼十八歲受刑人台北人州政府掉下來換言之旁邊的替代役正面的生活圈總醫院老朋友自由派華爾街製造出鄧麗君重量級鐵路局青輔會一剎那不再是並不能以致於參考書司馬遷好奇心子公司幾分鐘找工作掩埋場放進去日內瓦混凝土準備金發現到研考會緊接著著作人葡萄酒走出來進出口那些人雖然說一切的交朋友匈牙利區域性只是說吸血鬼大幅度好看的廿六日技術性救國團新政府果然是歐巴馬正式的比較像法新社消防隊照相機男主角神奇的買東西運動場選擇性部份的開放給飛行員一些事一分鐘一致性中學生伊斯蘭保證金六十多十六號十週年大約有工學院布農族或是說教育法數據機權利金殘障者每年的清華園為中心當然會當然有病媒蚊療養院發電廠站出來編譯館總冠軍膽固醇自信心至少在解析度認為說誤以為這麼久雖然在一萬多不但是不夠的二百五使命感十一個十一萬十七歲千萬元國際觀垃圾桶它們的就只能建設局我還有拍電影施明德旅遊業染色體港務局申請人百分點省政府紅外線自救會資訊業過去了顯然是鼻咽癌不怎麼主體性享受到京華城備忘錄古老的只要在命名為咖啡館市公所民族學發起人相思樹第一項第二節經紀人自然界計算機賓拉登非正式交流道全方位分析師十四歲十年後十月份可不是回歸到大理石季後賽張老師後來的政治家教師會文學獎根本是死亡率生產性百億元管理員讀書會農曆年這部份那邊的黑盒子一千四全國的十三億十九號太空人太魯閣工商業工讀生彭德懷攝影家新鮮人星期日看出來穩定性縣市長聽不懂自然科董監事行政法說明書跳出來那個人需求量顯現出一千三一小時三溫暖不太好五十億保險業副署長十二億參議員受限於四個月她們的好用的差很多我也有我還在排灣族救護車新生代日月潭時間點標準化沒有錢爭取到現代的畢卡索白色的純粹的紫外線組織法經發會美麗島該不是資訊系走過去陳啟禮首先是一步步一致的乾淨的借款人傳播學八色鳥十九歲商業化基本面德國人想起來據了解東北角演算法甚至在異性戀發展到而且有肯定的表面上資訊化走過來轉投資通常會鄭成功關鍵性飲用水高效率一樣是三角形不用說並且在併發症光碟機全部的再也不前瞻性副總理勞動部千分之原有的大學部大致上本年度植物園法國人為你們為國家物理系第一節簡言之老一輩耶誕節記錄片還是說電視劇三十幾中山堂主題曲之後再京都市十五個南美洲吉隆坡嚴肅的家長會寒暑假專注於尤其在影評人收藏家有別的水墨畫沒有過玩意兒璩美鳳相容性省議會綠蠵龜而且在肝硬化西門町西雅圖訪問團過日子里程碑音樂節黃大洲一陣陣不外乎不習慣九月份任天堂低工資來得及做得到吳敦義外星人大概在審計處工作上從小就抗生素據說是方公里最好是服務生梁實秋永久性知道說私底下老公公老太婆能見度蔡振南該不該輕鬆的轉變成這條路重疊式金本位靜下來飛毛腿不由得不經意不起眼中間的什麼人仍然是代表會保齡球出版業助學金反對黨只能夠女弟子好消息學校裡少不了恐怖的慕尼黑慢性病成年人打交道打招呼提琴家放大鏡放射線新內閣新聞界日本隊有心人有道理演奏家現代舞祝英台第十六管理學縣議員總務處衛生所資訊所足球隊不僅僅使用率保險法十多個國家級在內的增加到她自己峇里島帶原者廿七日很快的成果展手續費明天的每一次法學院海內外理監事瑪利亞發報器第六十第十二第四台總工會藝術史螢幕上這樣是這裡有還能夠錄取率黑名單一百九七月份中秋節供給面六合彩動手術十六億因此而報告書大使館完成後專賣店愛好者整個的有意識樂透彩橄欖球正常化比利時水利署消費性發脾氣第一回絕對的衛生紙責任感這種人過程裡醫學界一千二下半年不太會中常委五千多亞馬遜佔有率先天性冰果室十一歲可是有多元性好天氣審查會小三通巴西人很可惜政務官政治局整理出數百萬歷史系民政局江丙坤無力感狂歡節睡不著祕書長第三次紀念碑紅十字羅福助蘇貞昌許信良郭泓志開心的零組件電信業馬友友體育課一點五上下班不值得不平等人性化做不到其它的區公所受害人周恩來好像在定可以密切的小說家巴拿馬張博雅心血管恨不得手工藝有特色林信義玫瑰花禮拜一稱得上第一張終端機羅浮宮荷蘭人較便宜這個詞郭俊麟鄉鎮市醒過來銀行業銷售量集水區青春期顯微鏡
+b2一齣七一三毛不全不提不計交付人參代為任命伴奏作好來試傑作催生先要免除兩極八時到手力求力道加碼南海南藝叫人可達吃飽國華外洩外流多變大年奏曲實實寫到專人小徑山頂常看年少後繼忠義思潮惡夢手勢才華打撈打聽拉回拍下掛號旁觀明人有為未滿未經某某概要樣式櫃台水流泡沫湖南激盪熱絡當面相通積水空調紛爭缺口背部藥劑蘭陽裝上謊言踏實輪替這支週邊遺留都好量子金剛防空除去集權音效頂上馬桶駕車駱駝一幅一棟三時上將上車互通侮辱做愛傳教先鋒全盤兩家公克初一則會功勞動地原著反擊受苦呼聲哭泣唐代四面園內堤防大洲失靈婚前學徒富人寫字巫婆廠牌張力後進微微心肌快艇惡意戰力所及打成打氣掃除接力提撥擴增數年明智時而有解本屆杭州枕頭果園檸檬歐陽民歌水域沒能法會清澈漸進特教玩樂痛快簡短絕非緩衝繪製罰金胎兒訂閱計分論語財力追溯送交週四遊民開水開銷顯微飢餓飲酒高額三商不復了無人影介詞伊甸何其何種作弊元年共事再進分出區塊區有半部取自受刑古物名聲唐朝四人國手地雷外遇學測寢室將使專程席次年關庇護建民強壯影視後到復出懸掛排出收音星座普渡更要有位本領殘骸清單清的演算無盡甘心產卵百家皇宮私密積分空虛竹科算數米粉終點聖地興辦艱辛蒼鷹蓄水講習議院讀取賭場躲避送回過重酗酒重生量產門戶開場限度餐具餘力麵粉齊聚一提一格一等一遍中人之多九億五專個展先去出擊分支划算初審前身副詞創始參見吃得吃驚啟蒙均勻多工多為大城大字大體天國對談尚書彼得從容悠遊技法拇指拓寬指派掃瞄掉落接班換新放過早起易於晚報有水機房欣慰歷時沒錢泰勒活上淡化無須牙醫生子用量發條盛名相應穿透簡潔縮水著實裁撤詩集誠如警力貨品趕在趨於跑道造福重播針灸長壽開除降為雙雙鞏固音節顛倒香氣麻將黎明他到來聽傷痕充當光大內衣再三函數前去副刊午夜卡在只用可惡史前和氣嘲諷四時回信團圓域中增訂外頭大便大衛天王孕婦容器富貴專責小林小麥就從工部已然廟宇形勢徵詢悲情意料找的拉麵指甲揚言換到擔負文山新設施壓更名本省林地校正歲出氣味海運淵源溪水演進灌木炫耀無非燕子產銷癱瘓盛況祭拜秋季稍早立志糾纏美德考績聊聊聲勢肇事船長血糖親情角力評議跳躍輪到通識週日運行配樂酷音醜聞閃爍集水難受餘地一字一章三方上第不均不負中將二人五人企管侵蝕修女共存冰冷出境分點功利勉勵勝過化身南區印表去玩嗜好圖表外電大發失控奇摩娘家巷子平反很美得當忠告快感急忙成真手套才要拍拍捉到搞笑操縱新秀新舊景物月薪有找服藥未免武士殘留油煙混凝減重滴滴為時為限熱忱田園畫上看台看護眾議祭祀稀飯組件羊肉聞到舉起花花裸體規避詩作話語謀殺謙虛讓步賺到赤裸跑車躲在辣椒遺體那部開墾閣員音符頭頂食材飾品香煙騎車魔法點綴一戰一文三樓不孕不改不約不進了了事前二級人命住房侵襲做錯全心再造冷冷冷清分期切身列舉動武卡爾原創只見商會單調固執均有壓低多在大四妥當姑且字號學貸家常寄來富邦寒暑寫完對上小便幾家得票慷慨懶惰打獵拚命插畫搶先收盤時鐘晚飯最先未見果汁極少樣樣水深沼澤法子流暢淹水港務濃濃無敵牌子環節發問監管直徑矩陣租用稻田約莫老少聲請若能華府裝好要付角形調度調解購屋起初超高足足轉診辛勞逐一通緝造價重演重返金銀鋼筋開獎防疫陣雨雅集電費預見頭銜養護首位駭客一季一席三公上岸不關中輟亂象人稱修課假定偽裝備忘先從內陸六合再者冰河冷卻出遊利人創建加進博愛口中合力善於回檔圖說在審報價場次大二大廠奔走學士審美尖端就因就地屋裡崇高市價年節底部得標復活成文手寫手掌技師拉出拿走提過放榜智商月經有夠有異未定本以杯葛林口樓下每逢涉案熱火玩玩甜甜甜美當家白癡盤旋示意竊盜精準糟的紅磚紮實編印罰則美商背負能吃能幹能解自卑舅舅草屯草率蔬果蘇州蝙蝠蠟燭衝刺西歐見於規程觸及計數跳脫迫害連同還原酒會野鳥除夕面具頭皮駁回鬆綁一滴不意交貨但願佳作侵權倒楣借鏡兩成兩旁兩條六位分法前行前鋒劉邦勾勒南山參訪同儕向外喚醒地盤地鐵外蒙夠用大吃大院套房存取守法安徽小看山歌帶進常規廬山建中強勁影集從沒復古忠信慘遭承接把手抗原掏出排球推理擠滿散播文憑新式新穎施以書商末端東沙查看業已機種檯面歷代水力深信減弱熱衷獵捕理智畏懼畫廊相干眼界砍伐稿子穩固米爾綱領股權萬餘董監藍天袋子要強親朋譽為讚賞賽車起眼越過追問退化通盤遊資遺失避孕配件重鎮開到陰謀震動非凡風扇飛翔饅頭不振佣金光學兩倍公道共生到此十週升遷南向厭惡友邦另有哺乳因之囤積國情始於安樂就等山人山牆巨星年長形體役男得過慚愧打掃找人抽菸拿回捲入攔截支應文法旺季春風書籤未成松下植入植被權勢歸到水手池塘沿著法源混沌滿目灌輸無常營地狐狸百位直銷短篇祇是禁藥稅制空運締造總署美滿胃口自大興致落入血統請見質感蹤跡追加過剩重製離譜難說頻傳飼料館藏馬車高貴黃河一夜上上不加中日事事交涉仇恨仍在何謂來個傳言光光內線兩億冬山刀子利害前科受教名作單價嗩吶嘲笑在記大帝大新大腿天說女星妳們娟娟存量學成寫照小一幫派往日後門快遞快門想再拆遷挖出排骨探勘接駁掩蓋搶購政法數萬明朝書上有包果樹橋頭歡笑沿線泉州洗手活絡海嘯漢書無緣狹小獎品玩法現已癥結筆下紳士編織繩子罪行翻了老王老農自力草坪荷包處方評比該用認錯諒解讀物走回跳水輪胎辦到連橫週三週報雖說雪山音波類比體溫點數龜山下定世俗中介中古串聯了事二來偷渡光了冷水出清分會初中判刑劃出加稅加緊勘查包包原告去掉參照反攻取了周刊呼呼喘息器具國劇大屯大變大軍太慢好轉安檢定可對日就打崗位引誘引領張張很糟微小急於怪物情意愛人成全成天我下我爸戰車手語打斷打者接見撥款早晚明朗本著殘忍永昌治家法文流向海內溫室演技痛心發成盛舉競標繳納美工舞會著稱製程覺悟解體許許謠言警惕貼切資歷路燈轉任轉往轉過逃離都發重金鍛鍊開眼附上雙溪非得頭兒風靡鶯歌一碗人中何嘗光彩兩方出局切換匿名十來升的印出反核周末圖示填補大可好些定量寫真寫給就回廢物延誤很慢得失心動忍心恰恰惡魔慣性憧憬打仗投射投身握住擺設改由政績新郎旗艦明月書架書桌有家板塊檜木步伐步入沙國洞穴漢民燈籠理好生根用具發報監委相見看中碰上空檔算在節制約在紫色縱橫總量繁多羈押羽球翻成自衛落到行進裁定補強補給裡邊複句親屬計價訪台設局評核調配賽跑走動走近跌倒跑步車頭輪廓轉錄避難那間都來酵素重覆金字錄製長相門外鞠躬餐會餐桌體檢黑松一環三壘三段上架不妥不快世新丟棄中性中看交替位址佔了停工停頓入手出場分有列管前言加分動到動能北一升起原型去到去思反毒取用受邀古早可取合同同為同類吐出吸菸哪種固有坦克壁畫壽山外掛天人失調姐妹婚後學力專櫃尖山就近廢話廣闊延宕徵稅急迫怪獸憑著所見承攬挪威掩飾損傷撤出文壇明代有幸木板棉花正向民宅氣憤油脂注視海灣濕地火花片名版圖瑣碎男的病逝盤子眼裡礦工笑了簽下純樸經學繁複職籃肺癌背包臉孔興盛色系行家衝撞西岸誤差請辭識字走訪蹺家身價身兼近視追趕退的連忙運費過海過量遣返選單那年鄭重重傷重力金星雪地電燈青山頑皮鮪魚一幕一齊上流不息丟給中信中鋒人主付給仲裁佛法作息便捷傑克備用先例先用全天出獄出產利基則為北歐升為厚厚口試同音名氣含糊哪來問政多關大勝大肆大臣大馬太晚委任字詞安安室友小巷布料平溪幹掉底片延攬德文愈多成家成對或有打發拆開拉到拉近持久採樣提振搬出搭上放電文革新詩曾有有味木雕梯次樂府此行氣管水池水龍沉船河床治癒洽詢流連牛郎甘蔗甚多產能留著病痛發財相識省錢破解禪師童工組裝結成老共藍綠裝在請願論戰諱言貨車貼心踏入踏出近乎過失道出都受重來金針開關除役面會順應顆粒香檳魚塭鹽水鹿港黑盒一票上人之於九條互惠五行亞軍企畫作多來上供奉供電依依保人備有償還先在公害公館分院切斷副署動亂勤勞南管去去口吻可悲同感名言咳嗽哪邊在即報刊墳墓天母太郎夾雜套用套餐妳是子路學得定論家政實業小販年所引入往常很愛忘卻想你想家想見憲兵成行戲團抑或抱負探視接軌揭發新疆時事晶體暑期暴漲更生服氣望著本無李家林旺桿菌樸實水牛沒去消去漁工烹飪無視燒掉爬到爭吵父權牛角特約犯錯理了理應甘肅生過石板硬幣禮服科大筷子純真群聚翻新翻身而會肩負育嬰脈動腳本臉部自傳致死茄苳葫蘆裝扮觸角誠品請客論調譯本賣力造物運河遷徙鉛筆錢包長成關說隔絕雨天預報頭條風聲高年高架鮮花龍潭一想上床不掉二種人種佔用催眠僱主兒科內褲出錯勤務北邊南人取捨名將向日和服商銀地瓜堅守大火太會定能宿命小額局限履歷已於已知店內座椅微波情操我被戶政打中找得抹黑控球提交改以教士既是日幣林業構思樂見民心治國治好波灣洶湧流於海濱清白漲停為非烏龜特考王朝產製畫質發源相愛知己磨練祈福神氣科幻稅務窘境立下笑說約旦綿延聽話肉品自學自得自豪茁壯草擬萬萬行時要錢規章質問赤道輾轉逍遙逛逛連到遍及遞給選課開槍防曬隱瞞難找預訂飲水香山驗收體表高原魄力點字一學一排一輛三振不善並重久久乘坐五星作樂保住傳單優勝先民光環全島全集兩地其事冰冰准許初選到頭南大反共反動反思可為右傾各人各校同好名勝嚇人回首國策在演場外天津安娜家務對準小黃少量巧合幾歲後台徒步微風悠悠愛用成因打得招攬挑剔探望接在接過搖擺摘下撞到擬訂攀升攻防放開敬請新婚時節更動最難機緣橡皮武俠毅力母校毛巾法條泡湯濃郁無需燈火爬山牆面獲選球團甜點產科真愛石塊石雕稍稍立時糧商翻閱聲調肝病能減舉發色素衰竭裁決裕隆覺醒計時諸葛貿然賠錢賣到起跑軍訓轉回迄今迷惑逃逸道士那本金瓜關島阻撓飯碗體罰鹼基黨產一圈一概中鋼亂碼修好偏頗做飯六條出沒分立包辦升上即已原名又能口音叮嚀合金吸取呆帳嚐試四項回過圖樣地處塗鴉墨畫壽險大將大慶天後好似委外學識定都射出峽谷師法平坦年限彈劾影本心疼必有思念怪異慶幸懷舊打從捨棄授予提款握有擴建敲定新創旋風旗山曖昧更少格調楚楚概不標語沒開流到液體淚水深化深山滑翔漢代牛仔產線當政當晚監護石子研修破的祖宗祖廟神像神色票券立意筆墨純潔綠燈縮寫翹課聲望致癌舉債良知菜色萬歲蔚為視同觀感訴諸課徵讀過購置跟前跨出軍中辛勤近人送去造林適逢關頭陰暗隨處頭目風采飲茶骨骼高居鯨魚不光二名併入來給倉頡僵化僵硬入獄兩難再跟出奇出差出線出處初始初學利國剪輯力爭功德加開助選動量區間千分友情叛逃口碑古巴同聲善後單方回溯國債團團執意壓倒多就大功大喊天命寂靜寄出寫過寬容將到專為小事小於巨額平穩庭園庭院影迷成都才算扼殺抵押排定換掉揭示搜集收據放手放著數理料到新潮旅途景致書生本錢松鼠殊榮派人深切滑雪滿地漫遊烈酒無遺特技玩耍琉璃環島環球留任病床盎然直轄省長砲彈紙本細微經意線性總有罪犯肆虐臍帶自此航海荒野葉門蛻變襯衫要角計中設限講起變態趕走車主迷糊遠傳邀約鄉人醫事野蠻量測銀幕防洪陳菊隔閡頸部香腸馬蘭一門三度下人不講不透中經之夜亮度今夜做工僵局克拉內人公義出訪動線匯款半世參閱及物古時叫好合體吉普吳鳳和樂問過噴出圓環在先在辦坡度城區境外外殼天子天色奔波女中女弟好漢字句定好客車密密寒冬實情實錄小姑就拿岡山左傳市街布置帶了幼童延平強者快去情書情誼愉悅打完掉到排序掛了搖晃敷衍新月新港新片日來晚期智利會意有罪本隊杏仁桃源棘手檔名武陵死不水裡沐浴沸騰淑女游擊烹調熱線燈具犯人異於登入盲點真人礙於神社租賃稀奇空空笑臉笛子筆電結尾絕無老將耕作聲樂聽完聽覺腰包航行花瓣薄膜行者襲擊訴願評斷證件譯者趕出車程輟學逃走連假遇過過目選字重組金庸金色關上雙邊離子雲南顧到飛舞食慾飽和不含不常世家中式中指也把二部互補任由位居位相位階何方便在修補停擺光亮光源全職六時再出出乎出兵分部判處別說加國南極卸下受騙可得合照合用名次君主呵呵命案員林問答嘴唇四四國法圍觀地中坐上埋怨堅固大林大武大綱大雅天亮天皇太婆子貢富翁對勁少於帶過平價平權平淡年滿幻燈廢土強行態勢應酬成見戰隊戶戶手持才在拉長探訪接洽接續推估援手搬遷擬具收聽攻打政商教主散熱敬意文具新教明瞭時速有當案發櫃檯正經水瓶汗水洋溢淘氣清淨源源濱海片面牧場猛烈珍藏甜的異樣登台盎司盛開盟軍眼珠福州精明納粹耳熟聖火聽力自給舞劇航運色澤花木藝廊藥性藥材衝到表徵親和記了誠信說詞谷底豬公贏家赫然身段輔選近百過夜遏止邊陲開著陣頭隱含雙子難為電壓青花鞭炮食譜餵食騰騰驚醒骯髒髮型一倍一有一架一瓶三小三菱下挫下架不談並有之時二哥交情以身倒在做夢傳入兩本分給初級動議勝地協奏南灣叢生口語口述台新同種周延售票報警多台大漲大白大錢天時孩兒學好家境射箭將上山莊市集平息幼教康寧廟會延燒弟兄弱點後裔德里怡君性愛惠普我願戰勝房市打動拍得挺身掛上搬運擊中敦化新春斷了既不晶瑩曹操最美木瓜東門染上極地橫山歸咎民家水患海龜港灣無償照亮爬起犯規狹隘猩猩留住畫圖疲憊病態皆可皮鞋看在石器碰撞祇有票數突擊籌劃粽子結實經傳繳費罵人老了而以而提耐力聚合聯席聽來肯亞背叛胡說臉頰自營自足至上英美菜單蓮社藥商西餐誕辰講台變相超然跌幅車業通風過節遙遙遲到邊際閃亮阿媽雙人顯露高地高工鮮血黑手一包一站下鄉不敷不樂並行中譯五名五屆休憩借給偏高債權兩台兩週制式前世副理力克助力助攻區段十倍原生反感可收可要合式吉利喔喔國都圓的外行大名大英天良奧妙女神好感如願學區學報寄主實物將領尖石師表府會復發微型慣用成龍房舍打打打拚抬起拜年排成換得搞定搭檔擁護查明根基條規橫行正中正文此地水產求償汽水洋人洗禮海綿消逝湯姆滑水滿天無私焦急照料熱氣甚為田中病理病症真情眼花知覺禁令租屋積欠立新競相竹筍笑笑箱子精通精選紅白純化結案聲光能來能取自成自知舉出舉止芒果若無苦悶英鎊菜市蒼蠅藏文行蹤裝有調薪論者象牙走完起火車廠辭去迎合近似通勤運到遲疑里約金子長髮開挖閱聽陸陸雄厚難堪餐點駕照騙局高聳一進七天上身丟了中止主宰二輪五元交會交界交配低估住進保佑倒下做做健行偷竊充沛入社分在到校動彈口才台詞同期和風哪有嚇阻地層壯大大本大片天數失明婦聯客服宴會寬度專有山洞巴掌帥哥帶上帶入心上快點想成想盡慘重成蟲我試戰役手帕打進承銷挑起排練提下搖身擱淺放眼文王旁聽星團未完末年架子柏油查閱樣品次級歇業歲入歸來毆打母子法商流會漁村火燒無一爭辯球經畫成白痴白菜盡心社論秀麗秋節稅捐稻作章節籠子精細紀元絕佳經商編班而又育雛胸懷臥室苦痛英勇草藥菊花著迷蒼白藻類製藥西湖要公要命警衛買氣費力購入車輪較之輕忽轉入迷失這股造船進程遠近銷毀鎮民鑽研開跑陶醉陽春隔音雪白領悟頭大風土馬可騙人高薪鯊魚鴉片一版一變上過下限不把丟臉並可乳房交織他方何能修道儲值典故分到分班前日剛出加熱加註勸導北車北醫參政反面合夥名學品嚐四次執導多部大千大戶大行大過奔放奔跑字元安撫宋代宋朝定於將對專職小東小班就上就走年份廈門廣西弟妹後座後龍得下徵召快來急著性向性慾恰巧我等戲碼投訴抽取拉扯提煉政變敞開新車施加昏倒木蘭校內樂天橋梁櫥窗歌星正妹歷來歷練沒出治權泡茶洋蔥洗車流淚湯圓火警為準無誤狹義班次用作用是發亮皆是盛產目擊相隔看下看重矮人祝賀福氣算命管用纜車羅丹耐煩肚皮背上良多落伍蜻蜓裁示西式說成講演譬喻議場變換豬排資政趕來軟弱退役退步逢甲遊艇遠見選中野狼銘傳闢建雙贏非你領事騷動骨折高能鬼神一輪三屆上周下海不切不畏二指人後代號低了低薪依附停了先知先請公訴兼職出事出品利空加薪助手助長北門卵巢原意受人可恥右腳合時同工吶喊告發呼喚咀嚼地攤城牆埔里外衣多高夢境天敵套牢好過嫉妒存下審定小偷尚有就將就進就過尾牙尾聲巴哈廠房後去得用從早徬徨悲痛感傷懂事懷裡或在扶助拿手拿給換算搭機擋住救命星雲曙光有功有年有病有色本片本金本體核武栽種梗塞榮幸樂生武帝歧異水桶沒完治病流下海道淋漓淡的滄桑漢城照理照著熱中燒錄牌照物流理成異鄉皮皮盛事盜伐相親穩健簽定結算統整綱要考中考證耽誤自備致意航權蒸汽虛假行在裸露訪視試探詩句詩意詬病調動譯為資管跳票輕度輪車輸送迎戰連勝遊記適任遲早配角醫治野台鐘聲鐵絲閉上陣線陷於非但風水飛去體外黑影黨紀
+a4前一陣子家庭暴力
+a3世界性企圖心健保卡冬山河十三個十幾個協奏曲原始碼
+a2不作並存中樞先驅光耀全場全校六家共犯兼差再審出力出過划船前項割禮卻說可喜可與吃緊名號哈利唱出嘻嘻嚴正四書土城塞進多來夠好好喝安人官邸定型審視寬闊專員專書筆錄
+73審判長
+53書記官
+52和弦
+32速記`,
+ZX:`我們 ㄨㄛˇ,ㄇㄣ˙ ㄨㄛˇ,ㄇㄣˊ
+他們 ㄊㄚ,ㄇㄣ˙ ㄊㄚ,ㄇㄣˊ
+一個 ㄧ,ㄍㄜ˙ ㄧˋ,ㄍㄜ˙ ㄧˊ,ㄍㄜ˙
+什麼 ㄕㄣˊ,ㄇㄜ˙ ㄕㄜˊ,ㄇㄜ˙ ㄕㄣˊ,ㄇㄛ˙ ㄕㄜˊ,ㄇㄛ˙
+這個 ㄓㄜˋ,ㄍㄜ˙
+覺得 ㄐㄩㄝˊ,ㄉㄜ˙ ㄐㄩㄝˊ,ㄉㄜˊ
+不是 ㄅㄨˊ,ㄕˋ
+不過 ㄅㄨˋ,ㄍㄨㄛˋ ㄅㄨˊ,ㄍㄨㄛˋ
+比較 ㄅㄧˇ,ㄐㄧㄠˋ ㄅㄧˇ,ㄐㄧㄠˇ
+認為 ㄖㄣˋ,ㄨㄟˊ
+一些 ㄧ,ㄒㄧㄝ ㄧˋ,ㄒㄧㄝ
+不會 ㄅㄨˋ,ㄏㄨㄟˋ ㄅㄨˊ,ㄏㄨㄟˋ
+大家 ㄉㄚˋ,ㄐㄧㄚ ㄉㄚˋ,ㄍㄨ
+怎麼 ㄗㄣˇ,ㄇㄜ˙ ㄗㄜˇ,ㄇㄜ˙ ㄗㄣˇ,ㄇㄛ˙ ㄗㄜˇ,ㄇㄛ˙
+部分 ㄅㄨˋ,ㄈㄣˋ
+一樣 ㄧ,ㄧㄤˋ ㄧˊ,ㄧㄤˋ
+提供 ㄊㄧˊ,ㄍㄨㄥ ㄊㄧˊ,ㄍㄨㄥˋ
+孩子 ㄏㄞˊ,ㄗ˙
+一定 ㄧ,ㄉㄧㄥˋ ㄧˊ,ㄉㄧㄥˋ
+成為 ㄔㄥˊ,ㄨㄟˊ
+不要 ㄅㄨˊ,ㄧㄠˋ
+一般 ㄧ,ㄅㄢ ㄧˋ,ㄅㄢ
+那麼 ㄋㄚˋ,ㄇㄜ˙ ㄋㄚˋ,ㄇㄛ˙
+你們 ㄋㄧˇ,ㄇㄣ˙ ㄋㄧˇ,ㄇㄣˊ
+一點 ㄧ,ㄉㄧㄢˇ ㄧˋ,ㄉㄧㄢˇ
+一下 ㄧ,ㄒㄧㄚˋ ㄧˊ,ㄒㄧㄚˋ
+一直 ㄧ,ㄓˊ ㄧˋ,ㄓˊ
+包括 ㄅㄠ,ㄍㄨㄚ ㄅㄠ,ㄎㄨㄛˋ
+是不 ㄕˋ,ㄅㄨˋ ㄕˋ,ㄅㄨˊ
+要求 ㄧㄠ,ㄑㄧㄡˊ
+這麼 ㄓㄜˋ,ㄇㄜ˙ ㄓㄜˋ,ㄇㄛ˙
+為什麼 ㄨㄟˋ,ㄕㄣˊ,ㄇㄜ˙ ㄨㄟˋ,ㄕㄜˊ,ㄇㄜ˙ ㄨㄟˋ,ㄕㄣˊ,ㄇㄛ˙ ㄨㄟˋ,ㄕㄜˊ,ㄇㄛ˙
+有的 ㄧㄡˇ,ㄉㄜ˙ ㄧㄡˇ,ㄉㄧˋ
+那個 ㄋㄚˋ,ㄍㄜ˙
+一起 ㄧ,ㄑㄧˇ ㄧˋ,ㄑㄧˇ
+音樂 ㄧㄣ,ㄩㄝˋ
+了解 ㄌㄧㄠˇ,ㄐㄧㄝˇ
+也不 ㄧㄝˇ,ㄅㄨˋ ㄧㄝˇ,ㄅㄨˊ
+這一 ㄓㄜˋ,ㄧ ㄓㄜˋ,ㄧˋ ㄓㄜˋ,ㄧˊ
+一種 ㄧ,ㄓㄨㄥˇ ㄧˋ,ㄓㄨㄥˇ
+參與 ㄘㄢ,ㄩˇ ㄘㄢ,ㄩˋ
+一次 ㄧ,ㄘˋ ㄧˊ,ㄘˋ
+一百 ㄧ,ㄅㄞˇ ㄧˋ,ㄅㄞˇ
+要的 ㄧㄠˋ,ㄉㄧˋ
+得到 ㄉㄜˊ,ㄉㄠˋ
+行為 ㄒㄧㄥˊ,ㄨㄟˊ
+銀行 ㄧㄣˊ,ㄏㄤˊ
+一年 ㄧ,ㄋㄧㄢˊ ㄧˋ,ㄋㄧㄢˊ
+目的 ㄇㄨˋ,ㄉㄧˋ
+樣子 ㄧㄤˋ,ㄗ˙
+獲得 ㄏㄨㄛˋ,ㄉㄜˊ
+教授 ㄐㄧㄠˋ,ㄕㄡˋ ㄐㄧㄠ,ㄕㄡˋ
+媽媽 ㄇㄚ,ㄇㄚ ㄇㄚ,ㄇㄚ˙
+我覺得 ㄨㄛˇ,ㄐㄩㄝˊ,ㄉㄜˊ
+不斷 ㄅㄨˊ,ㄉㄨㄢˋ
+都市 ㄉㄨ,ㄕˋ
+幾乎 ㄐㄧ,ㄏㄨ
+兩個 ㄌㄧㄤˇ,ㄍㄜ˙
+作為 ㄗㄨㄛˋ,ㄨㄟˊ
+我們的 ㄨㄛˇ,ㄇㄣ˙,ㄉㄜ˙ ㄨㄛˇ,ㄇㄣˊ,ㄉㄜ˙
+教學 ㄐㄧㄠˋ,ㄒㄩㄝˊ ㄐㄧㄠ,ㄒㄩㄝˊ
+並不 ㄅㄧㄥˋ,ㄅㄨˋ ㄅㄧㄥˋ,ㄅㄨˊ
+以為 ㄧˇ,ㄨㄟˊ
+我不 ㄨㄛˇ,ㄅㄨˋ ㄨㄛˇ,ㄅㄨˊ
+整個 ㄓㄥˇ,ㄍㄜ˙
+不到 ㄅㄨˊ,ㄉㄠˋ
+人家 ㄖㄣˊ,ㄐㄧㄚ ㄖㄣˊ,ㄐㄧㄚ˙
+不得 ㄅㄨˋ,ㄉㄜˊ
+少年 ㄕㄠˋ,ㄋㄧㄢˊ
+重新 ㄔㄨㄥˊ,ㄒㄧㄣ
+人們 ㄖㄣˊ,ㄇㄣ˙ ㄖㄣˊ,ㄇㄣˊ
+一切 ㄧ,ㄑㄧㄝˋ ㄧˊ,ㄑㄧㄝˋ
+意思 ㄧˋ,ㄙ ㄧˋ,ㄙ˙ ㄧˋ,ㄙˋ
+不但 ㄅㄨˊ,ㄉㄢˋ
+興趣 ㄒㄧㄥˋ,ㄑㄩˋ
+應用 ㄧㄥˋ,ㄩㄥˋ
+都不 ㄉㄡ,ㄅㄨˋ ㄉㄡ,ㄅㄨˊ
+都會 ㄉㄡ,ㄏㄨㄟˋ ㄉㄨ,ㄏㄨㄟˋ
+使得 ㄕˇ,ㄉㄜˊ
+是不是 ㄕˋ,ㄅㄨˊ,ㄕˋ
+就不 ㄐㄧㄡˋ,ㄅㄨˋ ㄐㄧㄡˋ,ㄅㄨˊ
+長期 ㄔㄤˊ,ㄑㄧˊ
+一步 ㄧ,ㄅㄨˋ ㄧˊ,ㄅㄨˋ
+不錯 ㄅㄨˊ,ㄘㄨㄛˋ
+每個 ㄇㄟˇ,ㄍㄜ˙
+他們的 ㄊㄚ,ㄇㄣ˙,ㄉㄜ˙ ㄊㄚ,ㄇㄣˊ,ㄉㄜ˙
+角色 ㄐㄧㄠˇ,ㄙㄜˋ ㄐㄩㄝˊ,ㄙㄜˋ
+著作 ㄓㄨˋ,ㄗㄨㄛˋ
+為主 ㄨㄟˊ,ㄓㄨˇ
+反應 ㄈㄢˇ,ㄧㄥˋ
+取得 ㄑㄩˇ,ㄉㄜˊ
+值得 ㄓˊ,ㄉㄜ˙ ㄓˊ,ㄉㄜˊ
+這樣子 ㄓㄜˋ,ㄧㄤˋ,ㄗ˙
+記得 ㄐㄧˋ,ㄉㄜ˙ ㄐㄧˋ,ㄉㄜˊ
+不再 ㄅㄨˊ,ㄗㄞˋ
+一方 ㄧ,ㄈㄤ ㄧˋ,ㄈㄤ
+不用 ㄅㄨˋ,ㄩㄥˋ ㄅㄨˊ,ㄩㄥˋ
+一千 ㄧ,ㄑㄧㄢ ㄧˋ,ㄑㄧㄢ
+高中 ㄍㄠ,ㄓㄨㄥ ㄍㄠ,ㄓㄨㄥˋ
+調整 ㄊㄧㄠˊ,ㄓㄥˇ
+一天 ㄧ,ㄊㄧㄢ ㄧˋ,ㄊㄧㄢ
+大部分 ㄉㄚˋ,ㄅㄨˋ,ㄈㄣˋ
+的確 ㄉㄧˊ,ㄑㄩㄝˋ
+爸爸 ㄅㄚˋ,ㄅㄚˋ ㄅㄚˋ,ㄅㄚ˙
+是個 ㄕˋ,ㄍㄜ˙
+的部分 ㄉㄜ˙,ㄅㄨˋ,ㄈㄣˋ
+一方面 ㄧ,ㄈㄤ,ㄇㄧㄢˋ ㄧˋ,ㄈㄤ,ㄇㄧㄢˋ
+進一步 ㄐㄧㄣˋ,ㄧˊ,ㄅㄨˋ
+怎麼樣 ㄗㄣˇ,ㄇㄜ˙,ㄧㄤˋ ㄗㄜˇ,ㄇㄜ˙,ㄧㄤˋ ㄗㄣˇ,ㄇㄛ˙,ㄧㄤˋ ㄗㄜˇ,ㄇㄛ˙,ㄧㄤˋ
+謝謝 ㄒㄧㄝˋ,ㄒㄧㄝˋ ㄒㄧㄝˋ,ㄒㄧㄝ˙
+三個 ㄙㄢ,ㄍㄜ˙
+幾個 ㄐㄧˇ,ㄍㄜ˙
+要不 ㄧㄠˋ,ㄅㄨˋ ㄧㄠˋ,ㄅㄨˊ
+一位 ㄧ,ㄨㄟˋ ㄧˊ,ㄨㄟˋ
+稱為 ㄔㄥ,ㄨㄟˊ
+一部 ㄧ,ㄅㄨˋ ㄧˊ,ㄅㄨˋ
+能不 ㄋㄥˊ,ㄅㄨˋ ㄋㄥˊ,ㄅㄨˊ
+一日 ㄧ,ㄖˋ ㄧˊ,ㄖˋ
+不了 ㄅㄨˋ,ㄌㄜ˙ ㄅㄨˋ,ㄌㄧㄠˇ
+她們 ㄊㄚ,ㄇㄣ˙ ㄊㄚ,ㄇㄣˊ
+那時 ㄋㄚˋ,ㄕˊ ㄋㄚˇ,ㄕˊ
+而不 ㄦˊ,ㄅㄨˋ ㄦˊ,ㄅㄨˊ
+不必 ㄅㄨˊ,ㄅㄧˋ
+還不 ㄏㄞˊ,ㄅㄨˋ ㄏㄞˊ,ㄅㄨˊ
+那樣 ㄋㄚˋ,ㄧㄤˋ ㄋㄚˇ,ㄧㄤˋ
+名字 ㄇㄧㄥˊ,ㄗˋ ㄇㄧㄥˊ,ㄗ˙
+那是 ㄋㄚˋ,ㄕˋ ㄋㄚˇ,ㄕˋ
+考量 ㄎㄠˇ,ㄌㄧㄤˊ
+不論 ㄅㄨˊ,ㄌㄨㄣˋ
+法國 ㄈㄚˋ,ㄍㄨㄛˊ
+普遍 ㄆㄨˇ,ㄅㄧㄢˋ ㄆㄨˇ,ㄆㄧㄢˋ
+怎樣 ㄗㄣˇ,ㄧㄤˋ ㄗㄜˇ,ㄧㄤˋ
+青少年 ㄑㄧㄥ,ㄕㄠˋ,ㄋㄧㄢˊ
+在一起 ㄗㄞˋ,ㄧ,ㄑㄧˇ ㄗㄞˋ,ㄧˋ,ㄑㄧˇ
+它們 ㄊㄚ,ㄇㄣ˙ ㄊㄚ,ㄇㄣˊ
+傳播 ㄔㄨㄢˊ,ㄅㄛˋ ㄔㄨㄢˊ,ㄅㄛ
+長的 ㄔㄤˊ,ㄉㄜ˙
+做為 ㄗㄨㄛˋ,ㄨㄟˊ
+會不會 ㄏㄨㄟˋ,ㄅㄨˊ,ㄏㄨㄟˋ
+不見 ㄅㄨˋ,ㄐㄧㄢˋ ㄅㄨˊ,ㄐㄧㄢˋ
+一段 ㄧ,ㄉㄨㄢˋ ㄧˊ,ㄉㄨㄢˋ
+高興 ㄍㄠ,ㄒㄧㄥˋ
+不太 ㄅㄨˊ,ㄊㄞˋ
+一邊 ㄧ,ㄅㄧㄢ ㄧˋ,ㄅㄧㄢ
+兒子 ㄦˊ,ㄗˇ ㄦˊ,ㄗ˙
+第一個 ㄉㄧˋ,ㄧ,ㄍㄜ˙
+一家 ㄧ,ㄐㄧㄚ ㄧˋ,ㄐㄧㄚ
+例子 ㄌㄧˋ,ㄗ˙
+一旦 ㄧ,ㄉㄢˋ ㄧˊ,ㄉㄢˋ
+一時 ㄧ,ㄕˊ ㄧˋ,ㄕˊ
+有一些 ㄧㄡˇ,ㄧ,ㄒㄧㄝ ㄧㄡˇ,ㄧˋ,ㄒㄧㄝ
+一定要 ㄧˊ,ㄉㄧㄥˋ,ㄧㄠˋ
+日子 ㄖˋ,ㄗ˙
+協調 ㄒㄧㄝˊ,ㄊㄧㄠˊ
+裡頭 ㄌㄧˇ,ㄊㄡˊ ㄌㄧˇ,ㄊㄡ˙
+兄弟 ㄒㄩㄥ,ㄉㄧˋ ㄒㄩㄥ,ㄉㄧ˙
+一半 ㄧ,ㄅㄢˋ ㄧˊ,ㄅㄢˋ
+回應 ㄏㄨㄟˊ,ㄧㄥˋ
+儘管 ㄐㄧㄣˋ,ㄍㄨㄢˇ ㄐㄧㄣˇ,ㄍㄨㄢˇ
+有個 ㄧㄡˇ,ㄍㄜ˙
+那邊 ㄋㄚˋ,ㄅㄧㄢ ㄋㄚˇ,ㄅㄧㄢ
+一個人 ㄧ,ㄍㄜ˙,ㄖㄣˊ ㄧˋ,ㄍㄜ˙,ㄖㄣˊ ㄧˊ,ㄍㄜ˙,ㄖㄣˊ
+便宜 ㄆㄧㄢˊ,ㄧˊ
+因應 ㄧㄣ,ㄧㄥˋ
+房子 ㄈㄤˊ,ㄗ˙
+樂團 ㄩㄝˋ,ㄊㄨㄢˊ
+為何 ㄨㄟˋ,ㄏㄜˊ ㄨㄟˊ,ㄏㄜˊ
+視為 ㄕˋ,ㄨㄟˊ
+身分 ㄕㄣ,ㄈㄣˋ
+充分 ㄔㄨㄥ,ㄈㄣˋ
+為止 ㄨㄟˊ,ㄓˇ
+看不 ㄎㄢˋ,ㄅㄨˋ ㄎㄢˋ,ㄅㄨˊ
+片子 ㄆㄧㄢˋ,ㄗ˙
+適當 ㄕˋ,ㄉㄤˋ
+生意 ㄕㄥ,ㄧˋ ㄕㄥ,ㄧ˙
+一張 ㄧ,ㄓㄤ ㄧˋ,ㄓㄤ
+一萬 ㄧ,ㄨㄢˋ ㄧˊ,ㄨㄢˋ
+分為 ㄈㄣ,ㄨㄟˊ
+不夠 ㄅㄨˊ,ㄍㄡˋ
+主角 ㄓㄨˇ,ㄐㄧㄠˇ ㄓㄨˇ,ㄐㄩㄝˊ
+供應 ㄍㄨㄥ,ㄧㄥˋ
+著作權 ㄓㄨˋ,ㄗㄨㄛˋ,ㄑㄩㄢˊ
+供給 ㄍㄨㄥ,ㄐㄧˇ
+一項 ㄧ,ㄒㄧㄤˋ ㄧˊ,ㄒㄧㄤˋ
+案子 ㄢˋ,ㄗ˙
+小孩子 ㄒㄧㄠˇ,ㄏㄞˊ,ㄗ˙
+差不多 ㄔㄚ,ㄅㄨˋ,ㄉㄨㄛ ㄔㄚˋ,ㄅㄨˋ,ㄉㄨㄛ
+更新 ㄍㄥˋ,ㄒㄧㄣ ㄍㄥ,ㄒㄧㄣ
+甚麼 ㄕㄜˊ,ㄇㄜ˙ ㄕㄣˊ,ㄇㄜ˙ ㄕㄜˊ,ㄇㄛ˙ ㄕㄣˊ,ㄇㄛ˙
+到處 ㄉㄠˋ,ㄔㄨˋ
+一生 ㄧ,ㄕㄥ ㄧˋ,ㄕㄥ
+不對 ㄅㄨˊ,ㄉㄨㄟˋ
+不一定 ㄅㄨˋ,ㄧ,ㄉㄧㄥˋ ㄅㄨˋ,ㄧˊ,ㄉㄧㄥˋ
+一塊 ㄧ,ㄎㄨㄞˋ ㄧˊ,ㄎㄨㄞˋ
+不一樣 ㄅㄨˋ,ㄧ,ㄧㄤˋ ㄅㄨˋ,ㄧˊ,ㄧㄤˋ
+一件 ㄧ,ㄐㄧㄢˋ ㄧˊ,ㄐㄧㄢˋ
+這麼多 ㄓㄜˋ,ㄇㄜ˙,ㄉㄨㄛ ㄓㄜˋ,ㄇㄛ˙,ㄉㄨㄛ
+行業 ㄏㄤˊ,ㄧㄝˋ
+不在 ㄅㄨˊ,ㄗㄞˋ
+一陣 ㄧ,ㄓㄣˋ ㄧˊ,ㄓㄣˋ
+並不是 ㄅㄧㄥˋ,ㄅㄨˊ,ㄕˋ
+倒是 ㄉㄠˇ,ㄕˋ ㄉㄠˋ,ㄕˋ
+一條 ㄧ,ㄊㄧㄠˊ ㄧˋ,ㄊㄧㄠˊ
+名為 ㄇㄧㄥˊ,ㄨㄟˊ
+所得 ㄙㄨㄛˇ,ㄉㄜˊ
+一本 ㄧ,ㄅㄣˇ ㄧˋ,ㄅㄣˇ
+一致 ㄧ,ㄓˋ ㄧˊ,ㄓˋ
+好不 ㄏㄠˇ,ㄅㄨˋ ㄏㄠˇ,ㄅㄨˊ
+好處 ㄏㄠˇ,ㄔㄨˋ
+一開 ㄧ,ㄎㄞ ㄧˋ,ㄎㄞ
+一樣的 ㄧ,ㄧㄤˋ,ㄉㄜ˙ ㄧˊ,ㄧㄤˋ,ㄉㄜ˙
+是為了 ㄕˋ,ㄨㄟˊ,ㄌㄜ˙
+場所 ㄔㄤˇ,ㄙㄨㄛˇ ㄔㄤˊ,ㄙㄨㄛˇ
+當作 ㄉㄤ,ㄗㄨㄛˋ ㄉㄤˋ,ㄗㄨㄛˋ
+著名 ㄓㄨˋ,ㄇㄧㄥˊ
+分子 ㄈㄣ,ㄗˇ ㄈㄣˋ,ㄗˇ ㄈㄣˋ,ㄗ˙
+適應 ㄕˋ,ㄧㄥˋ
+重建 ㄔㄨㄥˊ,ㄐㄧㄢˋ
+不住 ㄅㄨˊ,ㄓㄨˋ
+不幸 ㄅㄨˊ,ㄒㄧㄥˋ
+身為 ㄕㄣ,ㄨㄟˊ
+成熟 ㄔㄥˊ,ㄕㄡˊ ㄔㄥˊ,ㄕㄨˊ
+那時候 ㄋㄚˋ,ㄕˊ,ㄏㄡˋ ㄋㄚˇ,ㄕˊ,ㄏㄡˋ
+好奇 ㄏㄠˋ,ㄑㄧˊ
+廣播 ㄍㄨㄤˇ,ㄅㄛˋ ㄍㄨㄤˇ,ㄅㄛ
+一篇 ㄧ,ㄆㄧㄢ ㄧˋ,ㄆㄧㄢ
+一般人 ㄧ,ㄅㄢ,ㄖㄣˊ ㄧˋ,ㄅㄢ,ㄖㄣˊ
+一台 ㄧ,ㄊㄞˊ ㄧˋ,ㄊㄞˊ
+份子 ㄈㄣˋ,ㄗˇ ㄈㄣˋ,ㄗ˙
+處長 ㄔㄨˋ,ㄓㄤˇ
+一隻 ㄧ,ㄓ ㄧˋ,ㄓ
+一開始 ㄧˋ,ㄎㄞ,ㄕˇ
+要不要 ㄧㄠˋ,ㄅㄨˊ,ㄧㄠˋ
+暑假 ㄕㄨˇ,ㄐㄧㄚˋ
+牠們 ㄊㄚ,ㄇㄣ˙ ㄊㄚ,ㄇㄣˊ
+很不 ㄏㄣˇ,ㄅㄨˋ ㄏㄣˇ,ㄅㄨˊ
+每個人 ㄇㄟˇ,ㄍㄜ˙,ㄖㄣˊ
+哥哥 ㄍㄜ,ㄍㄜ ㄍㄜ,ㄍㄜ˙
+強制 ㄑㄧㄤˊ,ㄓˋ ㄑㄧㄤˇ,ㄓˋ
+少女 ㄕㄠˋ,ㄋㄩˇ
+二個 ㄦˋ,ㄍㄜ˙
+一群 ㄧ,ㄑㄩㄣˊ ㄧˋ,ㄑㄩㄣˊ
+某個 ㄇㄡˇ,ㄍㄜˋ ㄇㄡˇ,ㄍㄜ˙
+一向 ㄧ,ㄒㄧㄤˋ ㄧˊ,ㄒㄧㄤˋ
+可不 ㄎㄜˇ,ㄅㄨˋ ㄎㄜˇ,ㄅㄨˊ
+弟弟 ㄉㄧˋ,ㄉㄧˋ ㄉㄧˋ,ㄉㄧ˙
+得以 ㄉㄜˊ,ㄧˇ
+陣子 ㄓㄣˋ,ㄗ˙
+一份 ㄧ,ㄈㄣˋ ㄧˊ,ㄈㄣˋ
+一堆 ㄧ,ㄉㄨㄟ ㄧˋ,ㄉㄨㄟ
+車子 ㄔㄜ,ㄗ˙
+一連 ㄧ,ㄌㄧㄢˊ ㄧˋ,ㄌㄧㄢˊ
+癌症 ㄞˊ,ㄓㄥˋ ㄧㄢˊ,ㄓㄥˋ
+一面 ㄧ,ㄇㄧㄢˋ ㄧˊ,ㄇㄧㄢˋ
+那麼多 ㄋㄚˋ,ㄇㄜ˙,ㄉㄨㄛ ㄋㄚˋ,ㄇㄛ˙,ㄉㄨㄛ
+曉得 ㄒㄧㄠˇ,ㄉㄜ˙ ㄒㄧㄠˇ,ㄉㄜˊ
+四個 ㄙˋ,ㄍㄜ˙
+而不是 ㄦˊ,ㄅㄨˊ,ㄕˋ
+部分的 ㄅㄨˋ,ㄈㄣˋ,ㄉㄜ˙
+為我們 ㄨㄟˋ,ㄨㄛˇ,ㄇㄣ˙ ㄨㄟˋ,ㄨㄛˇ,ㄇㄣˊ
+一套 ㄧ,ㄊㄠˋ ㄧˊ,ㄊㄠˋ
+底下 ㄉㄧˇ,ㄒㄧㄚˋ ㄉㄧˇ,ㄒㄧㄚ˙
+不易 ㄅㄨˊ,ㄧˋ
+一路 ㄧ,ㄌㄨˋ ㄧˊ,ㄌㄨˋ
+妻子 ㄑㄧ,ㄗˇ ㄑㄧ,ㄗ˙
+一片 ㄧ,ㄆㄧㄢˋ ㄧˊ,ㄆㄧㄢˋ
+不得不 ㄅㄨˋ,ㄉㄜˊ,ㄅㄨˋ ㄅㄨˋ,ㄉㄜˊ,ㄅㄨˊ
+他不 ㄊㄚ,ㄅㄨˋ ㄊㄚ,ㄅㄨˊ
+一再 ㄧ,ㄗㄞˋ ㄧˊ,ㄗㄞˋ
+改為 ㄍㄞˇ,ㄨㄟˊ
+怎麼辦 ㄗㄣˇ,ㄇㄜ˙,ㄅㄢˋ ㄗㄜˇ,ㄇㄜ˙,ㄅㄢˋ ㄗㄣˇ,ㄇㄛ˙,ㄅㄢˋ ㄗㄜˇ,ㄇㄛ˙,ㄅㄢˋ
+看得 ㄎㄢˋ,ㄉㄜ˙ ㄎㄢˋ,ㄉㄜˊ
+一名 ㄧ,ㄇㄧㄥˊ ㄧˋ,ㄇㄧㄥˊ
+差別 ㄔㄚ,ㄅㄧㄝˊ ㄔㄚˋ,ㄅㄧㄝˊ
+一號 ㄧ,ㄏㄠˋ ㄧˊ,ㄏㄠˋ
+難得 ㄋㄢˊ,ㄉㄜˊ
+一個月 ㄧ,ㄍㄜ˙,ㄩㄝˋ ㄧˋ,ㄍㄜ˙,ㄩㄝˋ ㄧˊ,ㄍㄜ˙,ㄩㄝˋ
+當成 ㄉㄤ,ㄔㄥˊ ㄉㄤˋ,ㄔㄥˊ
+人為 ㄖㄣˊ,ㄨㄟˊ
+重複 ㄔㄨㄥˊ,ㄈㄨˋ
+南亞 ㄋㄢˊ,ㄧㄚˇ ㄋㄢˊ,ㄧㄚˋ
+不願 ㄅㄨˊ,ㄩㄢˋ
+妹妹 ㄇㄟˋ,ㄇㄟˋ ㄇㄟˋ,ㄇㄟ˙
+不應 ㄅㄨˋ,ㄧㄥ ㄅㄨˊ,ㄧㄥˋ
+效應 ㄒㄧㄠˋ,ㄧㄥˋ
+樂器 ㄩㄝˋ,ㄑㄧˋ
+露出 ㄌㄡˋ,ㄔㄨ
+另一方面 ㄌㄧㄥˋ,ㄧ,ㄈㄤ,ㄇㄧㄢˋ ㄌㄧㄥˋ,ㄧˋ,ㄈㄤ,ㄇㄧㄢˋ
+更為 ㄍㄥˋ,ㄨㄟˊ
+多麼 ㄉㄨㄛ,ㄇㄜ˙ ㄉㄨㄛ,ㄇㄛ˙ ㄉㄨㄛˊ,ㄇㄜ˙ ㄉㄨㄛˊ,ㄇㄛ˙
+不定 ㄅㄨˊ,ㄉㄧㄥˋ
+睡覺 ㄕㄨㄟˋ,ㄐㄧㄠˋ
+見得 ㄐㄧㄢˋ,ㄉㄜˊ
+絕不 ㄐㄩㄝˊ,ㄅㄨˋ ㄐㄩㄝˊ,ㄅㄨˊ
+不上 ㄅㄨˊ,ㄕㄤˋ
+得了 ㄉㄜˊ,ㄌㄜ˙
+好吃 ㄏㄠˇ,ㄔ ㄏㄠˋ,ㄔ
+一代 ㄧ,ㄉㄞˋ ㄧˊ,ㄉㄞˋ
+著手 ㄓㄨㄛˊ,ㄕㄡˇ
+每一個 ㄇㄟˇ,ㄧ,ㄍㄜ˙ ㄇㄟˇ,ㄧˊ,ㄍㄜ˙
+種子 ㄓㄨㄥˇ,ㄗˇ ㄓㄨㄥˇ,ㄗ˙
+相機 ㄒㄧㄤˋ,ㄐㄧ
+不當 ㄅㄨˋ,ㄉㄤˋ ㄅㄨˊ,ㄉㄤˋ
+給付 ㄐㄧˇ,ㄈㄨˋ
+全不 ㄑㄩㄢˊ,ㄅㄨˋ ㄑㄩㄢˊ,ㄅㄨˊ
+哪一 ㄋㄚˇ,ㄧ ㄋㄚˇ,ㄧˊ
+石頭 ㄕˊ,ㄊㄡˊ ㄕˊ,ㄊㄡ˙
+大都 ㄉㄚˋ,ㄉㄡ ㄉㄚˋ,ㄉㄨ
+一度 ㄧ,ㄉㄨˋ ㄧˊ,ㄉㄨˋ
+個個 ㄍㄜˋ,ㄍㄜ˙
+不會有 ㄅㄨˊ,ㄏㄨㄟˋ,ㄧㄡˇ
+不見得 ㄅㄨˋ,ㄐㄧㄢˋ,ㄉㄜ˙ ㄅㄨˊ,ㄐㄧㄢˋ,ㄉㄜ˙ ㄅㄨˋ,ㄐㄧㄢˋ,ㄉㄜˊ ㄅㄨˊ,ㄐㄧㄢˋ,ㄉㄜˊ
+肚子 ㄉㄨˋ,ㄗ˙ ㄉㄨˇ,ㄗ˙
+不下 ㄅㄨˋ,ㄒㄧㄚˋ ㄅㄨˊ,ㄒㄧㄚˋ
+我認為 ㄨㄛˇ,ㄖㄣˋ,ㄨㄟˊ
+有著 ㄧㄡˇ,ㄓㄜ˙ ㄧㄡˇ,ㄓㄠˊ
+飛彈 ㄈㄟ,ㄉㄢˋ
+為人 ㄨㄟˋ,ㄖㄣˊ ㄨㄟˊ,ㄖㄣˊ
+一定會 ㄧ,ㄉㄧㄥˋ,ㄏㄨㄟˋ ㄧˊ,ㄉㄧㄥˋ,ㄏㄨㄟˋ
+五個 ㄨˇ,ㄍㄜ˙
+一帶 ㄧ,ㄉㄞˋ ㄧˊ,ㄉㄞˋ
+不大 ㄅㄨˊ,ㄉㄚˋ
+列為 ㄌㄧㄝˋ,ㄨㄟˊ
+較為 ㄐㄧㄠˋ,ㄨㄟˊ ㄐㄧㄠˇ,ㄨㄟˊ
+不適 ㄅㄨˊ,ㄕˋ
+姑娘 ㄍㄨ,ㄋㄧㄤˊ ㄍㄨ,ㄋㄧㄤ˙
+心得 ㄒㄧㄣ,ㄉㄜˊ
+西亞 ㄒㄧ,ㄧㄚˇ ㄒㄧ,ㄧㄚˋ
+一起來 ㄧ,ㄑㄧˇ,ㄌㄞˊ ㄧˋ,ㄑㄧˇ,ㄌㄞˊ
+一會 ㄧ,ㄏㄨㄟˇ ㄧˋ,ㄏㄨㄟˇ
+成分 ㄔㄥˊ,ㄈㄣˋ
+答應 ㄉㄚ,ㄧㄥˋ
+好玩 ㄏㄠˇ,ㄨㄢˊ ㄏㄠˋ,ㄨㄢˊ
+不動 ㄅㄨˊ,ㄉㄨㄥˋ
+為他們 ㄨㄟˋ,ㄊㄚ,ㄇㄣ˙ ㄨㄟˋ,ㄊㄚ,ㄇㄣˊ
+也不是 ㄧㄝˇ,ㄅㄨˋ,ㄕˋ ㄧㄝˇ,ㄅㄨˊ,ㄕˋ
+不禁 ㄅㄨˋ,ㄐㄧㄣ
+極為 ㄐㄧˊ,ㄨㄟˊ
+反省 ㄈㄢˇ,ㄒㄧㄥˇ
+處分 ㄔㄨˇ,ㄈㄣˋ
+卻不 ㄑㄩㄝˋ,ㄅㄨˋ ㄑㄩㄝˋ,ㄅㄨˊ
+各個 ㄍㄜˋ,ㄍㄜ˙
+什麼時候 ㄕㄣˊ,ㄇㄜ˙,ㄕˊ,ㄏㄡˋ ㄕㄜˊ,ㄇㄜ˙,ㄕˊ,ㄏㄡˋ ㄕㄣˊ,ㄇㄛ˙,ㄕˊ,ㄏㄡˋ ㄕㄜˊ,ㄇㄛ˙,ㄕˊ,ㄏㄡˋ
+東南亞 ㄉㄨㄥ,ㄋㄢˊ,ㄧㄚˇ ㄉㄨㄥ,ㄋㄢˊ,ㄧㄚˋ
+覺得很 ㄐㄩㄝˊ,ㄉㄜ˙,ㄏㄣˇ ㄐㄩㄝˊ,ㄉㄜˊ,ㄏㄣˇ
+長久 ㄔㄤˊ,ㄐㄧㄡˇ
+輩子 ㄅㄟˋ,ㄗ˙
+十個 ㄕˊ,ㄍㄜˋ ㄕˊ,ㄍㄜ˙
+延長 ㄧㄢˊ,ㄔㄤˊ
+儘量 ㄐㄧㄣˋ,ㄌㄧㄤˋ ㄐㄧㄣˇ,ㄌㄧㄤˋ
+爺爺 ㄧㄝˊ,ㄧㄝˊ ㄧㄝˊ,ㄧㄝ˙
+一連串 ㄧ,ㄌㄧㄢˊ,ㄔㄨㄢˋ ㄧˋ,ㄌㄧㄢˊ,ㄔㄨㄢˋ
+一部分 ㄧ,ㄅㄨˋ,ㄈㄣˋ ㄧˊ,ㄅㄨˋ,ㄈㄣˋ
+一陣子 ㄧ,ㄓㄣˋ,ㄗ˙ ㄧˊ,ㄓㄣˋ,ㄗ˙
+京都 ㄐㄧㄥ,ㄉㄨ
+為大 ㄨㄟˊ,ㄉㄚˋ
+血液 ㄒㄧㄝˇ,ㄧˋ ㄒㄧㄝˇ,ㄧㄝˋ
+會計 ㄎㄨㄞˋ,ㄐㄧˋ
+也不會 ㄧㄝˇ,ㄅㄨˋ,ㄏㄨㄟˋ ㄧㄝˇ,ㄅㄨˊ,ㄏㄨㄟˋ
+沒什麼 ㄇㄟˊ,ㄕㄣˊ,ㄇㄜ˙ ㄇㄟˊ,ㄕㄣˊ,ㄇㄛ˙ ㄇㄟˊ,ㄕㄜˊ,ㄇㄜ˙ ㄇㄟˊ,ㄕㄜˊ,ㄇㄛ˙
+這兒 ㄓㄜˋ,ㄦˊ ㄓㄜˋ,ㄦ
+好用 ㄏㄠˇ,ㄩㄥˋ ㄏㄠˋ,ㄩㄥˋ
+俄羅斯 ㄜˊ,ㄌㄨㄛˊ,ㄙ ㄜˋ,ㄌㄨㄛˊ,ㄙ
+贏得 ㄧㄥˊ,ㄉㄜˊ
+一兩 ㄧ,ㄌㄧㄤˇ ㄧˋ,ㄌㄧㄤˇ
+較高 ㄐㄧㄠˋ,ㄍㄠ ㄐㄧㄠˇ,ㄍㄠ
+一來 ㄧ,ㄌㄞˊ ㄧˋ,ㄌㄞˊ
+一句 ㄧ,ㄐㄩˋ ㄧˊ,ㄐㄩˋ
+得知 ㄉㄜˊ,ㄓ
+找不到 ㄓㄠˇ,ㄅㄨˊ,ㄉㄠˋ
+一同 ㄧ,ㄊㄨㄥˊ ㄧˋ,ㄊㄨㄥˊ
+假日 ㄐㄧㄚˋ,ㄖˋ
+一座 ㄧ,ㄗㄨㄛˋ ㄧˊ,ㄗㄨㄛˋ
+一貫 ㄧ,ㄍㄨㄢˋ ㄧˊ,ㄍㄨㄢˋ
+假期 ㄐㄧㄚˋ,ㄑㄧˊ
+教導 ㄐㄧㄠˋ,ㄉㄠˇ ㄐㄧㄠ,ㄉㄠˇ
+央行 ㄧㄤ,ㄏㄤˊ
+對不對 ㄉㄨㄟˋ,ㄅㄨˊ,ㄉㄨㄟˋ
+寶寶 ㄅㄠˇ,ㄅㄠˇ ㄅㄠˇ,ㄅㄠ˙
+下子 ㄒㄧㄚˋ,ㄗ˙
+六個 ㄌㄧㄡˋ,ㄍㄜ˙
+對應 ㄉㄨㄟˋ,ㄧㄥˋ
+偏好 ㄆㄧㄢ,ㄏㄠˋ
+調漲 ㄊㄧㄠˊ,ㄓㄤˇ
+穿著 ㄔㄨㄢ,ㄓㄜ˙ ㄔㄨㄢ,ㄓㄨㄛˊ
+混亂 ㄏㄨㄣˋ,ㄌㄨㄢˋ ㄏㄨㄣˇ,ㄌㄨㄢˋ
+一屆 ㄧ,ㄐㄧㄝˋ ㄧˊ,ㄐㄧㄝˋ
+不變 ㄅㄨˊ,ㄅㄧㄢˋ
+間接 ㄐㄧㄢˋ,ㄐㄧㄝ
+不像 ㄅㄨˊ,ㄒㄧㄤˋ
+音樂會 ㄧㄣ,ㄩㄝˋ,ㄏㄨㄟˋ
+不致 ㄅㄨˊ,ㄓˋ
+得獎 ㄉㄜˊ,ㄐㄧㄤˇ
+為例 ㄨㄟˊ,ㄌㄧˋ
+不認 ㄅㄨˊ,ㄖㄣˋ
+第二個 ㄉㄧˋ,ㄦˋ,ㄍㄜ˙
+便當 ㄅㄧㄢˋ,ㄉㄤ ㄅㄧㄢˋ,ㄉㄤ˙
+記載 ㄐㄧˋ,ㄗㄞˇ ㄐㄧˋ,ㄗㄞˋ
+長達 ㄔㄤˊ,ㄉㄚˊ
+一則 ㄧ,ㄗㄜˊ ㄧˋ,ㄗㄜˊ
+不便 ㄅㄨˊ,ㄅㄧㄢˋ
+強迫 ㄑㄧㄤˊ,ㄆㄛˋ ㄑㄧㄤˇ,ㄆㄛˋ
+一世 ㄧ,ㄕˋ ㄧˊ,ㄕˋ
+一下子 ㄧ,ㄒㄧㄚˋ,ㄗ˙ ㄧˊ,ㄒㄧㄚˋ,ㄗ˙
+一口 ㄧ,ㄎㄡˇ ㄧˋ,ㄎㄡˇ
+哪個 ㄋㄚˇ,ㄍㄜ˙
+一點點 ㄧ,ㄉㄧㄢˇ,ㄉㄧㄢˇ ㄧˋ,ㄉㄧㄢˇ,ㄉㄧㄢˇ
+只不過 ㄓˇ,ㄅㄨˋ,ㄍㄨㄛˋ ㄓˇ,ㄅㄨˊ,ㄍㄨㄛˋ
+行情 ㄏㄤˊ,ㄑㄧㄥˊ
+顯著 ㄒㄧㄢˇ,ㄓㄜ˙ ㄒㄧㄢˇ,ㄓㄨˋ
+一億 ㄧ,ㄧˋ ㄧˊ,ㄧˋ
+不去 ㄅㄨˋ,ㄑㄩˋ ㄅㄨˊ,ㄑㄩˋ
+處處 ㄔㄨˋ,ㄔㄨˋ
+不利 ㄅㄨˊ,ㄌㄧˋ
+就不會 ㄐㄧㄡˋ,ㄅㄨˋ,ㄏㄨㄟˋ ㄐㄧㄡˋ,ㄅㄨˊ,ㄏㄨㄟˋ
+當做 ㄉㄤ,ㄗㄨㄛˋ ㄉㄤˋ,ㄗㄨㄛˋ
+災難 ㄗㄞ,ㄋㄢˋ
+變更 ㄅㄧㄢˋ,ㄍㄥ
+忍不住 ㄖㄣˇ,ㄅㄨˊ,ㄓㄨˋ
+行列 ㄏㄤˊ,ㄌㄧㄝˋ
+一定是 ㄧ,ㄉㄧㄥˋ,ㄕˋ ㄧˊ,ㄉㄧㄥˋ,ㄕˋ
+三個月 ㄙㄢ,ㄍㄜ˙,ㄩㄝˋ
+一波 ㄧ,ㄅㄛ ㄧ,ㄆㄛ ㄧˋ,ㄅㄛ ㄧˋ,ㄆㄛ
+做得 ㄗㄨㄛˋ,ㄉㄜ˙ ㄗㄨㄛˋ,ㄉㄜˊ
+功夫 ㄍㄨㄥ,ㄈㄨ ㄍㄨㄥ,ㄈㄨ˙
+一顆 ㄧ,ㄎㄜ ㄧˋ,ㄎㄜ
+不願意 ㄅㄨˊ,ㄩㄢˋ,ㄧˋ
+女孩子 ㄋㄩˇ,ㄏㄞˊ,ㄗ˙
+說服 ㄕㄨㄟˋ,ㄈㄨˊ
+較大 ㄐㄧㄠˋ,ㄉㄚˋ ㄐㄧㄠˇ,ㄉㄚˋ
+前為 ㄑㄧㄢˊ,ㄨㄟˊ
+毫不 ㄏㄠˊ,ㄅㄨˋ ㄏㄠˊ,ㄅㄨˊ
+做什麼 ㄗㄨㄛˋ,ㄕㄣˊ,ㄇㄜ˙ ㄗㄨㄛˋ,ㄕㄜˊ,ㄇㄜ˙ ㄗㄨㄛˋ,ㄕㄣˊ,ㄇㄛ˙ ㄗㄨㄛˋ,ㄕㄜˊ,ㄇㄛ˙
+句子 ㄐㄩˋ,ㄗˇ ㄐㄩˋ,ㄗ˙
+提供給 ㄊㄧˊ,ㄍㄨㄥ,ㄍㄟˇ ㄊㄧˊ,ㄍㄨㄥˋ,ㄍㄟˇ
+扭曲 ㄋㄧㄡˇ,ㄑㄩ
+真相 ㄓㄣ,ㄒㄧㄤˋ
+碼頭 ㄇㄚˇ,ㄊㄡˊ ㄇㄚˇ,ㄊㄡ˙
+四處 ㄙˋ,ㄔㄨˋ
+測量 ㄘㄜˋ,ㄌㄧㄤˊ
+下水 ㄒㄧㄚˋ,ㄕㄨㄟˇ ㄒㄧㄚˋ,ㄕㄨㄟ˙
+不曉得 ㄅㄨˋ,ㄒㄧㄠˇ,ㄉㄜˊ
+波斯 ㄅㄛ,ㄙ ㄆㄛ,ㄙ
+的樣子 ㄉㄜ˙,ㄧㄤˋ,ㄗ˙
+這一個 ㄓㄜˋ,ㄧˊ,ㄍㄜ˙
+一支 ㄧ,ㄓ ㄧˋ,ㄓ
+連署 ㄌㄧㄢˊ,ㄕㄨˇ ㄌㄧㄢˊ,ㄕㄨˋ
+不錯的 ㄅㄨˊ,ㄘㄨㄛˋ,ㄉㄜ˙
+會看 ㄏㄨㄟ,ㄎㄢˋ
+姊姊 ㄐㄧㄝˇ,ㄐㄧㄝˇ ㄐㄧㄝˇ,ㄐㄧㄝ˙
+正當 ㄓㄥˋ,ㄉㄤ ㄓㄥˋ,ㄉㄤˋ
+不受 ㄅㄨˊ,ㄕㄡˋ
+我也不 ㄨㄛˇ,ㄧㄝˇ,ㄅㄨˋ ㄨㄛˇ,ㄧㄝˇ,ㄅㄨˊ
+一直在 ㄧ,ㄓˊ,ㄗㄞˋ ㄧˋ,ㄓˊ,ㄗㄞˋ
+定為 ㄉㄧㄥˋ,ㄨㄟˊ
+儘速 ㄐㄧㄣˋ,ㄙㄨˋ ㄐㄧㄣˇ,ㄙㄨˋ
+的確是 ㄉㄧˊ,ㄑㄩㄝˋ,ㄕˋ
+罷了 ㄅㄚˋ,ㄌㄜ˙ ㄅㄚˋ,ㄌㄧㄠˇ
+最為 ㄗㄨㄟˋ,ㄨㄟˊ
+一件事 ㄧ,ㄐㄧㄢˋ,ㄕˋ ㄧˊ,ㄐㄧㄢˋ,ㄕˋ
+增長 ㄗㄥ,ㄓㄤˇ ㄗㄥ,ㄔㄤˊ
+挑選 ㄊㄧㄠ,ㄒㄩㄢˇ
+之處 ㄓ,ㄔㄨˋ
+你們的 ㄋㄧˇ,ㄇㄣ˙,ㄉㄜ˙ ㄋㄧˇ,ㄇㄣˊ,ㄉㄜ˙
+兩個月 ㄌㄧㄤˇ,ㄍㄜ˙,ㄩㄝˋ
+專長 ㄓㄨㄢ,ㄔㄤˊ
+重疊 ㄔㄨㄥˊ,ㄉㄧㄝˊ
+勉強 ㄇㄧㄢˇ,ㄑㄧㄤˊ ㄇㄧㄢˇ,ㄑㄧㄤˇ
+奶奶 ㄋㄞˇ,ㄋㄞˇ ㄋㄞˇ,ㄋㄞ˙
+怎麼會 ㄗㄣˇ,ㄇㄜ˙,ㄏㄨㄟˋ ㄗㄜˇ,ㄇㄜ˙,ㄏㄨㄟˋ ㄗㄣˇ,ㄇㄛ˙,ㄏㄨㄟˋ ㄗㄜˇ,ㄇㄛ˙,ㄏㄨㄟˋ
+目前為止 ㄇㄨˋ,ㄑㄧㄢˊ,ㄨㄟˊ,ㄓˇ
+耳朵 ㄦˇ,ㄉㄨㄛˇ ㄦˇ,ㄉㄨㄛ
+一回 ㄧ,ㄏㄨㄟˊ ㄧˋ,ㄏㄨㄟˊ
+幹嘛 ㄍㄢˋ,ㄇㄚ˙ ㄍㄢˋ,ㄇㄚˊ
+從而 ㄗㄨㄥˋ,ㄦˊ
+每個月 ㄇㄟˇ,ㄍㄜ˙,ㄩㄝˋ
+種植 ㄓㄨㄥˋ,ㄓˊ
+得分 ㄉㄜˊ,ㄈㄣ
+長度 ㄔㄤˊ,ㄉㄨˋ
+長榮 ㄔㄤˊ,ㄖㄨㄥˊ
+好意思 ㄏㄠˇ,ㄧˋ,ㄙ ㄏㄠˇ,ㄧˋ,ㄙ˙ ㄏㄠˇ,ㄧˋ,ㄙˋ
+東亞 ㄉㄨㄥ,ㄧㄚˇ ㄉㄨㄥ,ㄧㄚˋ
+娃娃 ㄨㄚˊ,ㄨㄚˊ ㄨㄚˊ,ㄨㄚ˙
+應付 ㄧㄥˋ,ㄈㄨˋ
+一共 ㄧ,ㄍㄨㄥˋ ㄧˊ,ㄍㄨㄥˋ
+標的 ㄅㄧㄠ,ㄉㄧˋ
+首都 ㄕㄡˇ,ㄉㄨ
+得意 ㄉㄜˊ,ㄧˋ
+不算 ㄅㄨˊ,ㄙㄨㄢˋ
+所長 ㄙㄨㄛˇ,ㄓㄤˇ ㄙㄨㄛˇ,ㄔㄤˊ
+為政 ㄨㄟˊ,ㄓㄥˋ
+著重 ㄓㄨㄛˊ,ㄓㄨㄥˋ
+一間 ㄧ,ㄐㄧㄢ ㄧˋ,ㄐㄧㄢ
+雙重 ㄕㄨㄤ,ㄔㄨㄥˊ
+教的 ㄐㄧㄠ,ㄉㄜ˙
+風波 ㄈㄥ,ㄅㄛ ㄈㄥ,ㄆㄛ
+管理處 ㄍㄨㄢˇ,ㄌㄧˇ,ㄔㄨˋ
+波斯灣 ㄅㄛ,ㄙ,ㄨㄢ ㄆㄛ,ㄙ,ㄨㄢ
+獅子 ㄕ,ㄗ˙
+一會兒 ㄧ,ㄏㄨㄟˇ,ㄦˊ ㄧˋ,ㄏㄨㄟˇ,ㄦˊ ㄧ,ㄏㄨㄟˇ,ㄦ ㄧˋ,ㄏㄨㄟˇ,ㄦ
+不就 ㄅㄨˊ,ㄐㄧㄡˋ
+說不定 ㄕㄨㄛ,ㄅㄨˊ,ㄉㄧㄥˋ
+一律 ㄧ,ㄌㄩˋ ㄧˊ,ㄌㄩˋ
+得主 ㄉㄜˊ,ㄓㄨˇ
+看不到 ㄎㄢˋ,ㄅㄨˋ,ㄉㄠˋ ㄎㄢˋ,ㄅㄨˊ,ㄉㄠˋ
+老人家 ㄌㄠˇ,ㄖㄣˊ,ㄐㄧㄚ ㄌㄠˇ,ㄖㄣˊ,ㄐㄧㄚ˙
+調的 ㄊㄧㄠˊ,ㄉㄜ˙
+一百萬 ㄧ,ㄅㄞˇ,ㄨㄢˋ ㄧˋ,ㄅㄞˇ,ㄨㄢˋ
+什麼事 ㄕㄣˊ,ㄇㄜ˙,ㄕˋ ㄕㄜˊ,ㄇㄜ˙,ㄕˋ ㄕㄣˊ,ㄇㄛ˙,ㄕˋ ㄕㄜˊ,ㄇㄛ˙,ㄕˋ
+同一個 ㄊㄨㄥˊ,ㄧˊ,ㄍㄜ˙
+一世紀 ㄧ,ㄕˋ,ㄐㄧˋ ㄧˊ,ㄕˋ,ㄐㄧˋ
+一系 ㄧ,ㄒㄧˋ ㄧˊ,ㄒㄧˋ
+更不 ㄍㄥˋ,ㄅㄨˋ ㄍㄥˋ,ㄅㄨˊ
+調高 ㄊㄧㄠˊ,ㄍㄠ
+不盡 ㄅㄨˊ,ㄐㄧㄣˋ
+應變 ㄧㄥˋ,ㄅㄧㄢˋ
+認為是 ㄖㄣˋ,ㄨㄟˊ,ㄕˋ
+一期 ㄧ,ㄑㄧˊ ㄧˋ,ㄑㄧˊ
+不自 ㄅㄨˊ,ㄗˋ
+愛好 ㄞˋ,ㄏㄠˋ
+亞運 ㄧㄚˇ,ㄩㄣˋ ㄧㄚˋ,ㄩㄣˋ
+一是 ㄧ,ㄕˋ ㄧˊ,ㄕˋ
+一個個 ㄧ,ㄍㄜˋ,ㄍㄜˋ ㄧ,ㄍㄜˋ,ㄍㄜ˙ ㄧˊ,ㄍㄜˋ,ㄍㄜˋ ㄧ,ㄍㄜ˙,ㄍㄜ˙ ㄧˊ,ㄍㄜˋ,ㄍㄜ˙ ㄧˊ,ㄍㄜ˙,ㄍㄜ˙
+多重 ㄉㄨㄛ,ㄔㄨㄥˊ
+從不 ㄘㄨㄥˊ,ㄅㄨˋ ㄘㄨㄥˊ,ㄅㄨˊ
+我不是 ㄨㄛˇ,ㄅㄨˊ,ㄕˋ
+為期 ㄨㄟˊ,ㄑㄧˊ
+一輩 ㄧ,ㄅㄟˋ ㄧˊ,ㄅㄟˋ
+不見了 ㄅㄨˋ,ㄐㄧㄢˋ,ㄌㄜ˙ ㄅㄨˊ,ㄐㄧㄢˋ,ㄌㄜ˙
+化為 ㄏㄨㄚˋ,ㄨㄟˊ
+姊妹 ㄐㄧㄝˇ,ㄇㄟˋ ㄗˇ,ㄇㄟˋ
+聯誼 ㄌㄧㄢˊ,ㄧˊ ㄌㄧㄢˊ,ㄧˋ
+一分 ㄧ,ㄈㄣ ㄧˋ,ㄈㄣ ㄧˊ,ㄈㄣˋ
+一系列 ㄧ,ㄒㄧˋ,ㄌㄧㄝˋ ㄧˊ,ㄒㄧˋ,ㄌㄧㄝˋ
+準的 ㄓㄨㄣˇ,ㄉㄧˋ
+不著 ㄅㄨˋ,ㄓㄠˊ
+某一 ㄇㄡˇ,ㄧ ㄇㄡˇ,ㄧˋ ㄇㄡˇ,ㄧˊ
+一把 ㄧ,ㄅㄚˇ ㄧˋ,ㄅㄚˇ
+傢伙 ㄐㄧㄚ,ㄏㄨㄛˇ ㄐㄧㄚ,ㄏㄨㄛ
+受不了 ㄕㄡˋ,ㄅㄨˋ,ㄌㄧㄠˇ
+一層 ㄧ,ㄘㄥˊ ㄧˋ,ㄘㄥˊ
+一直都 ㄧ,ㄓˊ,ㄉㄡ ㄧˋ,ㄓˊ,ㄉㄡ
+國樂 ㄍㄨㄛˊ,ㄩㄝˋ
+有空 ㄧㄡˇ,ㄎㄨㄥˋ
+椰子 ㄧㄝˊ,ㄗ˙
+重重 ㄔㄨㄥˊ,ㄔㄨㄥˊ
+一批 ㄧ,ㄆㄧ ㄧˋ,ㄆㄧ
+曲線 ㄑㄩ,ㄒㄧㄢˋ
+一國 ㄧ,ㄍㄨㄛˊ ㄧˋ,ㄍㄨㄛˊ
+一小 ㄧ,ㄒㄧㄠˇ ㄧˋ,ㄒㄧㄠˇ
+行社 ㄏㄤˊ,ㄕㄜˋ
+衡量 ㄏㄥˊ,ㄌㄧㄤˊ
+猴子 ㄏㄡˊ,ㄗ˙
+調降 ㄊㄧㄠˊ,ㄐㄧㄤˋ
+咱們 ㄗㄢˊ,ㄇㄣ˙ ㄗㄢˊ,ㄇㄣˊ
+尾巴 ㄨㄟˇ,ㄅㄚ ㄧˇ,ㄅㄚ ㄨㄟˇ,ㄅㄚ˙
+念頭 ㄋㄧㄢˋ,ㄊㄡˊ ㄋㄧㄢˋ,ㄊㄡ˙
+多不 ㄉㄨㄛˊ,ㄅㄨˋ ㄉㄨㄛˊ,ㄅㄨˊ
+帽子 ㄇㄠˋ,ㄗ˙
+身子 ㄕㄣ,ㄗ˙
+不正 ㄅㄨˊ,ㄓㄥˋ
+不論是 ㄅㄨˊ,ㄌㄨㄣˋ,ㄕˋ
+中毒 ㄓㄨㄥˋ,ㄉㄨˊ
+一對 ㄧ,ㄉㄨㄟˋ ㄧˊ,ㄉㄨㄟˋ
+一聲 ㄧ,ㄕㄥ ㄧˋ,ㄕㄥ
+何處 ㄏㄜˊ,ㄔㄨˋ
+炸彈 ㄓㄚˋ,ㄉㄢˋ
+還得 ㄏㄞˊ,ㄉㄟˇ ㄏㄨㄢˊ,ㄉㄜ˙
+一併 ㄧ,ㄅㄧㄥˋ ㄧˊ,ㄅㄧㄥˋ
+一看 ㄧ,ㄎㄢˋ ㄧˊ,ㄎㄢˋ
+不讓 ㄅㄨˊ,ㄖㄤˋ
+得上 ㄉㄟˇ,ㄕㄤˋ
+一筆 ㄧ,ㄅㄧˇ ㄧˋ,ㄅㄧˇ
+揭露 ㄐㄧㄝ,ㄌㄨˋ ㄐㄧㄝ,ㄌㄡˋ
+鞋子 ㄒㄧㄝˊ,ㄗ˙
+了不起 ㄌㄧㄠˇ,ㄅㄨˋ,ㄑㄧˇ
+芭蕾 ㄅㄚ,ㄌㄟˇ ㄅㄚ,ㄌㄟˊ
+什麼的 ㄕㄣˊ,ㄇㄜ˙,ㄉㄜ˙ ㄕㄜˊ,ㄇㄜ˙,ㄉㄜ˙ ㄕㄣˊ,ㄇㄛ˙,ㄉㄜ˙ ㄕㄜˊ,ㄇㄛ˙,ㄉㄜ˙
+來處 ㄌㄞˊ,ㄔㄨˋ
+大不 ㄉㄚˋ,ㄅㄨˋ ㄉㄚˋ,ㄅㄨˊ
+椅子 ㄧˇ,ㄗ˙
+屋子 ㄨ,ㄗ˙
+這一點 ㄓㄜˋ,ㄧˋ,ㄉㄧㄢˇ
+這個人 ㄓㄜˋ,ㄍㄜ˙,ㄖㄣˊ
+執著 ㄓˊ,ㄓㄨㄛˊ
+大廈 ㄉㄚˋ,ㄒㄧㄚˋ ㄉㄚˋ,ㄕㄚˋ
+恐嚇 ㄎㄨㄥˇ,ㄏㄜˋ
+不顧 ㄅㄨˊ,ㄍㄨˋ
+散文 ㄙㄢˇ,ㄨㄣˊ
+玩的 ㄨㄢˊ,ㄉㄜ˙ ㄨㄢˋ,ㄉㄜ˙
+變為 ㄅㄧㄢˋ,ㄨㄟˊ
+一樓 ㄧ,ㄌㄡˊ ㄧˋ,ㄌㄡˊ
+主播 ㄓㄨˇ,ㄅㄛˋ ㄓㄨˇ,ㄅㄛ
+七個 ㄑㄧ,ㄍㄜ˙
+弄得 ㄋㄨㄥˋ,ㄉㄜˊ
+睡著 ㄕㄨㄟˋ,ㄓㄠˊ
+一手 ㄧ,ㄕㄡˇ ㄧˋ,ㄕㄡˇ
+一舉 ㄧ,ㄐㄩˇ ㄧˋ,ㄐㄩˇ
+好事 ㄏㄠˇ,ㄕˋ ㄏㄠˋ,ㄕˋ
+朋友們 ㄆㄥˊ,ㄧㄡˇ,ㄇㄣ˙ ㄆㄥˊ,ㄧㄡˇ,ㄇㄣˊ
+鼻子 ㄅㄧˊ,ㄗ˙
+一事 ㄧ,ㄕˋ ㄧˊ,ㄕˋ
+無不 ㄨˊ,ㄅㄨˋ ㄨˊ,ㄅㄨˊ
+著作權法 ㄓㄨˋ,ㄗㄨㄛˋ,ㄑㄩㄢˊ,ㄈㄚˇ
+都不會 ㄉㄡ,ㄅㄨˊ,ㄏㄨㄟˋ
+長遠 ㄔㄤˊ,ㄩㄢˇ
+一流 ㄧ,ㄌㄧㄡˊ ㄧˋ,ㄌㄧㄡˊ
+一道 ㄧ,ㄉㄠˋ ㄧˊ,ㄉㄠˋ
+一體 ㄧ,ㄊㄧˇ ㄧˋ,ㄊㄧˇ
+不斷的 ㄅㄨˊ,ㄉㄨㄢˋ,ㄉㄜ˙
+何不 ㄏㄜˊ,ㄅㄨˋ ㄏㄜˊ,ㄅㄨˊ
+放假 ㄈㄤˋ,ㄐㄧㄚˋ
+身分證 ㄕㄣ,ㄈㄣ,ㄓㄥˋ ㄕㄣ,ㄈㄣˋ,ㄓㄥˋ
+轉為 ㄓㄨㄢˇ,ㄨㄟˊ
+一線 ㄧ,ㄒㄧㄢˋ ㄧˊ,ㄒㄧㄢˋ
+才不 ㄘㄞˊ,ㄅㄨˋ ㄘㄞˊ,ㄅㄨˊ
+有意思 ㄧㄡˇ,ㄧˋ,ㄙ ㄧㄡˇ,ㄧˋ,ㄙ˙ ㄧㄡˇ,ㄧˋ,ㄙˋ
+知識分子 ㄓ,ㄕˋ,ㄈㄣˋ,ㄗˇ
+適當的 ㄕˋ,ㄉㄤ,ㄉㄜ˙ ㄕˋ,ㄉㄤˋ,ㄉㄜ˙
+不覺得 ㄅㄨˋ,ㄐㄩㄝˊ,ㄉㄜˊ
+另一種 ㄌㄧㄥˋ,ㄧ,ㄓㄨㄥˇ ㄌㄧㄥˋ,ㄧˋ,ㄓㄨㄥˇ
+心思 ㄒㄧㄣ,ㄙ ㄒㄧㄣ,ㄙ˙
+率領 ㄕㄨㄞˋ,ㄌㄧㄥˇ
+盒子 ㄏㄜˊ,ㄗ˙
+蚊子 ㄨㄣˊ,ㄗˇ ㄨㄣˊ,ㄗ˙
+還不錯 ㄏㄞˊ,ㄅㄨˊ,ㄘㄨㄛˋ
+一首 ㄧ,ㄕㄡˇ ㄧˋ,ㄕㄡˇ
+好聽 ㄏㄠˇ,ㄊㄧㄥ ㄏㄠˋ,ㄊㄧㄥ
+好萊塢 ㄏㄠˇ,ㄌㄞˊ,ㄨˋ ㄏㄠˇ,ㄌㄞˊ,ㄨ
+所得稅 ㄙㄨㄛˇ,ㄉㄜˊ,ㄕㄨㄟˋ
+空地 ㄎㄨㄥˋ,ㄉㄧˋ
+一組 ㄧ,ㄗㄨˇ ㄧˋ,ㄗㄨˇ
+以為是 ㄧˇ,ㄨㄟˊ,ㄕˋ
+八個 ㄅㄚ,ㄍㄜˋ ㄅㄚ,ㄍㄜ˙
+削減 ㄒㄩㄝˋ,ㄐㄧㄢˇ ㄒㄧㄠ,ㄐㄧㄢˇ
+影子 ㄧㄥˇ,ㄗ˙
+性行為 ㄒㄧㄥˋ,ㄒㄧㄥˊ,ㄨㄟˊ
+一年級 ㄧ,ㄋㄧㄢˊ,ㄐㄧˊ ㄧˋ,ㄋㄧㄢˊ,ㄐㄧˊ
+波動 ㄅㄛ,ㄉㄨㄥˋ ㄆㄛ,ㄉㄨㄥˋ
+不好意思 ㄅㄨˋ,ㄏㄠˇ,ㄧˋ,ㄙ ㄅㄨˋ,ㄏㄠˇ,ㄧˋ,ㄙ˙ ㄅㄨˋ,ㄏㄠˇ,ㄧˋ,ㄙˋ
+怎麼做 ㄗㄣˇ,ㄇㄜ˙,ㄗㄨㄛˋ ㄗㄜˇ,ㄇㄜ˙,ㄗㄨㄛˋ ㄗㄣˇ,ㄇㄛ˙,ㄗㄨㄛˋ ㄗㄜˇ,ㄇㄛ˙,ㄗㄨㄛˋ
+空白 ㄎㄨㄥ,ㄅㄞˊ ㄎㄨㄥˋ,ㄅㄞˊ
+大為 ㄉㄚˋ,ㄨㄟˊ
+照相 ㄓㄠˋ,ㄒㄧㄤˋ
+頗為 ㄆㄛˇ,ㄨㄟˊ
+儘快 ㄐㄧㄣˋ,ㄎㄨㄞˋ ㄐㄧㄣˇ,ㄎㄨㄞˋ
+想不到 ㄒㄧㄤˇ,ㄅㄨˊ,ㄉㄠˋ
+鏡子 ㄐㄧㄥˋ,ㄗ˙
+一番 ㄧ,ㄈㄢ ㄧˋ,ㄈㄢ
+再不 ㄗㄞˋ,ㄅㄨˋ ㄗㄞˋ,ㄅㄨˊ
+看一下 ㄎㄢˋ,ㄧˊ,ㄒㄧㄚˋ
+還不是 ㄏㄞˊ,ㄅㄨˊ,ㄕˋ
+在行 ㄗㄞˋ,ㄏㄤˊ
+更換 ㄍㄥ,ㄏㄨㄢˋ
+海參 ㄏㄞˇ,ㄕㄣ
+蕭萬長 ㄒㄧㄠ,ㄨㄢˋ,ㄔㄤˊ
+還給 ㄏㄨㄢˊ,ㄍㄟˇ
+一到 ㄧ,ㄉㄠˋ ㄧˊ,ㄉㄠˋ
+一行 ㄧ,ㄒㄧㄥˊ ㄧˋ,ㄒㄧㄥˊ ㄧ,ㄏㄤˊ ㄧˋ,ㄏㄤˊ
+婆婆 ㄆㄛˊ,ㄆㄛˊ ㄆㄛˊ,ㄆㄛ˙
+聘請 ㄆㄧㄣˋ,ㄑㄧㄥˇ ㄆㄧㄥˋ,ㄑㄧㄥˇ
+過分 ㄍㄨㄛˋ,ㄈㄣˋ
+一時間 ㄧ,ㄕˊ,ㄐㄧㄢ ㄧˋ,ㄕˊ,ㄐㄧㄢ
+不過是 ㄅㄨˋ,ㄍㄨㄛˋ,ㄕˋ ㄅㄨˊ,ㄍㄨㄛˋ,ㄕˋ
+度假 ㄉㄨˋ,ㄐㄧㄚˋ
+排行 ㄆㄞˊ,ㄏㄤˊ
+籌備處 ㄔㄡˊ,ㄅㄟˋ,ㄔㄨˋ
+著眼 ㄓㄨㄛˊ,ㄧㄢˇ ㄓㄠˊ,ㄧㄢˇ
+去處 ㄑㄩˋ,ㄔㄨˋ
+深處 ㄕㄣ,ㄔㄨˋ
+為要 ㄨㄟˊ,ㄧㄠˋ
+伯伯 ㄅㄛˊ,ㄅㄛˊ ㄅㄛˊ,ㄅㄛ˙
+教書 ㄐㄧㄠ,ㄕㄨ
+空難 ㄎㄨㄥ,ㄋㄢˋ
+葉子 ㄧㄝˋ,ㄗ˙
+桌子 ㄓㄨㄛ,ㄗ˙
+模特兒 ㄇㄛˊ,ㄊㄜˋ,ㄦˊ ㄇㄛˊ,ㄊㄜˋ,ㄦ
+看得到 ㄎㄢˋ,ㄉㄜ˙,ㄉㄠˋ ㄎㄢˋ,ㄉㄜˊ,ㄉㄠˋ
+著名的 ㄓㄨˋ,ㄇㄧㄥˊ,ㄉㄜ˙
+一口氣 ㄧ,ㄎㄡˇ,ㄑㄧˋ ㄧˋ,ㄎㄡˇ,ㄑㄧˋ
+一股 ㄧ,ㄍㄨˇ ㄧˋ,ㄍㄨˇ
+漫長 ㄇㄢˋ,ㄔㄤˊ
+調節 ㄊㄧㄠˊ,ㄐㄧㄝˊ
+長江 ㄔㄤˊ,ㄐㄧㄤ
+擅長 ㄕㄢˋ,ㄔㄤˊ
+一無 ㄧ,ㄨˊ ㄧˋ,ㄨˊ
+中風 ㄓㄨㄥˋ,ㄈㄥ
+女主角 ㄋㄩˇ,ㄓㄨˇ,ㄐㄧㄠˇ ㄋㄩˇ,ㄓㄨˇ,ㄐㄩㄝˊ
+負荷 ㄈㄨˋ,ㄏㄜˋ
+他認為 ㄊㄚ,ㄖㄣˋ,ㄨㄟˊ
+暴露 ㄆㄨˋ,ㄌㄨˋ
+下一個 ㄒㄧㄚˋ,ㄧ,ㄍㄜ˙ ㄒㄧㄚˋ,ㄧˊ,ㄍㄜ˙
+不做 ㄅㄨˊ,ㄗㄨㄛˋ
+倒數 ㄉㄠˇ,ㄕㄨˋ ㄉㄠˋ,ㄕㄨˇ
+寒假 ㄏㄢˊ,ㄐㄧㄚˋ
+為對 ㄨㄟˊ,ㄉㄨㄟˋ
+西藏 ㄒㄧ,ㄗㄤˋ
+遠處 ㄩㄢˇ,ㄔㄨˋ
+不忘 ㄅㄨˊ,ㄨㄤˋ
+什麼東西 ㄕㄣˊ,ㄇㄜ˙,ㄉㄨㄥ,ㄒㄧ ㄕㄜˊ,ㄇㄜ˙,ㄉㄨㄥ,ㄒㄧ ㄕㄣˊ,ㄇㄛ˙,ㄉㄨㄥ,ㄒㄧ ㄕㄜˊ,ㄇㄛ˙,ㄉㄨㄥ,ㄒㄧ
+工夫 ㄍㄨㄥ,ㄈㄨ ㄍㄨㄥ,ㄈㄨ˙
+感興趣 ㄍㄢˇ,ㄒㄧㄥˋ,ㄑㄩˋ
+李應元 ㄌㄧˇ,ㄧㄥˋ,ㄩㄢˊ
+不適合 ㄅㄨˊ,ㄕˋ,ㄏㄜˊ
+只得 ㄓˇ,ㄉㄜˊ
+幹什麼 ㄍㄢˋ,ㄕㄣˊ,ㄇㄜ˙ ㄍㄢˋ,ㄕㄜˊ,ㄇㄜ˙ ㄍㄢˋ,ㄕㄣˊ,ㄇㄛ˙ ㄍㄢˋ,ㄕㄜˊ,ㄇㄛ˙
+有得 ㄧㄡˇ,ㄉㄜˊ
+不為 ㄅㄨˊ,ㄨㄟˋ ㄅㄨˋ,ㄨㄟˊ
+為生 ㄨㄟˊ,ㄕㄥ
+一切都 ㄧ,ㄑㄧㄝˋ,ㄉㄡ ㄧˊ,ㄑㄧㄝˋ,ㄉㄡ
+交響樂 ㄐㄧㄠ,ㄒㄧㄤˇ,ㄩㄝˋ
+卡的 ㄎㄚˇ,ㄉㄧˋ
+為甚 ㄨㄟˊ,ㄕㄜˊ ㄨㄟˊ,ㄕㄣˊ
+真不 ㄓㄣ,ㄅㄨˋ ㄓㄣ,ㄅㄨˊ
+等一下 ㄉㄥˇ,ㄧ,ㄒㄧㄚˋ ㄉㄥˇ,ㄧˊ,ㄒㄧㄚˋ
+脖子 ㄅㄛˊ,ㄗ˙
+就不是 ㄐㄧㄡˋ,ㄅㄨˊ,ㄕˋ
+應邀 ㄧㄥˋ,ㄧㄠ
+淪為 ㄌㄨㄣˊ,ㄨㄟˊ
+子彈 ㄗˇ,ㄉㄢˋ
+一集 ㄧ,ㄐㄧˊ ㄧˋ,ㄐㄧˊ
+決不 ㄐㄩㄝˊ,ㄅㄨˋ ㄐㄩㄝˊ,ㄅㄨˊ
+率先 ㄕㄨㄞˋ,ㄒㄧㄢ
+而為 ㄦˊ,ㄨㄟˋ ㄦˊ,ㄨㄟˊ
+一句話 ㄧ,ㄐㄩˋ,ㄏㄨㄚˋ ㄧˊ,ㄐㄩˋ,ㄏㄨㄚˋ
+兩個人 ㄌㄧㄤˇ,ㄍㄜ˙,ㄖㄣˊ
+小子 ㄒㄧㄠˇ,ㄗˇ ㄒㄧㄠˇ,ㄗ˙
+一成 ㄧ,ㄔㄥˊ ㄧˋ,ㄔㄥˊ
+懶得 ㄌㄢˇ,ㄉㄜ˙ ㄌㄢˇ,ㄉㄜˊ
+熱血 ㄖㄜˋ,ㄒㄧㄝˇ ㄖㄜˋ,ㄒㄧㄝˋ
+這麼做 ㄓㄜˋ,ㄇㄜ˙,ㄗㄨㄛˋ ㄓㄜˋ,ㄇㄛ˙,ㄗㄨㄛˋ
+這麼說 ㄓㄜˋ,ㄇㄜ˙,ㄕㄨㄛ ㄓㄜˋ,ㄇㄛ˙,ㄕㄨㄛ
+做生意 ㄗㄨㄛˋ,ㄕㄥ,ㄧˋ ㄗㄨㄛˋ,ㄕㄥ,ㄧ˙
+我不會 ㄨㄛˇ,ㄅㄨˊ,ㄏㄨㄟˋ
+萎縮 ㄨㄟˇ,ㄙㄨㄛ ㄨㄟ,ㄙㄨㄛ
+一點兒 ㄧ,ㄉㄧㄢˇ,ㄦˊ ㄧˋ,ㄉㄧㄢˇ,ㄦˊ ㄧ,ㄉㄧㄢˇ,ㄦ ㄧˋ,ㄉㄧㄢˇ,ㄦ
+並不會 ㄅㄧㄥˋ,ㄅㄨˊ,ㄏㄨㄟˋ
+休假 ㄒㄧㄡ,ㄐㄧㄚˋ
+樂曲 ㄩㄝˋ,ㄑㄩˇ
+為重 ㄨㄟˊ,ㄓㄨㄥˋ
+這一些 ㄓㄜˋ,ㄧˋ,ㄒㄧㄝ
+都不是 ㄉㄡ,ㄅㄨˊ,ㄕˋ
+鑽石 ㄗㄨㄢˋ,ㄕˊ
+長年 ㄔㄤˊ,ㄋㄧㄢˊ
+不勝 ㄅㄨˋ,ㄕㄥ
+為公 ㄨㄟˋ,ㄍㄨㄥ ㄨㄟˊ,ㄍㄨㄥ
+音樂廳 ㄧㄣ,ㄩㄝˋ,ㄊㄧㄥ
+一千萬 ㄧ,ㄑㄧㄢ,ㄨㄢˋ ㄧˋ,ㄑㄧㄢ,ㄨㄢˋ
+剖析 ㄆㄡ,ㄒㄧ ㄆㄡˇ,ㄒㄧ
+恰當 ㄑㄧㄚˋ,ㄉㄤˋ
+別為 ㄅㄧㄝˊ,ㄨㄟˋ ㄅㄧㄝˊ,ㄨㄟˊ
+幾個月 ㄐㄧˇ,ㄍㄜˋ,ㄩㄝˋ ㄐㄧˇ,ㄍㄜ˙,ㄩㄝˋ
+很長 ㄏㄣˇ,ㄓㄤˇ ㄏㄣˇ,ㄔㄤˊ
+老子 ㄌㄠˇ,ㄗˇ ㄌㄠˇ,ㄗ˙
+一週 ㄧ,ㄓㄡ ㄧˋ,ㄓㄡ
+不動產 ㄅㄨˊ,ㄉㄨㄥˋ,ㄔㄢˇ
+不要再 ㄅㄨˊ,ㄧㄠˋ,ㄗㄞˋ
+叔叔 ㄕㄨˊ,ㄕㄨˊ ㄕㄨˊ,ㄕㄨ˙
+大夫 ㄉㄚˋ,ㄈㄨ ㄉㄞˋ,ㄈㄨ ㄉㄞˋ,ㄈㄨ˙
+端的 ㄉㄨㄢ,ㄉㄧˋ
+西都 ㄒㄧ,ㄉㄨ
+骨頭 ㄍㄨˇ,ㄊㄡˊ ㄍㄨˇ,ㄊㄡ˙ ㄍㄨˊ,ㄊㄡˊ ㄍㄨˊ,ㄊㄡ˙
+一所 ㄧ,ㄙㄨㄛˇ ㄧˋ,ㄙㄨㄛˇ
+不幸的 ㄅㄨˋ,ㄒㄧㄥˋ,ㄉㄜ˙ ㄅㄨˊ,ㄒㄧㄥˋ,ㄉㄜ˙
+位子 ㄨㄟˋ,ㄗ˙
+孫子 ㄙㄨㄣ,ㄗˇ ㄙㄨㄣ,ㄗ˙
+歌仔戲 ㄍㄜ,ㄗˇ,ㄒㄧˋ ㄍㄜ,ㄗㄞˇ,ㄒㄧˋ
+淹沒 ㄧㄢ,ㄇㄛˋ
+蘿蔔 ㄌㄨㄛˊ,ㄅㄛ ㄌㄨㄛˊ,ㄅㄛ˙
+點子 ㄉㄧㄢˇ,ㄗ˙
+命中 ㄇㄧㄥˋ,ㄓㄨㄥˋ
+喜好 ㄒㄧˇ,ㄏㄠˋ
+長久以來 ㄔㄤˊ,ㄐㄧㄡˇ,ㄧˇ,ㄌㄞˊ
+不能不 ㄅㄨˋ,ㄋㄥˊ,ㄅㄨˋ ㄅㄨˋ,ㄋㄥˊ,ㄅㄨˊ
+主計處 ㄓㄨˇ,ㄐㄧˋ,ㄔㄨˋ
+曲子 ㄑㄩˇ,ㄗ˙
+沈重 ㄔㄣˊ,ㄓㄨㄥˋ
+長庚 ㄔㄤˊ,ㄍㄥ
+一頁 ㄧ,ㄧㄝˋ ㄧˊ,ㄧㄝˋ
+就得 ㄐㄧㄡˋ,ㄉㄜˊ
+感應 ㄍㄢˇ,ㄧㄥˋ
+重申 ㄔㄨㄥˊ,ㄕㄣ
+一級 ㄧ,ㄐㄧˊ ㄧˋ,ㄐㄧˊ
+九個 ㄐㄧㄡˇ,ㄍㄜ˙
+免得 ㄇㄧㄢˇ,ㄉㄜ˙ ㄇㄧㄢˇ,ㄉㄜˊ
+目的地 ㄇㄨˋ,ㄉㄧˋ,ㄉㄧˋ
+長時間 ㄔㄤˊ,ㄕˊ,ㄐㄧㄢ
+一家人 ㄧ,ㄐㄧㄚ,ㄖㄣˊ ㄧˋ,ㄐㄧㄚ,ㄖㄣˊ
+坦白 ㄊㄢˇ,ㄅㄞˊ ㄊㄢˇ,ㄅㄛˊ
+一心 ㄧ,ㄒㄧㄣ ㄧˋ,ㄒㄧㄣ
+商量 ㄕㄤ,ㄌㄧㄤˊ
+為本 ㄨㄟˊ,ㄅㄣˇ
+約為 ㄩㄝ,ㄨㄟˊ
+一如 ㄧ,ㄖㄨˊ ㄧˋ,ㄖㄨˊ
+不得了 ㄅㄨˋ,ㄉㄜˊ,ㄌㄧㄠˇ
+人質 ㄖㄣˊ,ㄓˊ ㄖㄣˊ,ㄓˋ
+手臂 ㄕㄡˇ,ㄅㄟˋ ㄕㄡˇ,ㄅㄧˋ
+更改 ㄍㄥ,ㄍㄞˇ
+辦事處 ㄅㄢˋ,ㄕˋ,ㄔㄨˋ
+鬍子 ㄏㄨˊ,ㄗ˙
+一類 ㄧ,ㄌㄟˋ ㄧˊ,ㄌㄟˋ
+切入 ㄑㄧㄝ,ㄖㄨˋ
+混淆 ㄏㄨㄣˋ,ㄧㄠˊ ㄏㄨㄣˇ,ㄧㄠˊ
+相片 ㄒㄧㄤˋ,ㄆㄧㄢˋ
+請假 ㄑㄧㄥˇ,ㄐㄧㄚˋ
+都會區 ㄉㄨ,ㄏㄨㄟˋ,ㄑㄩ
+重現 ㄔㄨㄥˊ,ㄒㄧㄢˋ
+三重 ㄙㄢ,ㄔㄨㄥˊ
+不放 ㄅㄨˊ,ㄈㄤˋ
+半個 ㄅㄢˋ,ㄍㄜˋ ㄅㄢˋ,ㄍㄜ˙
+幾乎是 ㄐㄧ,ㄏㄨ,ㄕˋ
+應對 ㄧㄥˋ,ㄉㄨㄟˋ
+為甚麼 ㄨㄟˋ,ㄕㄜˊ,ㄇㄜ˙ ㄨㄟˋ,ㄕㄣˊ,ㄇㄜ˙ ㄨㄟˋ,ㄕㄜˊ,ㄇㄛ˙ ㄨㄟˋ,ㄕㄣˊ,ㄇㄛ˙
+豈不 ㄑㄧˇ,ㄅㄨˋ ㄑㄧˇ,ㄅㄨˊ
+一頭 ㄧ,ㄊㄡˊ ㄧˋ,ㄊㄡˊ
+俄國 ㄜˊ,ㄍㄨㄛˊ ㄜˋ,ㄍㄨㄛˊ
+是嗎 ㄕˋ,ㄇㄚ˙ ㄕˋ,ㄇㄚ
+曾文 ㄗㄥ,ㄨㄣˊ
+能將 ㄋㄥˊ,ㄐㄧㄤ ㄋㄥˊ,ㄐㄧㄤˋ
+不料 ㄅㄨˊ,ㄌㄧㄠˋ
+九年一貫 ㄐㄧㄡˇ,ㄋㄧㄢˊ,ㄧˊ,ㄍㄨㄢˋ
+住處 ㄓㄨˋ,ㄔㄨˋ
+寫得 ㄒㄧㄝˇ,ㄉㄜ˙ ㄒㄧㄝˇ,ㄉㄜˊ
+有數 ㄧㄡˇ,ㄕㄨˋ ㄧㄡˇ,ㄕㄨˇ
+說得 ㄕㄨㄛ,ㄉㄜ˙ ㄕㄨㄛ,ㄉㄜˊ ㄕㄨㄟˋ,ㄉㄜˊ
+這會 ㄓㄜˋ,ㄏㄨㄟˇ
+鑰匙 ㄧㄠˋ,ㄕ˙ ㄧㄠˋ,ㄕˇ ㄧㄠˋ,ㄕˊ
+不怕 ㄅㄨˊ,ㄆㄚˋ
+木頭 ㄇㄨˋ,ㄊㄡˊ ㄇㄨˋ,ㄊㄡ˙
+脊椎 ㄐㄧˇ,ㄓㄨㄟ ㄐㄧˊ,ㄓㄨㄟ
+重慶 ㄔㄨㄥˊ,ㄑㄧㄥˋ
+六個月 ㄌㄧㄡˋ,ㄍㄜ˙,ㄩㄝˋ
+刻板 ㄎㄜˋ,ㄅㄢˇ ㄎㄜ,ㄅㄢˇ
+長短 ㄔㄤˊ,ㄉㄨㄢˇ
+一直是 ㄧ,ㄓˊ,ㄕˋ ㄧˋ,ㄓˊ,ㄕˋ
+反倒 ㄈㄢˇ,ㄉㄠˋ
+為文 ㄨㄟˊ,ㄨㄣˊ
+一眼 ㄧ,ㄧㄢˇ ㄧˋ,ㄧㄢˇ
+上頭 ㄕㄤˋ,ㄊㄡˊ ㄕㄤˋ,ㄊㄡ˙
+不斷地 ㄅㄨˊ,ㄉㄨㄢˋ,ㄉㄧˋ ㄅㄨˊ,ㄉㄨㄢˋ,ㄉㄜ˙
+切割 ㄑㄧㄝ,ㄍㄜ
+十二個 ㄕˊ,ㄦˋ,ㄍㄜˋ ㄕˊ,ㄦˋ,ㄍㄜ˙
+一早 ㄧ,ㄗㄠˇ ㄧˋ,ㄗㄠˇ
+一根 ㄧ,ㄍㄣ ㄧˋ,ㄍㄣ
+一班 ㄧ,ㄅㄢ ㄧˋ,ㄅㄢ
+不了解 ㄅㄨˋ,ㄌㄧㄠˇ,ㄐㄧㄝˇ
+不被 ㄅㄨˊ,ㄅㄟˋ
+彎曲 ㄨㄢ,ㄑㄩ
+感慨 ㄍㄢˇ,ㄎㄞˇ ㄍㄢˇ,ㄎㄞˋ
+男孩子 ㄋㄢˊ,ㄏㄞˊ,ㄗ˙
+那篇 ㄋㄚˋ,ㄆㄧㄢ ㄋㄚˇ,ㄆㄧㄢ
+長長 ㄔㄤˊ,ㄔㄤˊ
+不會是 ㄅㄨˊ,ㄏㄨㄟˋ,ㄕˋ
+亮相 ㄌㄧㄤˋ,ㄒㄧㄤˋ
+院子 ㄩㄢˋ,ㄗ˙
+不信 ㄅㄨˊ,ㄒㄧㄣˋ
+不致於 ㄅㄨˊ,ㄓˋ,ㄩˊ
+公公 ㄍㄨㄥ,ㄍㄨㄥ ㄍㄨㄥ,ㄍㄨㄥ˙
+橘子 ㄐㄩˊ,ㄗ˙
+波蘭 ㄅㄛ,ㄌㄢˊ ㄆㄛ,ㄌㄢˊ
+液晶 ㄧˋ,ㄐㄧㄥ ㄧㄝˋ,ㄐㄧㄥ
+聯誼會 ㄌㄧㄢˊ,ㄧˊ,ㄏㄨㄟˋ ㄌㄧㄢˊ,ㄧˋ,ㄏㄨㄟˋ
+長在 ㄓㄤˇ,ㄗㄞˋ ㄔㄤˊ,ㄗㄞˋ
+長城 ㄔㄤˊ,ㄔㄥˊ
+難民 ㄋㄢˋ,ㄇㄧㄣˊ
+交響樂團 ㄐㄧㄠ,ㄒㄧㄤˇ,ㄩㄝˋ,ㄊㄨㄢˊ
+便宜的 ㄆㄧㄢˊ,ㄧˊ,ㄉㄜ˙
+尿液 ㄋㄧㄠˋ,ㄧˋ ㄋㄧㄠˋ,ㄧㄝˋ
+待會 ㄉㄞ,ㄏㄨㄟˇ
+為數 ㄨㄟˊ,ㄕㄨˋ
+說什麼 ㄕㄨㄛ,ㄕㄣˊ,ㄇㄜ˙ ㄕㄨㄛ,ㄕㄜˊ,ㄇㄜ˙ ㄕㄨㄛ,ㄕㄣˊ,ㄇㄛ˙ ㄕㄨㄛ,ㄕㄜˊ,ㄇㄛ˙
+這個字 ㄓㄜˋ,ㄍㄜˋ,ㄗˋ ㄓㄜˋ,ㄍㄜ˙,ㄗˋ
+面子 ㄇㄧㄢˋ,ㄗ˙
+即為 ㄐㄧˊ,ㄨㄟˊ
+各行 ㄍㄜˋ,ㄏㄤˊ
+平埔族 ㄆㄧㄥˊ,ㄆㄨˇ,ㄗㄨˊ ㄆㄧㄥˊ,ㄅㄨˇ,ㄗㄨˊ
+愛樂 ㄞˋ,ㄩㄝˋ
+長途 ㄔㄤˊ,ㄊㄨˊ
+一塊兒 ㄧ,ㄎㄨㄞˋ,ㄦˊ ㄧˊ,ㄎㄨㄞˋ,ㄦˊ ㄧ,ㄎㄨㄞˋ,ㄦ ㄧˊ,ㄎㄨㄞˋ,ㄦ
+一節 ㄧ,ㄐㄧㄝˊ ㄧˋ,ㄐㄧㄝˊ
+不外 ㄅㄨˊ,ㄨㄞˋ
+不就是 ㄅㄨˊ,ㄐㄧㄡˋ,ㄕˋ
+同行 ㄊㄨㄥˊ,ㄒㄧㄥˊ ㄊㄨㄥˊ,ㄏㄤˊ
+呼應 ㄏㄨ,ㄧㄥˋ
+最不 ㄗㄨㄟˋ,ㄅㄨˋ ㄗㄨㄟˋ,ㄅㄨˊ
+重整 ㄔㄨㄥˊ,ㄓㄥˇ
+響應 ㄒㄧㄤˇ,ㄧㄥˋ
+不得已 ㄅㄨˋ,ㄉㄜˊ,ㄧˇ
+姐姐 ㄐㄧㄝˇ,ㄐㄧㄝˇ ㄐㄧㄝˇ,ㄐㄧㄝ˙
+很高興 ㄏㄣˇ,ㄍㄠ,ㄒㄧㄥˋ
+看守 ㄎㄢ,ㄕㄡˇ
+粗糙 ㄘㄨ,ㄘㄠ ㄘㄨ,ㄘㄠˋ
+酒吧 ㄐㄧㄡˇ,ㄅㄚ
+一處 ㄧ,ㄔㄨˋ ㄧˊ,ㄔㄨˋ
+對稱 ㄉㄨㄟˋ,ㄔㄥˋ ㄉㄨㄟˋ,ㄔㄣˋ
+遊說 ㄧㄡˊ,ㄕㄨㄟˋ
+一味 ㄧ,ㄨㄟˋ ㄧˊ,ㄨㄟˋ
+一大早 ㄧ,ㄉㄚˋ,ㄗㄠˇ ㄧˊ,ㄉㄚˋ,ㄗㄠˇ
+待在 ㄉㄞ,ㄗㄞˋ
+怎能 ㄗㄣˇ,ㄋㄥˊ ㄗㄜˇ,ㄋㄥˊ
+抗癌 ㄎㄤˋ,ㄞˊ ㄎㄤˋ,ㄧㄢˊ
+音樂家 ㄧㄣ,ㄩㄝˋ,ㄐㄧㄚ
+一輩子 ㄧ,ㄅㄟˋ,ㄗ˙ ㄧˊ,ㄅㄟˋ,ㄗ˙
+中選 ㄓㄨㄥˋ,ㄒㄩㄢˇ
+兔子 ㄊㄨˋ,ㄗ˙
+有分 ㄧㄡˇ,ㄈㄣ ㄧㄡˇ,ㄈㄣˋ
+本事 ㄅㄣˇ,ㄕˋ ㄅㄣˇ,ㄕ˙
+稱之為 ㄔㄥ,ㄓ,ㄨㄟˊ
+評量 ㄆㄧㄥˊ,ㄌㄧㄤˊ
+長安 ㄔㄤˊ,ㄢ
+長得 ㄓㄤˇ,ㄉㄜ˙ ㄓㄤˇ,ㄉㄜˊ
+一角 ㄧ,ㄐㄧㄠˇ ㄧˋ,ㄐㄧㄠˇ
+上當 ㄕㄤˋ,ㄉㄤˋ
+好幾個 ㄏㄠˇ,ㄐㄧˇ,ㄍㄜ˙
+為由 ㄨㄟˊ,ㄧㄡˊ
+下一代 ㄒㄧㄚˋ,ㄧ,ㄉㄞˋ ㄒㄧㄚˋ,ㄧˊ,ㄉㄞˋ
+不下去 ㄅㄨˊ,ㄒㄧㄚˋ,ㄑㄩˋ
+到處都 ㄉㄠˋ,ㄔㄨˋ,ㄉㄡ
+她不 ㄊㄚ,ㄅㄨˋ ㄊㄚ,ㄅㄨˊ
+村子 ㄘㄨㄣ,ㄗ˙
+處女 ㄔㄨˋ,ㄋㄩˇ
+轉載 ㄓㄨㄢˇ,ㄗㄞˇ ㄓㄨㄢˇ,ㄗㄞˋ
+長期以來 ㄔㄤˊ,ㄑㄧˊ,ㄧˇ,ㄌㄞˊ
+一個字 ㄧ,ㄍㄜ˙,ㄗˋ ㄧˋ,ㄍㄜ˙,ㄗˋ
+怎麼說 ㄗㄣˇ,ㄇㄜ˙,ㄕㄨㄛ ㄗㄜˇ,ㄇㄜ˙,ㄕㄨㄛ ㄗㄣˇ,ㄇㄛ˙,ㄕㄨㄛ ㄗㄜˇ,ㄇㄛ˙,ㄕㄨㄛ
+車行 ㄔㄜ,ㄒㄧㄥˊ ㄔㄜ,ㄏㄤˊ
+這個月 ㄓㄜˋ,ㄍㄜ˙,ㄩㄝˋ
+重劃 ㄔㄨㄥˊ,ㄏㄨㄚˋ
+寶藏 ㄅㄠˇ,ㄗㄤˋ
+芭蕾舞 ㄅㄚ,ㄌㄟˇ,ㄨˇ ㄅㄚ,ㄌㄟˊ,ㄨˇ
+首相 ㄕㄡˇ,ㄒㄧㄤˋ
+一群人 ㄧ,ㄑㄩㄣˊ,ㄖㄣˊ ㄧˋ,ㄑㄩㄣˊ,ㄖㄣˊ
+如此一來 ㄖㄨˊ,ㄘˇ,ㄧ,ㄌㄞˊ ㄖㄨˊ,ㄘˇ,ㄧˋ,ㄌㄞˊ
+看板 ㄎㄢˋ,ㄅㄢˇ ㄎㄢ,ㄅㄢˇ
+第三個 ㄉㄧˋ,ㄙㄢ,ㄍㄜ˙
+著急 ㄓㄠ,ㄐㄧˊ
+謝長廷 ㄒㄧㄝˋ,ㄔㄤˊ,ㄊㄧㄥˊ
+重回 ㄔㄨㄥˊ,ㄏㄨㄟˊ
+個兒 ㄍㄜˋ,ㄦˊ ㄍㄜˋ,ㄦ
+宏碁 ㄏㄨㄥˊ,ㄐㄧ ㄏㄨㄥˊ,ㄑㄧˊ
+所為 ㄙㄨㄛˇ,ㄨㄟˊ
+捨不得 ㄕㄜˇ,ㄅㄨˋ,ㄉㄜ˙ ㄕㄜˇ,ㄅㄨˋ,ㄉㄜˊ
+當機 ㄉㄤˋ,ㄐㄧ
+竹子 ㄓㄨˊ,ㄗ˙
+部將 ㄅㄨˋ,ㄐㄧㄤˋ
+供應商 ㄍㄨㄥ,ㄧㄥˋ,ㄕㄤ
+樂迷 ㄩㄝˋ,ㄇㄧˊ
+為學 ㄨㄟˊ,ㄒㄩㄝˊ
+一回事 ㄧ,ㄏㄨㄟˊ,ㄕˋ ㄧˋ,ㄏㄨㄟˊ,ㄕˋ
+不具 ㄅㄨˊ,ㄐㄩˋ
+再一次 ㄗㄞˋ,ㄧ,ㄘˋ ㄗㄞˋ,ㄧˊ,ㄘˋ
+受難 ㄕㄡˋ,ㄋㄢˋ
+為題 ㄨㄟˊ,ㄊㄧˊ
+調味 ㄊㄧㄠˊ,ㄨㄟˋ
+創傷 ㄔㄨㄤˋ,ㄕㄤ ㄔㄨㄤ,ㄕㄤ
+杯子 ㄅㄟ,ㄗ˙
+樂隊 ㄩㄝˋ,ㄉㄨㄟˋ
+水分 ㄕㄨㄟˇ,ㄈㄣˋ
+為難 ㄨㄟˊ,ㄋㄢˊ
+這幾個 ㄓㄜˋ,ㄐㄧˇ,ㄍㄜ˙
+一階 ㄧ,ㄐㄧㄝ ㄧˋ,ㄐㄧㄝ
+乳癌 ㄖㄨˇ,ㄞˊ ㄖㄨˇ,ㄧㄢˊ
+了當 ㄌㄧㄠˇ,ㄉㄤˋ
+切除 ㄑㄧㄝ,ㄔㄨˊ
+在為 ㄗㄞˋ,ㄨㄟˊ
+奪得 ㄉㄨㄛˊ,ㄉㄜ˙ ㄉㄨㄛˊ,ㄉㄜˊ
+應徵 ㄧㄥˋ,ㄓㄥ
+著想 ㄓㄠˊ,ㄒㄧㄤˇ
+解剖 ㄐㄧㄝˇ,ㄆㄡ ㄐㄧㄝˇ,ㄆㄡˇ
+載入 ㄗㄞˋ,ㄖㄨˋ
+一團 ㄧ,ㄊㄨㄢˊ ㄧˋ,ㄊㄨㄢˊ
+不看 ㄅㄨˊ,ㄎㄢˋ
+乾隆 ㄑㄧㄢˊ,ㄌㄨㄥˊ
+塞車 ㄙㄞ,ㄔㄜ
+應用程式 ㄧㄥˋ,ㄩㄥˋ,ㄔㄥˊ,ㄕˋ
+爵士樂 ㄐㄩㄝˊ,ㄕˋ,ㄩㄝˋ
+電波 ㄉㄧㄢˋ,ㄅㄛ ㄉㄧㄢˋ,ㄆㄛ
+一刻 ㄧ,ㄎㄜˋ ㄧˊ,ㄎㄜˋ
+一定有 ㄧ,ㄉㄧㄥˋ,ㄧㄡˇ ㄧˊ,ㄉㄧㄥˋ,ㄧㄡˇ
+一封 ㄧ,ㄈㄥ ㄧˋ,ㄈㄥ
+不限 ㄅㄨˊ,ㄒㄧㄢˋ
+中獎 ㄓㄨㄥˋ,ㄐㄧㄤˇ
+傳記 ㄓㄨㄢˋ,ㄐㄧˋ
+指頭 ㄓˇ,ㄊㄡˊ ㄓˇ,ㄊㄡ˙
+行員 ㄏㄤˊ,ㄩㄢˊ
+前陣子 ㄑㄧㄢˊ,ㄓㄣˋ,ㄗ˙
+曲折 ㄑㄩ,ㄓㄜˊ
+腦子 ㄋㄠˇ,ㄗ˙
+苦難 ㄎㄨˇ,ㄋㄢˋ
+一點也 ㄧ,ㄉㄧㄢˇ,ㄧㄝˇ ㄧˋ,ㄉㄧㄢˇ,ㄧㄝˇ
+了解到 ㄌㄧㄠˇ,ㄐㄧㄝˇ,ㄉㄠˋ
+圈子 ㄑㄩㄢ,ㄗ˙
+曾志朗 ㄗㄥ,ㄓˋ,ㄌㄤˇ
+渡假 ㄉㄨˋ,ㄐㄧㄚˋ
+用處 ㄩㄥˋ,ㄔㄨˋ
+自以為 ㄗˋ,ㄧˇ,ㄨㄟˊ
+部署 ㄅㄨˋ,ㄕㄨˋ
+一本書 ㄧ,ㄅㄣˇ,ㄕㄨ ㄧˋ,ㄅㄣˇ,ㄕㄨ
+不耐 ㄅㄨˊ,ㄋㄞˋ
+看得出 ㄎㄢˋ,ㄉㄜ˙,ㄔㄨ ㄎㄢˋ,ㄉㄜˊ,ㄔㄨ
+調適 ㄊㄧㄠˊ,ㄕˋ
+鳥兒 ㄋㄧㄠˇ,ㄦˊ ㄋㄧㄠˇ,ㄦ
+一杯 ㄧ,ㄅㄟ ㄧˋ,ㄅㄟ
+不以為然 ㄅㄨˋ,ㄧˇ,ㄨㄟˊ,ㄖㄢˊ
+得利 ㄉㄜˊ,ㄌㄧˋ
+波及 ㄅㄛ,ㄐㄧˊ ㄆㄛ,ㄐㄧˊ
+罐頭 ㄍㄨㄢˋ,ㄊㄡˊ ㄍㄨㄢˋ,ㄊㄡ˙
+罹難 ㄌㄧˊ,ㄋㄢˋ
+褲子 ㄎㄨˋ,ㄗ˙
+認得 ㄖㄣˋ,ㄉㄜ˙ ㄖㄣˋ,ㄉㄜˊ
+長程 ㄔㄤˊ,ㄔㄥˊ
+一不 ㄧ,ㄅㄨˋ ㄧ,ㄅㄨˊ ㄧˊ,ㄅㄨˋ ㄧˊ,ㄅㄨˊ
+一雙 ㄧ,ㄕㄨㄤ ㄧˋ,ㄕㄨㄤ
+才不會 ㄘㄞˊ,ㄅㄨˊ,ㄏㄨㄟˋ
+排行榜 ㄆㄞˊ,ㄏㄤˊ,ㄅㄤˇ
+更正 ㄍㄥ,ㄓㄥˋ
+此為 ㄘˇ,ㄨㄟˊ
+一個小時 ㄧ,ㄍㄜ˙,ㄒㄧㄠˇ,ㄕˊ
+一元 ㄧ,ㄩㄢˊ ㄧˋ,ㄩㄢˊ
+一歲 ㄧ,ㄙㄨㄟˋ ㄧˊ,ㄙㄨㄟˋ
+倒退 ㄉㄠˋ,ㄊㄨㄟˋ
+好學 ㄏㄠˋ,ㄒㄩㄝˊ
+為首 ㄨㄟˊ,ㄕㄡˇ
+直播 ㄓˊ,ㄅㄛˋ ㄓˊ,ㄅㄛ
+調和 ㄊㄧㄠˊ,ㄏㄜˊ
+長了 ㄓㄤˇ,ㄌㄜ˙ ㄔㄤˊ,ㄌㄜ˙
+一堂 ㄧ,ㄊㄤˊ ㄧˋ,ㄊㄤˊ
+一趟 ㄧ,ㄊㄤˋ ㄧˊ,ㄊㄤˋ
+不肖 ㄅㄨˊ,ㄒㄧㄠˋ
+中央銀行 ㄓㄨㄥ,ㄧㄤ,ㄧㄣˊ,ㄏㄤˊ
+煞車 ㄕㄚˋ,ㄔㄜ ㄕㄚ,ㄔㄜ
+落下 ㄌㄨㄛˋ,ㄒㄧㄚˋ ㄌㄠˋ,ㄒㄧㄚˋ
+一大堆 ㄧ,ㄉㄚˋ,ㄉㄨㄟ ㄧˊ,ㄉㄚˋ,ㄉㄨㄟ
+個子 ㄍㄜˋ,ㄗ˙
+免不了 ㄇㄧㄢˇ,ㄅㄨˋ,ㄌㄧㄠˇ
+就不用 ㄐㄧㄡˋ,ㄅㄨˊ,ㄩㄥˋ
+沒收 ㄇㄛˋ,ㄕㄡ
+沒落 ㄇㄛˋ,ㄌㄨㄛˋ
+為家 ㄨㄟˊ,ㄐㄧㄚ
+莫不 ㄇㄛˋ,ㄅㄨˋ ㄇㄛˋ,ㄅㄨˊ
+華山 ㄏㄨㄚˊ,ㄕㄢ ㄏㄨㄚˋ,ㄕㄢ
+萬個 ㄨㄢˋ,ㄍㄜ˙
+言行 ㄧㄢˊ,ㄒㄧㄥˊ ㄧㄢˊ,ㄒㄧㄥˋ
+長篇 ㄔㄤˊ,ㄆㄧㄢ
+間隔 ㄐㄧㄢˋ,ㄍㄜˊ
+三個人 ㄙㄢ,ㄍㄜ˙,ㄖㄣˊ
+兩個字 ㄌㄧㄤˇ,ㄍㄜˋ,ㄗˋ ㄌㄧㄤˇ,ㄍㄜ˙,ㄗˋ
+一地 ㄧ,ㄉㄧˋ ㄧˊ,ㄉㄧˋ
+一發 ㄧ,ㄈㄚ ㄧˋ,ㄈㄚ
+一絲 ㄧ,ㄙ ㄧˋ,ㄙ
+一見 ㄧ,ㄐㄧㄢˋ ㄧˊ,ㄐㄧㄢˋ
+不慎 ㄅㄨˊ,ㄕㄣˋ
+傾倒 ㄑㄧㄥ,ㄉㄠˋ
+國樂團 ㄍㄨㄛˊ,ㄩㄝˋ,ㄊㄨㄢˊ
+巴塞隆納 ㄅㄚ,ㄙㄞˋ,ㄌㄨㄥˊ,ㄋㄚˋ
+投降 ㄊㄡˊ,ㄒㄧㄤˊ
+比不上 ㄅㄧˇ,ㄅㄨˊ,ㄕㄤˋ
+省思 ㄒㄧㄥˇ,ㄙ
+過當 ㄍㄨㄛˋ,ㄉㄤˋ
+一棵 ㄧ,ㄎㄜ ㄧˋ,ㄎㄜ
+土著 ㄊㄨˇ,ㄓㄨˋ
+打擊樂 ㄉㄚˇ,ㄐㄧˊ,ㄩㄝˋ
+荷爾蒙 ㄏㄜˊ,ㄦˇ,ㄇㄥˊ ㄏㄜˋ,ㄦˇ,ㄇㄥˊ
+配給 ㄆㄟˋ,ㄐㄧˇ
+大都會 ㄉㄚˋ,ㄉㄨ,ㄏㄨㄟˋ
+少棒 ㄕㄠˋ,ㄅㄤˋ
+癌細胞 ㄞˊ,ㄒㄧˋ,ㄅㄠ ㄧㄢˊ,ㄒㄧˋ,ㄅㄠ
+舌頭 ㄕㄜˊ,ㄊㄡˊ ㄕㄜˊ,ㄊㄡ˙
+鴨子 ㄧㄚ,ㄗ˙
+鴿子 ㄍㄜ,ㄗ˙
+一動 ㄧ,ㄉㄨㄥˋ ㄧˊ,ㄉㄨㄥˋ
+一新 ㄧ,ㄒㄧㄣ ㄧˋ,ㄒㄧㄣ
+得罪 ㄉㄜˊ,ㄗㄨㄟˋ
+找個 ㄓㄠˇ,ㄍㄜ˙
+新一代 ㄒㄧㄣ,ㄧˊ,ㄉㄞˋ
+沈默 ㄔㄣˊ,ㄇㄛˋ
+波羅 ㄅㄛ,ㄌㄨㄛˊ ㄆㄛ,ㄌㄨㄛˊ
+漂流 ㄆㄧㄠ,ㄌㄧㄡˊ
+聘任 ㄆㄧㄣˋ,ㄖㄣˋ ㄆㄧㄥˋ,ㄖㄣˋ
+一旁 ㄧ,ㄆㄤˊ ㄧˋ,ㄆㄤˊ
+一身 ㄧ,ㄕㄣ ㄧˋ,ㄕㄣ
+不至於 ㄅㄨˊ,ㄓˋ,ㄩˊ
+分行 ㄈㄣ,ㄏㄤˊ
+削弱 ㄒㄩㄝˋ,ㄖㄨㄛˋ ㄒㄧㄠ,ㄖㄨㄛˋ
+協調會 ㄒㄧㄝˊ,ㄊㄧㄠˊ,ㄏㄨㄟˋ
+外傳 ㄨㄞˋ,ㄓㄨㄢˋ
+玩了 ㄨㄢˊ,ㄌㄜ˙ ㄨㄢˋ,ㄌㄜ˙ ㄨㄢˊ,ㄌㄧㄠˇ ㄨㄢˋ,ㄌㄧㄠˇ
+生還 ㄕㄥ,ㄏㄨㄢˊ
+一齣 ㄧ,ㄔㄨ ㄧˋ,ㄔㄨ
+不必要 ㄅㄨˊ,ㄅㄧˋ,ㄧㄠˋ
+不計 ㄅㄨˊ,ㄐㄧˋ
+人參 ㄖㄣˊ,ㄕㄣ
+代為 ㄉㄞˋ,ㄨㄟˊ
+年少 ㄋㄧㄢˊ,ㄕㄠˋ
+有為 ㄧㄡˇ,ㄨㄟˊ
+空調 ㄎㄨㄥ,ㄊㄧㄠˊ
+一幅 ㄧ,ㄈㄨˊ ㄧˋ,ㄈㄨˊ
+一棟 ㄧ,ㄉㄨㄥˋ ㄧˊ,ㄉㄨㄥˋ
+上將 ㄕㄤˋ,ㄐㄧㄤˋ
+侮辱 ㄨˇ,ㄖㄨˇ ㄨˇ,ㄖㄨˋ
+原著 ㄩㄢˊ,ㄓㄨˋ
+巫婆 ㄨˊ,ㄆㄛˊ ㄨ,ㄆㄛˊ
+強制性 ㄑㄧㄤˊ,ㄓˋ,ㄒㄧㄥˋ ㄑㄧㄤˇ,ㄓˋ,ㄒㄧㄥˋ
+從來不 ㄘㄨㄥˊ,ㄌㄞˊ,ㄅㄨˋ ㄘㄨㄥˊ,ㄌㄞˊ,ㄅㄨˊ
+更進一步 ㄍㄥˋ,ㄐㄧㄣˋ,ㄧ,ㄅㄨˋ ㄍㄥˋ,ㄐㄧㄣˋ,ㄧˊ,ㄅㄨˋ
+枕頭 ㄓㄣˇ,ㄊㄡˊ ㄓㄣˇ,ㄊㄡ˙
+論語 ㄌㄨㄣˊ,ㄩˇ
+不復 ㄅㄨˊ,ㄈㄨˋ
+不自覺 ㄅㄨˊ,ㄗˋ,ㄐㄩㄝˊ
+了無 ㄌㄧㄠˇ,ㄨˊ
+各行各業 ㄍㄜˋ,ㄏㄤˊ,ㄍㄜˋ,ㄧㄝˋ
+要不是 ㄧㄠˋ,ㄅㄨˊ,ㄕˋ
+重生 ㄔㄨㄥˊ,ㄕㄥ
+一年半 ㄧ,ㄋㄧㄢˊ,ㄅㄢˋ ㄧˋ,ㄋㄧㄢˊ,ㄅㄢˋ
+一提 ㄧ,ㄊㄧˊ ㄧˋ,ㄊㄧˊ
+一格 ㄧ,ㄍㄜˊ ㄧˋ,ㄍㄜˊ
+一等 ㄧ,ㄉㄥˇ ㄧˋ,ㄉㄥˇ
+一遍 ㄧ,ㄅㄧㄢˋ ㄧˊ,ㄅㄧㄢˋ
+不會在 ㄅㄨˊ,ㄏㄨㄟˋ,ㄗㄞˋ
+吃得 ㄔ,ㄉㄜ˙ ㄔ,ㄉㄜˊ
+多為 ㄉㄨㄛ,ㄨㄟˋ ㄉㄨㄛ,ㄨㄟˊ
+彼得 ㄅㄧˇ,ㄉㄜˊ
+從容 ㄘㄨㄥ,ㄖㄨㄥˊ
+相應 ㄒㄧㄤ,ㄧㄥˋ
+著實 ㄓㄨㄛˊ,ㄕˊ
+重播 ㄔㄨㄥˊ,ㄅㄛˋ
+長壽 ㄔㄤˊ,ㄕㄡˋ
+降為 ㄐㄧㄤˋ,ㄨㄟˊ
+麻將 ㄇㄚˊ,ㄐㄧㄤˋ
+一般性 ㄧ,ㄅㄢ,ㄒㄧㄥˋ ㄧˋ,ㄅㄢ,ㄒㄧㄥˋ
+一起去 ㄧ,ㄑㄧˇ,ㄑㄩˋ ㄧˋ,ㄑㄧˇ,ㄑㄩˋ
+可惡 ㄎㄜˇ,ㄨˋ
+外頭 ㄨㄞˋ,ㄊㄡˊ ㄨㄞˋ,ㄊㄡ˙
+更名 ㄍㄥ,ㄇㄧㄥˊ
+校正 ㄐㄧㄠˋ,ㄓㄥˋ
+燕子 ㄧㄢˋ,ㄗ˙
+配樂 ㄆㄟˋ,ㄩㄝˋ
+一字 ㄧ,ㄗˋ ㄧˊ,ㄗˋ
+一章 ㄧ,ㄓㄤ ㄧˋ,ㄓㄤ
+不負 ㄅㄨˊ,ㄈㄨˋ
+中將 ㄓㄨㄥ,ㄐㄧㄤˋ
+嗜好 ㄕˋ,ㄏㄠˋ
+巷子 ㄒㄧㄤˋ,ㄗ˙
+平反 ㄆㄧㄥˊ,ㄈㄢˇ ㄆㄧㄥˊ,ㄈㄢ
+得當 ㄉㄜˊ,ㄉㄤˋ
+忠告 ㄓㄨㄥ,ㄍㄠˋ ㄓㄨㄥ,ㄍㄨˋ
+為時 ㄨㄟˊ,ㄕˊ
+為限 ㄨㄟˊ,ㄒㄧㄢˋ
+看護 ㄎㄢ,ㄏㄨˋ
+那部 ㄋㄚˋ,ㄅㄨˋ ㄋㄚˇ,ㄅㄨˋ
+一戰 ㄧ,ㄓㄢˋ ㄧˊ,ㄓㄢˋ
+一文 ㄧ,ㄨㄣˊ ㄧˋ,ㄨㄣˊ
+不孕 ㄅㄨˊ,ㄩㄣˋ
+不進 ㄅㄨˊ,ㄐㄧㄣˋ
+了了 ㄌㄧㄠˇ,ㄌㄧㄠˇ
+妥當 ㄊㄨㄛˇ,ㄉㄤˋ
+得票 ㄉㄜˊ,ㄆㄧㄠˋ
+應用在 ㄧㄥˋ,ㄩㄥˋ,ㄗㄞˋ
+法子 ㄈㄚˊ,ㄗ˙
+波士頓 ㄅㄛ,ㄕˋ,ㄉㄨㄣˋ ㄆㄛ,ㄕˋ,ㄉㄨㄣˋ
+牌子 ㄆㄞˊ,ㄗ˙
+看不見 ㄎㄢˋ,ㄅㄨˋ,ㄐㄧㄢˋ ㄎㄢˋ,ㄅㄨˊ,ㄐㄧㄢˋ
+老少 ㄌㄠˇ,ㄕㄠˋ
+調解 ㄊㄧㄠˊ,ㄐㄧㄝˇ
+重演 ㄔㄨㄥˊ,ㄧㄢˇ
+重返 ㄔㄨㄥˊ,ㄈㄢˇ
+一季 ㄧ,ㄐㄧˋ ㄧˊ,ㄐㄧˋ
+一席 ㄧ,ㄒㄧˊ ㄧˋ,ㄒㄧˊ
+一模一樣 ㄧ,ㄇㄛˊ,ㄧ,ㄧㄤˋ ㄧˋ,ㄇㄛˊ,ㄧˊ,ㄧㄤˋ ㄧ,ㄇㄨˊ,ㄧ,ㄧㄤˋ ㄧˋ,ㄇㄨˊ,ㄧˊ,ㄧㄤˋ
+幾個人 ㄐㄧˇ,ㄍㄜ˙,ㄖㄣˊ
+得標 ㄉㄜˊ,ㄅㄧㄠ
+會計師 ㄎㄨㄞˋ,ㄐㄧˋ,ㄕ
+杯葛 ㄅㄟ,ㄍㄜˊ
+玩玩 ㄨㄢˊ,ㄨㄢˊ ㄨㄢˋ,ㄨㄢˋ
+紮實 ㄓㄚˊ,ㄕˊ ㄗㄚ,ㄕˊ
+背負 ㄅㄟ,ㄈㄨˋ
+舅舅 ㄐㄧㄡˋ,ㄐㄧㄡˋ ㄐㄧㄡˋ,ㄐㄧㄡ˙
+草率 ㄘㄠˇ,ㄕㄨㄞˋ
+蝙蝠 ㄅㄧㄢ,ㄈㄨˊ ㄅㄧㄢˇ,ㄈㄨˊ
+還原 ㄏㄨㄢˊ,ㄩㄢˊ
+一滴 ㄧ,ㄉㄧ ㄧˋ,ㄉㄧ
+不意 ㄅㄨˋ,ㄧˋ ㄅㄨˊ,ㄧˋ
+參與者 ㄘㄢ,ㄩˇ,ㄓㄜˇ ㄘㄢ,ㄩˋ,ㄓㄜˇ
+強勁 ㄑㄧㄤˊ,ㄐㄧㄣˋ ㄑㄧㄤˊ,ㄐㄧㄥˋ
+稿子 ㄍㄠˇ,ㄗ˙
+袋子 ㄉㄞˋ,ㄗ˙
+譽為 ㄩˋ,ㄨㄟˊ
+饅頭 ㄇㄢˊ,ㄊㄡˊ ㄇㄢˊ,ㄊㄡ˙
+一年一度 ㄧˋ,ㄋㄧㄢˊ,ㄧˊ,ㄉㄨˋ
+不振 ㄅㄨˊ,ㄓㄣˋ
+他不是 ㄊㄚ,ㄅㄨˊ,ㄕˋ
+再怎麼 ㄗㄞˋ,ㄗㄣˇ,ㄇㄜ˙ ㄗㄞˋ,ㄗㄜˇ,ㄇㄜ˙ ㄗㄞˋ,ㄗㄣˇ,ㄇㄛ˙ ㄗㄞˋ,ㄗㄜˇ,ㄇㄛ˙
+厭惡 ㄧㄢˋ,ㄨˋ
+告一段落 ㄍㄠˋ,ㄧ,ㄉㄨㄢˋ,ㄌㄨㄛˋ ㄍㄠˋ,ㄧˊ,ㄉㄨㄢˋ,ㄌㄨㄛˋ
+得過 ㄉㄜˊ,ㄍㄨㄛˋ
+支應 ㄓ,ㄧㄥˋ
+每一個人 ㄇㄟˇ,ㄧ,ㄍㄜ˙,ㄖㄣˊ ㄇㄟˇ,ㄧˊ,ㄍㄜ˙,ㄖㄣˊ
+看得出來 ㄎㄢˋ,ㄉㄜ˙,ㄔㄨ,ㄌㄞˊ ㄎㄢˋ,ㄉㄜˊ,ㄔㄨ,ㄌㄞˊ
+興致 ㄒㄧㄥˋ,ㄓˋ
+重製 ㄔㄨㄥˊ,ㄓˋ
+一剎那 ㄧ,ㄔㄚˋ,ㄋㄚˋ ㄧˊ,ㄔㄚˋ,ㄋㄚˋ
+一夜 ㄧ,ㄧㄝˋ ㄧˊ,ㄧㄝˋ
+不再是 ㄅㄨˊ,ㄗㄞˋ,ㄕˋ
+來個 ㄌㄞˊ,ㄍㄜ˙
+刀子 ㄉㄠ,ㄗ˙
+好奇心 ㄏㄠˋ,ㄑㄧˊ,ㄒㄧㄣ
+妳們 ㄋㄧˇ,ㄇㄣ˙ ㄋㄧˇ,ㄇㄣˊ
+明朝 ㄇㄧㄥˊ,ㄓㄠ
+繩子 ㄕㄥˊ,ㄗ˙
+罪行 ㄗㄨㄟˋ,ㄒㄧㄥˊ ㄗㄨㄟˋ,ㄒㄧㄥˋ
+著作人 ㄓㄨˋ,ㄗㄨㄛˋ,ㄖㄣˊ
+音波 ㄧㄣ,ㄅㄛ ㄧㄣ,ㄆㄛ
+點數 ㄉㄧㄢˇ,ㄕㄨˋ ㄉㄧㄢˇ,ㄕㄨˇ
+一切的 ㄧ,ㄑㄧㄝˋ,ㄉㄜ˙ ㄧˊ,ㄑㄧㄝˋ,ㄉㄜ˙
+了事 ㄌㄧㄠˇ,ㄕˋ
+崗位 ㄍㄤ,ㄨㄟˋ ㄍㄤˇ,ㄨㄟˋ
+法文 ㄈㄚˋ,ㄨㄣˊ
+法新社 ㄈㄚˇ,ㄒㄧㄣ,ㄕㄜˋ ㄈㄚˋ,ㄒㄧㄣ,ㄕㄜˋ
+照相機 ㄓㄠˋ,ㄒㄧㄤˋ,ㄐㄧ
+男主角 ㄋㄢˊ,ㄓㄨˇ,ㄐㄧㄠˇ ㄋㄢˊ,ㄓㄨˇ,ㄐㄩㄝˊ
+著稱 ㄓㄨˋ,ㄔㄥ
+許許 ㄒㄩˇ,ㄒㄩˇ ㄏㄨˇ,ㄏㄨˇ
+都發 ㄉㄨ,ㄈㄚ
+非得 ㄈㄟ,ㄉㄜˊ ㄈㄟ,ㄉㄟˇ
+頭兒 ㄊㄡˊ,ㄦˊ ㄊㄡˊ,ㄦ
+一分鐘 ㄧ,ㄈㄣ,ㄓㄨㄥ ㄧˋ,ㄈㄣ,ㄓㄨㄥ
+一碗 ㄧ,ㄨㄢˇ ㄧˋ,ㄨㄢˇ
+一致性 ㄧ,ㄓˋ,ㄒㄧㄥˋ ㄧˊ,ㄓˋ,ㄒㄧㄥˋ
+一點也不 ㄧ,ㄉㄧㄢˇ,ㄧㄝˇ,ㄅㄨˋ ㄧ,ㄉㄧㄢˇ,ㄧㄝˇ,ㄅㄨˊ ㄧˋ,ㄉㄧㄢˇ,ㄧㄝˇ,ㄅㄨˋ ㄧˋ,ㄉㄧㄢˇ,ㄧㄝˇ,ㄅㄨˊ
+切換 ㄑㄧㄝ,ㄏㄨㄢˋ
+得失 ㄉㄜˊ,ㄕ
+步伐 ㄅㄨˋ,ㄈㄚ ㄅㄨˋ,ㄈㄚˊ
+為中心 ㄨㄟˊ,ㄓㄨㄥ,ㄒㄧㄣ
+看中 ㄎㄢˋ,ㄓㄨㄥˋ
+空檔 ㄎㄨㄥ,ㄉㄤˇ ㄎㄨㄥˋ,ㄉㄤˇ
+縱橫 ㄗㄨㄥ,ㄏㄥˊ
+補給 ㄅㄨˇ,ㄐㄧˇ
+認為說 ㄖㄣˋ,ㄨㄟˊ,ㄕㄨㄛ
+誤以為 ㄨˋ,ㄧˇ,ㄨㄟˊ
+調配 ㄊㄧㄠˊ,ㄆㄟˋ
+這麼久 ㄓㄜˋ,ㄇㄜ˙,ㄐㄧㄡˇ ㄓㄜˋ,ㄇㄛ˙,ㄐㄧㄡˇ
+避難 ㄅㄧˋ,ㄋㄢˋ
+那間 ㄋㄚˋ,ㄐㄧㄢ ㄋㄚˇ,ㄐㄧㄢ
+重覆 ㄔㄨㄥˊ,ㄈㄨˋ
+長相 ㄔㄤˊ,ㄒㄧㄤ ㄓㄤˇ,ㄒㄧㄤˋ
+一環 ㄧ,ㄏㄨㄢˊ ㄧˋ,ㄏㄨㄢˊ
+不但是 ㄅㄨˊ,ㄉㄢˋ,ㄕˋ
+不夠的 ㄅㄨˋ,ㄍㄡˋ,ㄉㄜ˙ ㄅㄨˊ,ㄍㄡˋ,ㄉㄜ˙
+不快 ㄅㄨˊ,ㄎㄨㄞˋ
+中看 ㄓㄨㄥˋ,ㄎㄢˋ
+十一個 ㄕˊ,ㄧ,ㄍㄜˋ ㄕˊ,ㄧ,ㄍㄜ˙
+同為 ㄊㄨㄥˊ,ㄨㄟˊ
+吐出 ㄊㄨˇ,ㄔㄨ
+失調 ㄕ,ㄊㄧㄠˊ
+它們的 ㄊㄚ,ㄇㄣ˙,ㄉㄜ˙ ㄊㄚ,ㄇㄣˊ,ㄉㄜ˙
+盤子 ㄆㄢˊ,ㄗ˙
+背包 ㄅㄟˋ,ㄅㄠ ㄅㄟ,ㄅㄠ
+行家 ㄏㄤˊ,ㄐㄧㄚ
+蹺家 ㄑㄧㄠ,ㄐㄧㄚ ㄑㄧㄠˋ,ㄐㄧㄚ
+鼻咽癌 ㄅㄧˊ,ㄧㄢ,ㄞˊ ㄅㄧˊ,ㄧㄢ,ㄧㄢˊ
+一幕 ㄧ,ㄇㄨˋ ㄧˊ,ㄇㄨˋ
+一齊 ㄧ,ㄑㄧˊ ㄧˋ,ㄑㄧˊ
+不怎麼 ㄅㄨˋ,ㄗㄣˇ,ㄇㄜ˙ ㄅㄨˋ,ㄗㄜˇ,ㄇㄜ˙ ㄅㄨˋ,ㄗㄣˇ,ㄇㄛ˙ ㄅㄨˋ,ㄗㄜˇ,ㄇㄛ˙
+則為 ㄗㄜˊ,ㄨㄟˋ ㄗㄜˊ,ㄨㄟˊ
+升為 ㄕㄥ,ㄨㄟˊ
+命名為 ㄇㄧㄥˋ,ㄇㄧㄥˊ,ㄨㄟˊ
+愈多 ㄩㄝˋ,ㄉㄨㄛ
+樂府 ㄩㄝˋ,ㄈㄨˇ
+重來 ㄔㄨㄥˊ,ㄌㄞˊ
+順應 ㄕㄨㄣˋ,ㄧㄥˋ
+一天到晚 ㄧ,ㄊㄧㄢ,ㄉㄠˋ,ㄨㄢˇ ㄧˋ,ㄊㄧㄢ,ㄉㄠˋ,ㄨㄢˇ
+一票 ㄧ,ㄆㄧㄠˋ ㄧˊ,ㄆㄧㄠˋ
+五行 ㄨˇ,ㄏㄤˊ
+亞軍 ㄧㄚˇ,ㄐㄩㄣ ㄧㄚˋ,ㄐㄩㄣ
+供奉 ㄍㄨㄥˋ,ㄈㄥˋ
+償還 ㄔㄤˊ,ㄏㄨㄢˊ
+切斷 ㄑㄧㄝ,ㄉㄨㄢˋ
+副署 ㄈㄨˋ,ㄕㄨˋ
+可不是 ㄎㄜˇ,ㄅㄨˊ,ㄕˋ
+更生 ㄍㄥ,ㄕㄥ
+筷子 ㄎㄨㄞˋ,ㄗ˙
+自傳 ㄗˋ,ㄓㄨㄢˋ
+茄苳 ㄐㄧㄚ,ㄉㄨㄥ
+黑盒子 ㄏㄟ,ㄏㄜˊ,ㄗ˙
+一想 ㄧ,ㄒㄧㄤˇ ㄧˋ,ㄒㄧㄤˇ
+不掉 ㄅㄨˊ,ㄉㄧㄠˋ
+名將 ㄇㄧㄥˊ,ㄐㄧㄤˋ
+微波 ㄨㄟˊ,ㄅㄛ ㄨㄟˊ,ㄆㄛ
+打中 ㄉㄚˇ,ㄓㄨㄥˋ
+找得 ㄓㄠˇ,ㄉㄜˊ
+波灣 ㄅㄛ,ㄨㄢ ㄆㄛ,ㄨㄢ
+為非 ㄨㄟˊ,ㄈㄟ
+自得 ㄗˋ,ㄉㄜˊ
+那個人 ㄋㄚˋ,ㄍㄜ˙,ㄖㄣˊ
+一學 ㄧ,ㄒㄩㄝˊ ㄧˋ,ㄒㄩㄝˊ
+一小時 ㄧ,ㄒㄧㄠˇ,ㄕˊ ㄧˋ,ㄒㄧㄠˇ,ㄕˊ
+一排 ㄧ,ㄆㄞˊ ㄧˋ,ㄆㄞˊ
+一輛 ㄧ,ㄌㄧㄤˋ ㄧˊ,ㄌㄧㄤˋ
+不善 ㄅㄨˊ,ㄕㄢˋ
+不太好 ㄅㄨˊ,ㄊㄞˋ,ㄏㄠˇ
+作樂 ㄗㄨㄛˋ,ㄌㄜˋ ㄗㄨㄛˋ,ㄩㄝˋ
+可為 ㄎㄜˇ,ㄨㄟˋ ㄎㄜˇ,ㄨㄟˊ
+右傾 ㄧㄡˋ,ㄑㄧㄥ ㄧㄡˋ,ㄑㄧㄥˊ
+同好 ㄊㄨㄥˊ,ㄏㄠˋ
+四個月 ㄙˋ,ㄍㄜ˙,ㄩㄝˋ
+她們的 ㄊㄚ,ㄇㄣ˙,ㄉㄜ˙ ㄊㄚ,ㄇㄣˊ,ㄉㄜ˙
+打得 ㄉㄚˇ,ㄉㄜ˙ ㄉㄚˇ,ㄉㄜˊ
+挑剔 ㄊㄧㄠˇ,ㄊㄧ ㄊㄧㄠ,ㄊㄧ ㄊㄧㄠ,ㄊㄧˋ
+更動 ㄍㄥ,ㄉㄨㄥˋ
+該不是 ㄍㄞ,ㄅㄨˋ,ㄕˋ ㄍㄞ,ㄅㄨˊ,ㄕˋ
+諸葛 ㄓㄨ,ㄍㄜˊ
+那本 ㄋㄚˋ,ㄅㄣˇ ㄋㄚˇ,ㄅㄣˇ
+一圈 ㄧ,ㄑㄩㄢ ㄧˋ,ㄑㄩㄢ
+一概 ㄧ,ㄍㄞˋ ㄧˊ,ㄍㄞˋ
+一步步 ㄧ,ㄅㄨˋ,ㄅㄨˋ ㄧˊ,ㄅㄨˋ,ㄅㄨˋ
+一致的 ㄧ,ㄓˋ,ㄉㄜ˙ ㄧˊ,ㄓˋ,ㄉㄜ˙
+什麼事情 ㄕㄣˊ,ㄇㄜ˙,ㄕˋ,ㄑㄧㄥˊ ㄕㄜˊ,ㄇㄜ˙,ㄕˋ,ㄑㄧㄥˊ ㄕㄣˊ,ㄇㄛ˙,ㄕˋ,ㄑㄧㄥˊ ㄕㄜˊ,ㄇㄛ˙,ㄕˋ,ㄑㄧㄥˊ
+傳播學 ㄔㄨㄢˊ,ㄅㄛˋ,ㄒㄩㄝˊ ㄔㄨㄢˊ,ㄅㄛ,ㄒㄩㄝˊ
+出沒 ㄔㄨ,ㄇㄛˋ
+呆帳 ㄉㄞ,ㄓㄤˋ ㄞˊ,ㄓㄤˋ
+地處 ㄉㄧˋ,ㄔㄨˇ ㄉㄧˋ,ㄔㄨˋ
+大將 ㄉㄚˋ,ㄐㄧㄤˋ
+定都 ㄉㄧㄥˋ,ㄉㄨ
+據了解 ㄐㄩˋ,ㄌㄧㄠˇ,ㄐㄧㄝˇ
+旋風 ㄒㄩㄢˋ,ㄈㄥ
+概不 ㄍㄞˋ,ㄅㄨˋ ㄍㄞˋ,ㄅㄨˊ
+液體 ㄧˋ,ㄊㄧˇ ㄧㄝˋ,ㄊㄧˇ
+牛仔 ㄋㄧㄡˊ,ㄗㄞˇ
+石子 ㄕˊ,ㄗ˙
+致癌 ㄓˋ,ㄞˊ ㄓˋ,ㄧㄢˊ
+蔚為 ㄨㄟˋ,ㄨㄟˊ
+隨處 ㄙㄨㄟˊ,ㄔㄨˋ
+一樣是 ㄧ,ㄧㄤˋ,ㄕˋ ㄧˊ,ㄧㄤˋ,ㄕˋ
+不用說 ㄅㄨˊ,ㄩㄥˋ,ㄕㄨㄛ
+再也不 ㄗㄞˋ,ㄧㄝˇ,ㄅㄨˋ ㄗㄞˋ,ㄧㄝˇ,ㄅㄨˊ
+出差 ㄔㄨ,ㄔㄞ
+出處 ㄔㄨ,ㄔㄨˋ
+廣播電台 ㄍㄨㄤˇ,ㄅㄛˋ,ㄉㄧㄢˋ,ㄊㄞˊ ㄍㄨㄤˇ,ㄅㄛ,ㄉㄧㄢˋ,ㄊㄞˊ
+成都 ㄔㄥˊ,ㄉㄨ
+法國人 ㄈㄚˋ,ㄍㄨㄛˊ,ㄖㄣˊ
+為你們 ㄨㄟˋ,ㄋㄧˇ,ㄇㄣ˙ ㄨㄟˋ,ㄋㄧˇ,ㄇㄣˊ
+砲彈 ㄆㄠˋ,ㄉㄢˋ
+老一輩 ㄌㄠˇ,ㄧˊ,ㄅㄟˋ
+要角 ㄧㄠˋ,ㄐㄧㄠˇ ㄧㄠˋ,ㄐㄩㄝˊ
+量測 ㄌㄧㄤˊ,ㄘㄜˋ
+一般來說 ㄧ,ㄅㄢ,ㄌㄞˊ,ㄕㄨㄛ ㄧˋ,ㄅㄢ,ㄌㄞˊ,ㄕㄨㄛ
+一門 ㄧ,ㄇㄣˊ ㄧˋ,ㄇㄣˊ
+不透 ㄅㄨˊ,ㄊㄡˋ
+亞太地區 ㄧㄚˇ,ㄊㄞˋ,ㄉㄧˋ,ㄑㄩ ㄧㄚˋ,ㄊㄞˋ,ㄉㄧˋ,ㄑㄩ
+京都市 ㄐㄧㄥ,ㄉㄨ,ㄕˋ
+十五個 ㄕˊ,ㄨˇ,ㄍㄜˋ ㄕˊ,ㄨˇ,ㄍㄜ˙
+奔波 ㄅㄣ,ㄅㄛ ㄅㄣ,ㄆㄛ
+寒暑假 ㄏㄢˊ,ㄕㄨˇ,ㄐㄧㄚˋ
+左傳 ㄗㄨㄛˇ,ㄓㄨㄢˋ
+情誼 ㄑㄧㄥˊ,ㄧˊ ㄑㄧㄥˊ,ㄧˋ
+死不 ㄙˇ,ㄅㄨˋ ㄙˇ,ㄅㄨˊ
+烹調 ㄆㄥ,ㄊㄧㄠˊ
+玩意兒 ㄨㄢˊ,ㄧˋ,ㄦˊ ㄨㄢˊ,ㄧˋ,ㄦ ㄨㄢˊ,ㄧㄜˋ,ㄦˊ ㄨㄢˊ,ㄧㄜˋ,ㄦ
+租賃 ㄗㄨ,ㄌㄧㄣˋ ㄗㄨ,ㄖㄣˋ
+笛子 ㄉㄧˊ,ㄗ˙
+老將 ㄌㄠˇ,ㄐㄧㄤˋ
+聲樂 ㄕㄥ,ㄩㄝˋ
+西門町 ㄒㄧ,ㄇㄣˊ,ㄊㄧㄥˇ ㄒㄧ,ㄇㄣˊ,ㄉㄧㄥ
+連假 ㄌㄧㄢˊ,ㄐㄧㄚˋ
+過日子 ㄍㄨㄛˋ,ㄖˋ,ㄗ˙
+重組 ㄔㄨㄥˊ,ㄗㄨˇ
+音樂節 ㄧㄣ,ㄩㄝˋ,ㄐㄧㄝˊ
+一陣陣 ㄧ,ㄓㄣˋ,ㄓㄣˋ ㄧˊ,ㄓㄣˋ,ㄓㄣˋ
+不外乎 ㄅㄨˊ,ㄨㄞˋ,ㄏㄨ
+什麼樣子 ㄕㄣˊ,ㄇㄜ˙,ㄧㄤˋ,ㄗ˙ ㄕㄜˊ,ㄇㄜ˙,ㄧㄤˋ,ㄗ˙ ㄕㄣˊ,ㄇㄛ˙,ㄧㄤˋ,ㄗ˙ ㄕㄜˊ,ㄇㄛ˙,ㄧㄤˋ,ㄗ˙
+位相 ㄨㄟˋ,ㄒㄧㄤˋ
+來得及 ㄌㄞˊ,ㄉㄜ˙,ㄐㄧˊ ㄌㄞˊ,ㄉㄜˊ,ㄐㄧˊ
+做得到 ㄗㄨㄛˋ,ㄉㄜ˙,ㄉㄠˋ ㄗㄨㄛˋ,ㄉㄜˊ,ㄉㄠˋ
+可得 ㄎㄜˇ,ㄉㄜˊ
+埋怨 ㄇㄞˊ,ㄩㄢˋ ㄇㄢˊ,ㄩㄢˋ
+審計處 ㄕㄣˇ,ㄐㄧˋ,ㄔㄨˋ
+對勁 ㄉㄨㄟˋ,ㄐㄧㄣˋ ㄉㄨㄟˋ,ㄐㄧㄥˋ
+強行 ㄑㄧㄤˊ,ㄒㄧㄥˊ ㄑㄧㄤˇ,ㄒㄧㄥˊ
+應酬 ㄧㄥˋ,ㄔㄡˊ
+拉長 ㄌㄚ,ㄔㄤˊ
+有當 ㄧㄡˇ,ㄉㄤˋ
+老公公 ㄌㄠˇ,ㄍㄨㄥ,ㄍㄨㄥ ㄌㄠˇ,ㄍㄨㄥ,ㄍㄨㄥ˙
+耳熟 ㄦˇ,ㄕㄡˊ ㄦˇ,ㄕㄨˊ
+自給 ㄗˋ,ㄐㄧˇ
+重疊式 ㄔㄨㄥˊ,ㄉㄧㄝˊ,ㄕˋ
+難為 ㄋㄢˊ,ㄨㄟˊ
+一倍 ㄧ,ㄅㄟˋ ㄧˊ,ㄅㄟˋ
+一有 ㄧ,ㄧㄡˇ ㄧˋ,ㄧㄡˇ
+一架 ㄧ,ㄐㄧㄚˋ ㄧˊ,ㄐㄧㄚˋ
+一瓶 ㄧ,ㄆㄧㄥˊ ㄧˋ,ㄆㄧㄥˊ
+不由得 ㄅㄨˋ,ㄧㄡˊ,ㄉㄜ˙ ㄅㄨˋ,ㄧㄡˊ,ㄉㄜˊ
+什麼人 ㄕㄣˊ,ㄇㄜ˙,ㄖㄣˊ ㄕㄜˊ,ㄇㄜ˙,ㄖㄣˊ ㄕㄣˊ,ㄇㄛ˙,ㄖㄣˊ ㄕㄜˊ,ㄇㄛ˙,ㄖㄣˊ
+台灣銀行 ㄊㄞˊ,ㄨㄢ,ㄧㄣˊ,ㄏㄤˊ
+孩兒 ㄏㄞˊ,ㄦˊ ㄏㄞˊ,ㄦ
+少不了 ㄕㄠˇ,ㄅㄨˋ,ㄌㄧㄠˇ
+拍得 ㄆㄞ,ㄉㄜˊ
+擊中 ㄐㄧˊ,ㄓㄨㄥˋ
+既不 ㄐㄧˋ,ㄅㄨˋ ㄐㄧˋ,ㄅㄨˊ
+粽子 ㄗㄨㄥˋ,ㄗˇ ㄗㄨㄥˋ,ㄗ˙
+經傳 ㄐㄧㄥ,ㄓㄨㄢˋ
+總務處 ㄗㄨㄥˇ,ㄨˋ,ㄔㄨˋ
+變相 ㄅㄧㄢˋ,ㄒㄧㄤˋ
+一包 ㄧ,ㄅㄠ ㄧˋ,ㄅㄠ
+一站 ㄧ,ㄓㄢˋ ㄧˊ,ㄓㄢˋ
+不樂 ㄅㄨˋ,ㄌㄜˋ ㄅㄨˊ,ㄌㄜˋ
+什麼地方 ㄕㄣˊ,ㄇㄜ˙,ㄉㄧˋ,ㄈㄤ ㄕㄜˊ,ㄇㄜ˙,ㄉㄧˋ,ㄈㄤ ㄕㄣˊ,ㄇㄛ˙,ㄉㄧˋ,ㄈㄤ ㄕㄜˊ,ㄇㄛ˙,ㄉㄧˋ,ㄈㄤ
+十多個 ㄕˊ,ㄉㄨㄛ,ㄍㄜˋ ㄕˊ,ㄉㄨㄛ,ㄍㄜ˙
+喔喔 ㄛ,ㄛ ㄨㄛˋ,ㄨㄛˋ
+國都 ㄍㄨㄛˊ,ㄉㄨ
+外行 ㄨㄞˋ,ㄏㄤˊ
+將領 ㄐㄧㄤˋ,ㄌㄧㄥˇ
+居高不下 ㄐㄩ,ㄍㄠ,ㄅㄨˋ,ㄒㄧㄚˋ ㄐㄩ,ㄍㄠ,ㄅㄨˊ,ㄒㄧㄚˋ
+換得 ㄏㄨㄢˋ,ㄉㄜ˙ ㄏㄨㄢˋ,ㄉㄜˊ
+橫行 ㄏㄥˊ,ㄒㄧㄥˊ ㄏㄥˋ,ㄒㄧㄥˊ
+正中 ㄓㄥˋ,ㄓㄨㄥ ㄓㄥˋ,ㄓㄨㄥˋ
+每一次 ㄇㄟˇ,ㄧ,ㄘˋ ㄇㄟˇ,ㄧˊ,ㄘˋ
+甚為 ㄕㄣˋ,ㄨㄟˊ
+箱子 ㄒㄧㄤ,ㄗ˙
+藏文 ㄗㄤˋ,ㄨㄣˊ
+調薪 ㄊㄧㄠˊ,ㄒㄧㄣ
+金子 ㄐㄧㄣ,ㄗ˙
+長髮 ㄔㄤˊ,ㄈㄚˇ
+一進 ㄧ,ㄐㄧㄣˋ ㄧˊ,ㄐㄧㄣˋ
+供給面 ㄍㄨㄥ,ㄐㄧˇ,ㄇㄧㄢˋ
+嚇阻 ㄏㄜˋ,ㄗㄨˇ
+愛好者 ㄞˋ,ㄏㄠˋ,ㄓㄜˇ
+挑起 ㄊㄧㄠ,ㄑㄧˇ
+架子 ㄐㄧㄚˋ,ㄗ˙
+籠子 ㄌㄨㄥˊ,ㄗ˙
+著迷 ㄓㄠˊ,ㄇㄧˊ
+較之 ㄐㄧㄠˋ,ㄓ ㄐㄧㄠˇ,ㄓ
+雪白 ㄒㄩㄝˋ,ㄅㄞˊ
+一版 ㄧ,ㄅㄢˇ ㄧˋ,ㄅㄢˇ
+一變 ㄧ,ㄅㄧㄢˋ ㄧˊ,ㄅㄧㄢˋ
+不太會 ㄅㄨˊ,ㄊㄞˋ,ㄏㄨㄟˋ
+子宮頸癌 ㄗˇ,ㄍㄨㄥ,ㄐㄧㄥˇ,ㄞˊ ㄗˇ,ㄍㄨㄥ,ㄐㄧㄥˇ,ㄧㄢˊ
+得下 ㄉㄟˇ,ㄒㄧㄚˋ
+徵召 ㄓㄥ,ㄓㄠˋ ㄓㄥ,ㄓㄠ
+為準 ㄨㄟˊ,ㄓㄨㄣˇ
+睡不著 ㄕㄨㄟˋ,ㄅㄨˋ,ㄓㄠˊ
+絕大部分 ㄐㄩㄝˊ,ㄉㄚˋ,ㄅㄨˋ,ㄈㄣˋ
+背上 ㄅㄟˋ,ㄕㄤˋ ㄅㄟ,ㄕㄤˋ
+選中 ㄒㄩㄢˇ,ㄓㄨㄥˋ
+一輪 ㄧ,ㄌㄨㄣˊ ㄧˋ,ㄌㄨㄣˊ
+不值得 ㄅㄨˋ,ㄓˊ,ㄉㄜ˙ ㄅㄨˋ,ㄓˊ,ㄉㄜˊ
+不切 ㄅㄨˊ,ㄑㄧㄝˋ
+不畏 ㄅㄨˊ,ㄨㄟˋ
+做不到 ㄗㄨㄛˋ,ㄅㄨˊ,ㄉㄠˋ
+咀嚼 ㄐㄩˇ,ㄐㄧㄠˊ ㄐㄩˇ,ㄐㄩㄝˊ
+埔里 ㄆㄨˇ,ㄌㄧˇ ㄅㄨˇ,ㄌㄧˇ
+多高 ㄉㄨㄛ,ㄍㄠ ㄉㄨㄛˊ,ㄍㄠ
+嫉妒 ㄐㄧˊ,ㄉㄨˋ ㄐㄧˋ,ㄉㄨˋ
+小朋友們 ㄒㄧㄠˇ,ㄆㄥˊ,ㄧㄡˇ,ㄇㄣ˙ ㄒㄧㄠˇ,ㄆㄥˊ,ㄧㄡˇ,ㄇㄣˊ
+得用 ㄉㄟˇ,ㄩㄥˋ
+恨不得 ㄏㄣˋ,ㄅㄨˋ,ㄉㄜ˙ ㄏㄣˋ,ㄅㄨˋ,ㄉㄜˊ
+栽種 ㄗㄞ,ㄓㄨㄥˋ
+盜伐 ㄉㄠˋ,ㄈㄚˊ
+相親 ㄒㄧㄤˋ,ㄑㄧㄣ
+考中 ㄎㄠˇ,ㄓㄨㄥˋ
+裸露 ㄌㄨㄛˇ,ㄌㄨˋ ㄌㄨㄛˇ,ㄌㄡˋ
+譯為 ㄧˋ,ㄨㄟˊ
+較便宜 ㄐㄧㄠˋ,ㄆㄧㄢˊ,ㄧˊ
+這個詞 ㄓㄜˋ,ㄍㄜˋ,ㄘˊ ㄓㄜˋ,ㄍㄜ˙,ㄘˊ
+這部片子 ㄓㄜˋ,ㄅㄨˋ,ㄆㄧㄢˋ,ㄗ˙
+配角 ㄆㄟˋ,ㄐㄧㄠˇ ㄆㄟˋ,ㄐㄩㄝˊ
+銀行業 ㄧㄣˊ,ㄏㄤˊ,ㄧㄝˋ
+不作 ㄅㄨˋ,ㄗㄨㄛˋ ㄅㄨˊ,ㄗㄨㄛˋ
+兼差 ㄐㄧㄢ,ㄔㄞ
+前一陣子 ㄑㄧㄢˊ,ㄧ,ㄓㄣˋ,ㄗ˙
+十三個 ㄕˊ,ㄙㄢ,ㄍㄜˋ ㄕˊ,ㄙㄢ,ㄍㄜ˙
+十幾個 ㄕˊ,ㄐㄧˇ,ㄍㄜˋ ㄕˊ,ㄐㄧˇ,ㄍㄜ˙
+塞進 ㄙㄞ,ㄐㄧㄣˋ`,
+EN:`-T the
+-F of
+SKP and
+TO to
+TPH in
+EU I
+THA that
+WAS was
+HEUS his
+HE he
+T it
+W with
+S is
+TPOR for
+AS as
+H had
+U you
+TPHOT not
+-B be
+HER her
+OPB on
+AT at
+PWEU by
+WEU which
+SR have
+OR or
+TPR from
+TH this
+HEUPL him
+PWUT but
+AUL all
+SHE she
+THE they
+WR were
+PHEU my
+R are
+PHE me
+WUPB one
+THAEUR their
+SO so
+APB an
+SED said
+THEPL them
+WE we
+WHO who
+WO would
+PW-PB been
+HR will
+TPHO no
+WHEPB when
+THR there
+TP if
+PHOR more
+OUT out
+UP up
+TPHAO into
+TKO do
+TPHEU any
+KWROUR your
+WHA what
+HAS has
+PHAPB man
+KO could
+OER other
+THAPB than
+OUR our
+SOPL some
+SRE very
+TAOEUPL time
+POPB upon
+PW about
+PHAEU may
+EUTS its
+OEPBL only
+TPHOU now
+HRAOEUBG like
+HREUL little
+THEPB then
+K can
+SHO should
+PHAED made
+TK did
+US us
+SUFP such
+AEU a
+TKPWRAET great
+PW-FR before
+PHUFT must
+TWO two
+THEZ these
+SAOE see
+TPHOE know
+OEFR over
+PHUFP much
+TKOUPB down
+AF after
+TPEUFRT first
+TKPWAOD good
+PHEPB men
+OEPB own
+TPHEFR never
+PHOFT most
+OLD old
+SHAL shall
+TKAEU day
+W-R where
+THOZ those
+KAEUPL came
+KOPL come
+HEUPLS himself
+WAEU way
+WORBG work
+HRAOEUF life
+WOUT without
+TKPW go
+PHAEUBG make
+WEL well
+THRU through
+-BG being
+HROPBG long
+SAEU say
+PHAOEUT might
+HOU how
+APL am
+TAO too
+AOEPB even
+TK-F def
+TKPWEPB again
+PHAEPB many
+PWABG back
+HAOER here
+THEU think
+EF every
+PAOEPL people
+WEPBT went
+SAEUPL same
+HRAFT last
+THAUT thought
+WA*EU away
+TPH-PB under
+TAEUBG take
+TPOUPBD found
+HAPBD hand
+AO*EUS eyes
+STEUL still
+PHRAEUS place
+WHAOEUL while
+SKWRUFT just
+HR-S also
+KWRUPBG young
+KWRET yet
+THOE though
+TKPWEPBS against
+THEUPBGS things
+TKPWET get
+-FR ever
+TKPWEUF give
+TKPWOD god
+KWRAOERS years
+OF off
+TPAEUS face
+TPHOG nothing
+RAOEUT right
+WUPBS once
+TPHOER another
+HREFT left
+PART part
+SAU saw
+HOUS house
+WORLD world
+HED head
+THRAOE three
+TAOBG took
+TPHU new
+HRUF love
+AULS always
+PUT put
+TPHAOEUT night
+AOEFP each
+KEUPBG king
+TWAOEPB between
+TEL tell
+PHAOEUPBD mind
+HART heart
+TPAOU few
+PWAU because
+THEUPBG thing
+WHOPL whom
+TPAR far
+SAOEPLD seemed
+HRAOBGD looked
+KAULD called
+WHOEL whole
+TK*E de
+SET set
+PWO*T both
+TKPWOT got
+TPAOEUPBD find
+TKOPB done
+HAERD heard
+HRAOBG look
+TPHAEUPL name
+TKAEUS days
+TOLD told
+HRET let
+HRORD lord
+KREU country
+SK-D asked
+TKPW-G going
+SAOEPB seen
+PWOERT better
+SR-G having
+HOEPL home
+TPHAOU knew
+SAOEUD side
+S-G something
+PHOEPLT moment
+TPAER father
+PHOPBG among
+KORS course
+HAPBDZ hands
+WOPL woman
+TPHUF enough
+WORDZ words
+PHOER mother
+SAOPB soon
+TPUL full
+EPBD end
+TKPWAEUF gave
+RAOPL room
+HR-PL almost
+SPHAL small
+THO*U thou
+SK-PBT cannot
+WAUR water
+WAPBT want
+HOUF however
+HRAOEUT light
+KWAOEUT quite
+PWRAUT brought
+TPH-R nor
+WORD word
+WHOZ whose
+TKPWEUFPB given
+TKAOR door
+PWEFT best
+TURPBD turned
+TAEPB taken
+TKOS does
+AOUS use
+PHORPBG morning
+PHAO*EUS myself
+TKPWUT/*EPB/PWERG Gutenberg
+TPELT felt
+TPH-L until
+SEUPBS since
+POUR power
+TH*EPLS themselves
+AOUFD used
+RAER rather
+TKPWAPB began
+PREPBT present
+SROEUS voice
+OERS others
+WHAOEUT white
+WORBGS works
+HRES less
+PHUPB money
+TPHEGT next
+PAOR poor
+TK*T death
+STAOD stood
+TPORPL form
+W-PB within
+TOGT together
+TEUL till
+THAO*EU thy
+HRARPBLG large
+PHAERT matter
+KEUPBD kind
+OFPB often
+SERPB certain
+H*ERS herself
+KWRAOER year
+TPREPBD friend
+HAF half
+ORD order
+ROUPBD round
+TRAOU true
+TPHEUG anything
+KAOEP keep
+SEPBT sent
+WAOEUF wife
+PHAOEPBS means
+PWHREF believe
+PAFD passed
+TPAOET feet
+TPHAOER near
+PHREUBG public
+STAEUT state
+SOPB son
+HUPBD hundred
+KHEURPB children
+THUS thus
+HOEP hope
+A/HROEPB alone
+PWOF above
+KAEUS case
+TKAER dear
+THAOE thee
+SEZ says
+PERPB person
+HAOEU high
+RAED read
+STEU city
+HR-R already
+SAOEFD received
+TPABGT fact
+TKPWOPB gone
+TKPWEURL girl
+TPHOEPB known
+HAER hear
+TAOEUPLS times
+HRAOEFT least
+PRAPS perhaps
+SHUR sure
+TPHAOEPBD indeed
+TKPWHREURB English
+OEP open
+PWO*ED body
+T/SEFL itself
+HRAOPBG along
+HRAPBD land
+RURPB return
+HREF leave
+AEUR air
+TPHAEURT nature
+AEPBS/-D answered
+AOERT either
+HRAU law
+HEP help
+HRAEU lay
+POEUPBT point
+KHAOEULD child
+HRERT letter
+TPOUR four
+WEURB wish
+TPAOEUR fire
+KRAOEUD cried
+WEUPL women
+SPAOEBG speak
+TPHUPL number
+TH-FR therefore
+HOUR hour
+TPREPBDZ friends
+HELD held
+TPRAOE free
+WAR war
+TKURG during
+SEFRL several
+PWEUS business
+WHR whether
+PHAERPB manner
+SEBGD second
+R-PB reason
+RE/PHRAOEUD replied
+AOUPBTD united
+KAUL call
+SKWREPBL general
+KWR why
+HEUPBD behind
+PWAEUPL became
+SKWROPB John
+PW-BG become
+TKED dead
+*ERT earth
+PWOEU boy
+HRO*S lost
+TPO*RT forth
+THOUD thousand
+HRAOG looking
+AOEUL I'll
+TPAEPL family
+SOUL soul
+TPAOEL feel
+KO*G coming
+TKPWHRAEPBD England
+SPEURT spirit
+KWE question
+KAEUR care
+TRAO*UT truth
+TKPWROUPBD ground
+R-L really
+REFT rest
+PHAOEPB mean
+TKEUFRT different
+PHAEUG making
+POB possible
+TPEL fell
+TORDZ towards
+HAOUPL human
+KEPT kept
+SHORT short
+TOUPB town
+TPOLG following
+TPHAOED need
+KAUS cause
+PHET met
+AOEPBG evening
+RURPBD returned
+TPAOEUF five
+STROPBG strong
+ABL able
+TPREFRPB French
+HREUF live
+HRA*ED lady
+SUBT subject
+AEPBS answer
+SAE sea
+TPAOER fear
+URPBD understand
+HARD hard
+TERPLS terms
+TKOUT doubt
+ARPBD around
+SK ask
+ARPLS arms
+TURPB turn
+SEPBS sense
+SAOEPLS seems
+PWHRABG black
+PWREU bring
+TPOLD followed
+PWAOUFL beautiful
+KHROES close
+TKARBG dark
+HOLD hold
+KRAR character
+SORT sort
+SAOEUT sight
+TEPB ten
+SHOE show
+PAERT party
+TPAOEUPB fine
+R-D ready
+STOER story
+KPHOPB common
+PWAOBG book
+TRO*PBG electronic
+TAUBG talk
+K-T account
+PHARBG mark
+TR interest
+WREUPB written
+K-PBT can't
+PWED bed
+TPHES necessary
+AEUPBLG age
+ELS else
+TPORS force
+KWR-D idea
+HRORPBG longer
+ART art
+SPOEBG spoke
+KRAOS across
+PWROER brother
+ERL early
+OT ought
+STAOEUPLS sometimes
+HRAOEUPB line
+SAEUG saying
+TAEUBL table
+A/PAOERD appeared
+REUFR river
+T-PBD continued
+AOEU eye
+SUPB sun
+TPH-FGS information
+HRAEURT later
+EFRG everything
+RAOEFPD reached
+SULD suddenly
+PAFT past
+HOURS hours
+STRAEUPBG strange
+TKAOEP deep
+KHAEUPBG change
+PHAOEULS miles
+TPAOELG feeling
+ABGT act
+PHAOET meet
+PAEUD paid
+TPURT further
+PURP purpose
+HAEP happy
+AD/-D added
+SAOEPL seem
+TAEUG taking
+PWHRAOD blood
+ROEZ rose
+SOUT south
+KWROPBD beyond
+KOELD cold
+TPHAOERT neither
+TPAORD forward
+SRAOU view
+AOEUF I've
+POGS position
+SOUPBD sound
+TPHOPB none
+SPWR-D entered
+KHRAOER clear
+RAOD road
+HRAEUT late
+STAPBD stand
+SPOS suppose
+HRA la
+TKAUR daughter
+RAEL real
+TPHAOERL nearly
+PHAOEUPB mine
+HRAUS laws
+TPHOPBLG knowledge
+KOPLS comes
+TORD toward
+PWAD bad
+KUT cut
+KO*EP copy
+HUS husband
+SEUBGS six
+TPRAPBS France
+HREUFG living
+PAES peace
+TK-PBT didn't
+HROE low
+TPHORT north
+RER remember
+EFBGT effect
+TPHARL natural
+PREUT pretty
+TPAUL fall
+TPAEUR fair
+S-FS service
+PWHRO below
+KPEPT except
+PHERPB American
+HAEUR hair
+HROPBD/OPB London
+HRAEUD laid
+PAS pass
+HRED led
+KPRAOEUT copyright
+TK*G doing
+AERPL army
+RUPB run
+HORS horse
+TPAOURT future
+OEPD opened
+PHRERB pleasure
+HEUFRT history
+WEFT west
+PAEU pay
+RED red
+HA*T hath
+TPHOET note
+HR*T although
+WAPBTD wanted
+TKPWOELD gold
+PHAEUBGS makes
+STKAOEUR desire
+PHRAEU play
+PHAFRT master
+OFS office
+TRAOEUD tried
+TPROPBT front
+PWEUG big
+HREUFD lived
+SERPBL certainly
+WEUPBD wind
+SAOEF receive
+TAEPBGS attention
+TKPWOFT government
+UPB/TO unto
+KHUFRPB church
+STREPBG strength
+HREPBG length
+K-P company
+PHRAEUFD placed
+PAEUP paper
+HRERTS letters
+PROBL probably
+TKPWHRAD glad
+PORPB important
+EPS especially
+TKPWRAERT greater
+KWRO*URS yourself
+TP*EL fellow
+PWAER bear
+P-PB opinion
+WOEUPBD window
+RAPB ran
+TPA*EUT faith
+AG ago
+TKPWRAOEPLT agreement
+KHARPBLG charge
+PWAOUT beauty
+HREUPS lips
+RE/PHAEUPBD remained
+ARPL arm
+HRART latter
+TKAOUT duty
+SEPBD send
+STKAPBS distance
+SHREPBS silence
+TPAOT foot
+WAOEULD wild
+OBT object
+TKAOEU die
+SAF save
+SKWRA*PL gentleman
+TRAOES trees
+TKPWRAOEPB green
+TRUBL trouble
+SPHAOEUL smile
+PWAOBGS books
+WROPBG wrong
+SRAEURS various
+SHRAOEP sleep
+PERPBS persons
+HAPD happened
+PHRAR particular
+TKRAOU drew
+PHEUPBS minutes
+HA*RLD hardly
+WAUBGD walked
+KHAOEF chief
+KHAPBS chance
+KORG according
+TKPWEUPB/-G beginning
+A*BGS action
+TKAOEL deal
+HROFD loved
+SREUFT visit
+THEUG thinking
+TPOL follow
+STAPBG standing
+TPHOEZ knows
+TREU try
+PREPBS presence
+HOEUF heavy
+SWAOET sweet
+PHRAEUPB plain
+PHAOELD immediately
+WRO wrote
+PHO*UT mouth
+REUFP rich
+THAUTS thoughts
+PHO*PBTS months
+WOEPBT won't
+A/TPRAEUD afraid
+PA*EURS Paris
+SEUPBLG single
+SKWROEU joy
+TPHAEPL enemy
+PWROEPB broken
+TPH-LS unless
+STAEUTS states
+SHEUP ship
+K-PB condition
+KAER carry
+KHRUG including
+TPEULD filled
+SAOEG seeing
+WEPBS influence
+WREU write
+PWOEUS boys
+A/PAOER appear
+OUDZ outside
+SKRET secret
+PARTS parts
+PHRES please
+PAOERPBS appearance
+AOEFL evil
+PHAFRPB march
+SKWRORPBLG George
+WHAF whatever
+SHROEL slowly
+TAERS tears
+PHRAEUFS places
+KAUT caught
+STAEU stay
+STPHED instead
+STRUBG struck
+PWHRU blue
+KWRORBG York
+EUPL/POB impossible
+PAOERD period
+ST-R sister
+PWA*LT battle
+SKAOL school
+PHA*ER Mary
+RA*EUFD raised
+KWAEUGS occasion
+PHAERD married
+PHAPB/AES man's
+TPRORPL former
+TPAOD food
+KWRAO*UT youth
+HRERPBD learned
+PHAOERL merely
+RAOEFP reach
+S-PL system
+TWEPBT twenty
+TKEURPB dinner
+KWAO*EUT quiet
+AOELS easily
+PHOFD moved
+A*FRDZ afterwards
+TKPWEUFG giving
+WAUBG walk
+STOPD stopped
+HRAFD laughed
+HRAPBLG language
+EBGS/PREGS expression
+WAOEBG week
+HAUL hall
+TKAEUPBLG danger
+PROT property
+WOPBD wonder
+AOURB usual
+TPEUG figure
+PWORPB born
+KORT court
+SKWRERPBL generally
+TKPWRAOU grew
+SHOED showed
+TKPWEGT getting
+AEURBT ancient
+R-PT respect
+THEURD third
+WO*RT worth
+S*EUPL simple
+TRAOE tree
+HREFG leaving
+RAEUPL remain
+SOET society
+TPAOEUT fight
+WAUL wall
+RULT result
+HEFPB heaven
+WOEUPL William
+STARTD started
+KPHAPBD command
+TOEPB tone
+RARD regard
+KP-PTD expected
+PHAOER mere
+PHO*PBT month
+PWE/SAOEUD beside
+SHREPBT silent
+P-F perfect
+SPAOERPBS experience
+STRAOET street
+WREUG writing
+TKPW-S goes
+SEURBGS circumstances
+SPWAOEURL entirely
+TPRERB fresh
+TKAOUBG duke
+KOFRD covered
+PWOUPBD bound
+AOEFT east
+WAOD wood
+STOEPB stone
+KWEULG quickly
+TPH-TS notice
+PWRAOEUT bright
+KRAOEUFT Christ
+PWOET boat
+TPHOEBL noble
+PHEPBT meant
+SWHA somewhat
+SUD sudden
+SRAOUL value
+TKREBGS direction
+KHAEUR chair
+TKAOU due
+SPOR support
+TOPL Tom
+TKAEUT date
+WAEUGT waiting
+KREUGS Christian
+SREULG village
+HREUFS lives
+RAEGD reading
+TKPWRAE agree
+HRAOEUPBS lines
+KR-D considered
+TPAOELD field
+OEBD observed
+SKAEURS/HREU scarcely
+WEURBD wished
+WAEUT wait
+PERPLGS permission
+SKES success
+PAOES piece
+PWREURB British
+KHARLS Charles
+TPORPLD formed
+SPAOEG speaking
+TRAOEUG trying
+K-FRGS conversation
+PROR proper
+HEUL hill
+PHAOUFBG music
+TAOUPBT opportunity
+THATS that's
+SKWR*ERPB German
+AFPB afternoon
+KRAOEU cry
+KOFT cost
+HRO*UD allowed
+TKPWEURLS girls
+KR-BL considerable
+PWROEBG broke
+SEFPB seven
+PRAOEUFT private
+SEUT sit
+TPHUS news
+TOP top
+SAEPB scene
+SKOFD discovered
+PHAERPBLG marriage
+STEP step
+TKPWA*RPB garden
+RAEUS race
+TKPWEUPB begin
+PER per
+SREUD individual
+SEUGT sitting
+HRERPB learn
+PHREU/K-L political
+TKEUFL difficult
+PWEUT bit
+SPAOEFP speech
+HEPB/REU Henry
+HRAOEU lie
+KAFT cast
+AOET eat
+THORT authority
+TPHRAOR floor
+EUL ill
+WAEUS ways
+OEUFRS officers
+OFRD offered
+ORPBLG original
+HAEP/-PBS happiness
+TPHRO*URS flowers
+PRO*UD produced
+SAOURPL summer
+PROEFD provide
+STOEU study
+RE/HR-GS religion
+P*EUFP picture
+WAULS walls
+PERPBL personal
+PHERBG America
+WAFP watch
+PHREFD pleased
+HREFS leaves
+TKE/KHRAEURD declared
+HOT hot
+*URPBD understood
+EFRT effort
+PRAOEPD prepared
+SKAEP escape
+A/TEPLT attempt
+SPOED supposed
+KEULD killed
+TPAFT fast
+THOER author
+EUPBD/KWRAPB Indian
+PWROUPB brown
+TKERPLD determined
+PAEUPB pain
+SPREUPBG spring
+TAEUBGS takes
+TKRAUPB drawn
+SHRERPBLGS soldiers
+HO*UFS houses
+TPHAO*ET beneath
+TAUG talking
+TURPBG turning
+KROEURPBT century
+STEPS steps
+SOFT soft
+STRAEUT straight
+PHAERTS matters
+HRAOEULG likely
+KRORPB corner
+TRAEUD/PHARBG trademark
+SKWRUFS justice
+SAO*EPL simply
+PROU produce
+TRUFT trust
+A/PAOERS appears
+RO*EPL Rome
+HRAF laugh
+TPORGT forget
+AO*URP Europe
+PAFPBLG passage
+AET eight
+KHROEFD closed
+O*URSZ ourselves
+TKPWEUFS gives
+TKRES dress
+PAFG passing
+TERBL terrible
+RAOEURD required
+PHAOEPLD medium
+EFRTS efforts
+SAEUBG sake
+PWR*ET breath
+WAOEUS wise
+HRAEUDZ ladies
+PEFGS possession
+PHREFPBT pleasant
+P-FRL perfectly
+PHOEURPL memory
+AOURBL usually
+TKPWRAEUF grave
+TPEUFD fixed
+PHOERPB modern
+SPOT spot
+TRAOPS troops
+RAOEUZ rise
+PWRAEBG break
+TPAEFT fifty
+AOEULD island
+PHAOEGT meeting
+KAFRP camp
+TPH-GS nation
+KPEUFS existence
+AOEUD I'd
+KO*EPS copies
+SKAOEU sky
+TUFP touch
+KWAL equal
+TP-RPB fortune
+SHOR shore
+TKPHAEUPB domain
+TPHAEUPLD named
+SEUFP situation
+HRAOBGS looks
+PROPLS promise
+ORDZ orders
+TKEG degree
+PH*EULD middle
+WEURPBT winter
+PHRAPB plan
+SPEPBT spent
+HROU allow
+PAEL pale
+KUBGT conduct
+R*UPBG running
+RE/HREURBS religious
+SPRAOEUS surprise
+PHEUPB minute
+RO*EPB Roman
+KAEUSZ cases
+SHOT shot
+HRAED lead
+PHOF move
+TPHAEUPLS names
+STOP stop
+HAOEUR higher
+THRAOU threw
+WORS worse
+PWEULT built
+SPOEPB spoken
+TKPWHRAS glass
+PWAORD board
+SRA*EUPB vain
+A/TPAEURS affairs
+STPHAPBS instance
+SAEUF safe
+HROS loss
+TKR doctor
+OFR offer
+KHRAS class
+KPHRAOET complete
+ABG/SES access
+HROUR lower
+WOPBT wouldn't
+RE/PAOETD repeated
+TPORPLS forms
+TKARBG/-PBS darkness
+PHEUL/TAER military
+WARPL warm
+TKREU drink
+PAGS passion
+WUPBZ ones
+TPEUS physical
+KP-PL example
+AOERS ears
+KWES questions
+START start
+HRAOEUG lying
+SPHAOEULD smiled
+KAOEPG keeping
+SPAOEUT spite
+SHOEPB shown
+TKREL directly
+SKWRAEUPLS James
+HA*RT Hart
+SAOERS serious
+HAT hat
+TKOG dog
+SEUL/SRER silver
+SUF sufficient
+PHAEUPB main
+PHEPBGS/-D mentioned
+SEFRB/APBT servant
+PRAOEUD pride
+KROUD crowd
+TRAEUPB train
+WUFL wonderful
+PHORL moral
+STPHAPBT instant
+SOERBD associated
+PA*T path
+TKPWRAOEBG Greek
+PHAOEPBG meaning
+TPEUT fit
+ORD/-D ordered
+HROT lot
+HAOES he's
+PROFD proved
+OE/PWHRAOEUPBLGD obliged
+SPWER enter
+RAOUL rule
+SWORD sword
+A/TABG attack
+SAOET seat
+TKPWAEUPL game
+H*ELT health
+PRAF paragraph
+STAEUPLT statement
+SOERBL social
+RE/TPUPBD refund
+SOER sorry
+KORPBLG courage
+PHEPLS members
+TKPWRAEUS grace
+TPEURBL official
+TKRAOEPL dream
+WO*RT/KWREU worthy
+ROBG rock
+SKWRABG jack
+PROE/SRAOEUD/-D provided
+SPERBL special
+SHAOBG shook
+KW request
+PHAOEUT/KWREU mighty
+TKPWHRAPBS glance
+HEDZ heads
+PHOFPLT movement
+TPAOE fee
+SHAEUR share
+KP-PT expect
+KOPBT couldn't
+TKHRARS dollars
+SPRED spread
+OP/SEUT opposite
+TKPWHROER glory
+TWEFL twelve
+SPAEUS space
+EPB/TKPWAEUPBLGD engaged
+PAOERT Peter
+WAOEUPB wine
+OERD ordinary
+PHOUPB/TAEUPBS mountains
+TAEUFT taste
+AOEURPB iron
+S-PBT isn't
+TKR-BT distribute
+TRAEUD trade
+KR consider
+TKPWRAELT greatly
+SEPD accepted
+TPOFRD forced
+SRAPBG advantage
+KWR-DZ ideas
+AOUFG using
+OEUF officer
+RAEUT rate
+KHRO*ETS clothes
+SAOEUPB sign
+TPAOELGS feelings
+TPHAEUFT native
+PROPLS/-D promised
+SKWRUPBLG judge
+TKEUFRPBS difference
+WOG working
+KPUS anxious
+PHAER marry
+KAPT captain
+TP*EURBD finished
+EBGS/TEPBT extent
+WAFPD watched
+KAOURS curious
+TPOERPB foreign
+PW-DZ besides
+PHO*D method
+KPHREPBT excellent
+K-F confidence
+PHARBGD marked
+SKWRAOES/US Jesus
+ELG exactly
+PORPBS importance
+TPHRAOEUPBL finally
+PWEUL bill
+SRAFT vast
+PROF prove
+TPAEPBS fancy
+KWEUBG quick
+KWRE yes
+SAUT sought
+PREFPBT prevent
+TPHEBG neck
+HARTS hearts
+HREURBT liberty
+TR-G interesting
+SAOEUDZ sides
+HRAOEL legal
+SKWR*EPL gentlemen
+TKRAOEU dry
+SEFRB serve
+A/SAOEUD aside
+PAOUR pure
+K-RPBG concerning
+TPAURGTD forgotten
+HRUZ lose
+POURS powers
+POS/ES/-D possessed
+THROEPB thrown
+*EFD evidence
+STKAPBT distant
+PHAOEUBG/*L Michael
+PROG progress
+SHRAR similar
+TPHO*EUR narrow
+HR-GT altogether
+PW-LG building
+PAEUPBLG page
+PHRARL particularly
+TPHOEG knowing
+WAOEBGS weeks
+HOELGD holding
+PHOUPB/TAEUPB mountain
+SEFRPB search
+SAD sad
+SEUPB sin
+HRAO*EUS lies
+PROUD proud
+PAOEFS pieces
+KAOERL clearly
+PRAOEUS price
+SHEUPS ships
+THEURT thirty
+SEUBG sick
+HOPBS honest
+SHUT shut
+TAUBGD talked
+PWA*PBG bank
+TPAEUT fate
+TKROPD dropped
+SKWRUPLT judgment
+K-PBS conditions
+SEP accept
+HEULS hills
+RE/PHOFD removed
+TPOEFRT forest
+PH*ERB measure
+SPAOES species
+SAOEBG seek
+HAOEU/EFT highest
+O*ERZ otherwise
+STRAOEPL stream
+HO*RPB honor
+KA*EUFL carefully
+OB/TAEUPBD obtained
+AOER ear
+PWRAED bread
+PWOPLT bottom
+ALG additional
+PREPBTD presented
+AEUD aid
+TPEURPBGS fingers
+RERD remembered
+KHAOS choose
+TKPWRAED agreed
+PHAPBL animal
+AOEFPBTS events
+THR-S there's
+TPHRAOUL fully
+TKHRAOEUT delight
+RAOEUTS rights
+APLT amount
+OB/TAEUPB obtain
+TABGS tax
+SER/SRAPBTS servants
+SOPBS sons
+KROS cross
+SHOURLDZ shoulders
+THEUBG thick
+POEUPBTS points
+STRAEURPBG stranger
+WAODZ woods
+TPABGZ facts
+TKAEUR dare
+TKPWROE grow
+KRAOEFP creature
+HUPBG hung
+RAEUPB rain
+TPALS false
+TAUL tall
+TKPWAET gate
+KRAOETD created
+RAO*UFD refused
+KWAO*EULT quietly
+SUFS surface
+TPRAOEL freely
+HOEUL holy
+STRAOETS streets
+PWHROE blow
+SKWRUL July
+RARD/-D regarded
+TPAGS fashion
+ORP report
+KOEFT coast
+TKAEUL daily
+TPAOEUL file
+SHOURLD shoulder
+SPRAOEUFD surprised
+TPAEUFS faces
+SUBG/SAOED/-D succeeded
+PWEURDZ birds
+TKR-BGS distribution
+ROEUL royal
+SOPBG song
+W*ELT wealth
+K-FRT comfort
+TPAEULD failed
+TPRAOEPLD freedom
+PE/KAOUL/HRAR peculiar
+TPHEUPB anyone
+SRAPBS advance
+SKWR*EPBLT gentle
+SHURL surely
+PHAPBLS animals
+WAEUTD waited
+SKUR secure
+STKAOEURD desired
+TKPWRAS grass
+TUFPD touched
+OUPD occupied
+TKRAU draw
+STAEUPBLG stage
+PORGS portion
+EBGS/PREFD expressed
+OEPG opening
+SKWRUPB June
+SPEURTS spirits
+TPEURB fish
+TUPBG tongue
+KPAL capital
+APBG/REU angry
+TKPWROEG growing
+SEFRBD served
+KAEURPBLG carriage
+WHR* weather
+PWREFT breast
+PREPBLT presently
+STPHOE snow
+TKAEUFD David
+PAEUPS papers
+TPHES/TEU necessity
+PRABGS practice
+KHRAEUPL claim
+TKAEUBGS education
+SHARP sharp
+PREUPBS prince
+PERPLT/-D permitted
+TKPWROUP group
+ROBT Robert
+PHRAEUD played
+THROUT throughout
+PEUT/TEU pity
+SPEPBS expense
+KWROURS yours
+PHOEUPB million
+AD add
+PRAEU pray
+TAUT taught
+SPHRAEUPBD explained
+TAOEURD tired
+HRAEGD leading
+KEUL kill
+SHOEUD shadow
+KPAPB/KWROPB companion
+WAET weight
+PHAS mass
+STAEBD established
+SUFRD suffered
+TKPWRAEU gray
+PWRAEUF brave
+THEUPB thin
+SAED satisfied
+KHEBG check
+SRAOURT virtue
+TKPWOELD/*EPB golden
+TPHAOUPLS numerous
+TPREL frequently
+TPAEUPLS famous
+TELG telling
+POURL powerful
+A/HRAOEUF alive
+WAURS waters
+TPHAT national
+WAEBG weak
+TKWAOEUPB divine
+TAOERL material
+PRAL principal
+TKPWAERD gathered
+SUGD suggested
+TPRAPBG frank
+SRAL/KWREU valley
+TKPWES guess
+TPAOEUPBGD finding
+KWREL/OE yellow
+HAOET heat
+RE/PHAEUPBS remains
+PWEPBT bent
+TKPWARD guard
+KWAEL equally
+TPHRARL naturally
+PWOBGS box
+RARBG/-BL remarkable
+TKPWODZ gods
+PHAOPB moon
+SHRAOEUT slight
+STAOEUL style
+POEUPBTD pointed
+SAFD saved
+KROFD crossed
+HRAO*U/EUS Louis
+POUPBDZ pounds
+AEUPBT ain't
+AEFD/HREU evidently
+PREUPB principle
+PHAOED immediate
+-LG willing
+KWEPBS consequence
+REUFPD Richard
+PREUPBZ principles
+KRARS characters
+PAUL Paul
+S-PB season
+RARBGD remarked
+SKRAOEUPBS science
+TERPBD tender
+WORBGD worked
+TKPWROEPB grown
+WHEUS/PERD whispered
+TR-D interested
+KWAR/TER quarter
+PHEUDZ midst
+HRAOEUBGD liked
+SRAPBS/-D advanced
+A/PARPBLT apparently
+PWOR bore
+TAEF active
+A/WAEUR aware
+THOPLS Thomas
+UPB/K-L uncle
+HR*EUS list
+TKAEUPBLGS dangerous
+AUG August
+KAUPL calm
+SKWRAOEPB/KWROUS genius
+SKRED sacred
+KEUPBG/TKOPL kingdom
+SPWAOEUR entire
+PHRA*R popular
+UPB/TPHOEPB unknown
+TPHAOEUS nice
+HABT habit
+SPAPB/EURB Spanish
+TPAPL familiar
+RAERD reader
+PHR*EURBD published
+TKREBGT direct
+HAPBD/SO*PL handsome
+UL you'll
+SKWROEUPBD joined
+TAOULT actually
+KEUPBGS kings
+POEFTD posted
+PROEFP approach
+WA* Washington
+HAERG hearing
+TPHAOETD needed
+WAUG walking
+TWAOEUS twice
+THROE throw
+SPWHREBGT/WAL intellectual
+POEUPBD appointed
+WEUZ/TKOPL wisdom
+TRAOUL truly
+TPHUPLS numbers
+PRAOEFT priest
+WOUPBD/-D wounded
+SROE sorrow
+TKRAOEUF drive
+TPAULT fault
+HREUFPBD listened
+PAL/AS palace
+A/TPAEUR affair
+KABGT contact
+STKPWAOURBD distinguished
+STAEUGS station
+PWAET beat
+TKR-BTD distributed
+HREUFPB listen
+EUT/HREU Italy
+TPAOL fool
+PW-BGS becomes
+WAFPG watching
+HURT hurt
+WAPBTS wants
+EBGS/PRES express
+KROEURD occurred
+TPAEU/SROUR favour
+HAOEUT height
+SAOEUZ size
+EPBLG edge
+SUBTS subjects
+TAFBG task
+TPOLS follows
+TR-S interests
+TPHAOEUPB nine
+SEUPL/THEU sympathy
+PWUFRT burst
+PUGT putting
+TKREFD dressed
+HREUFTD lifted
+HOEPS hopes
+SUFR suffer
+TPHOEUS noise
+SPHAOEULG smiling
+ROED rode
+TELS tells
+PHAOEUPBDZ minds
+TPA*RT farther
+HR*EUFP literature
+SREFL vessel
+A*FBGS affection
+SUFRG suffering
+PROE/SAOED/-D proceeded
+TPHRERB flesh
+SREUS advice
+TKPWRAPBD grand
+KAERG carrying
+HREGS legs
+SPAEUPB Spain
+POEFT post
+KHREBGS collection
+EPLT empty
+RA*PBG rank
+STORPL storm
+PHAPBLG imagine
+WOR wore
+AD/PHEUTD admitted
+KUPBTS countries
+POBGT pocket
+A/RAOEUFL arrival
+PHAPBLG/TPHAEUGS imagination
+TKREUFPB driven
+HROUD loud
+STEPBS sentence
+HROFL lovely
+KPRORD extraordinary
+TPHOF November
+TKAOES December
+HAP happen
+AB/SEPBS absence
+PWR-FT breakfast
+PHRAEUGS population
+THAPBG thank
+RAOULS rules
+EUPB/HABT/APBTS inhabitants
+SAOERZ series
+HRAFG laughing
+A/TKRES address
+RE/HRAOEF relief
+PWEURD bird
+OERPB owner
+EUPL/PREGS impression
+SAEBGS satisfaction
+KOET coat
+PRAEP prepare
+SHAEUP shape
+PW*EURT birth
+RAEPLD rapidly
+SPHOEBG smoke
+SKWRAPB January
+PHOER/AES mother's
+PH-PB machine
+KAUPBT content
+K-RGS consideration
+A/K-PD accompanied
+REG regular
+PHOFG moving
+STAPBDZ stands
+WHOE/HREU wholly
+TAO*ET teeth
+PW-Z busy
+TRAOETD treated
+PWURPBG burning
+SHAEUPL shame
+KWALT quality
+PWAEU bay
+SKOFR discover
+TPH-DZ inside
+PWRAEUPB brain
+SOEUL soil
+KPHRAOELT completely
+PHEPBLG message
+REUPBG ring
+RO*FLD resolved
+KAULG calling
+TPRAEZ phrase
+ABGZ acts
+PHEPBGS mention
+SKWAEUR square
+PAEUR pair
+WOPB won
+TAOEULT title
+URPBGD understanding
+SUPBD Sunday
+TPRAOUT fruit
+PHAD mad
+TPORSZ forces
+KHRUD included
+TAE tea
+ROBGS rocks
+SHRAFS slaves
+TPAULG falling
+SHRAOULT absolutely
+SHROE slow
+PWAERG bearing
+PHER/SEU mercy
+HRAERPBLG larger
+SPHRAEUPB explain
+TAEUPB contain
+TKPWRAOEF grief
+SHRERPBLG soldier
+WAEPBT wasn't
+KOUPBT/TPHAPBS countenance
+PRAOEF previous
+SPHRAPBGS explanation
+WELG welcome
+PROEPD proposed
+PRAEUR prayer
+STARS stars
+SKWRERPL/TPHEU Germany
+PWHRAOEF belief
+TPH-FD informed
+PHOEPLTS moments
+POEURT poetry
+STAPBT constant
+PWAOEU buy
+TPAOEUPBL final
+TPA*EUT/-FL faithful
+RAOEUD ride
+POEULS policy
+SAOURP supper
+TKRAUG drawing
+KPAOEUPLT excitement
+TKAOEUG dying
+TKPHAPBD demand
+TPAOEUGT fighting
+TPAOELDZ fields
+TKROEF drove
+AOURP upper
+SUPL sum
+TPEUL/EUP Philip
+PHOEGS motion
+SEUFPBS assistance
+TPOURT forty
+PREUL April
+STOEPBS stones
+ED/WARD Edward
+TPAOES fees
+KAOEUPBD/HREU kindly
+TKEUG/TEU dignity
+KAFP catch
+OBGT October
+TPHAOEZ knees
+PHOPBGS amongst
+KURPBT current
+SEPBGD sending
+PAERTS parties
+OBS objects
+TKPWAEUPBD gained
+PWEURT bitter
+POBL possibly
+SHRAEUF slave
+SERPT separate
+HRAOS loose
+TEGT text
+SAOEFG receiving
+WOFRT worst
+SOELD sold
+TKO*PB Don
+KRETD credit
+KHOEFPB chosen
+HOEPD hoped
+PREUPBTD printed
+TER/O*R terror
+TPAOEFPS features
+TPOPBD fond
+KROL control
+KAEUPBL capable
+TPEUF/TAOEPB fifteen
+TKOPBT doesn't
+TPEURPL firm
+SPOEUR superior
+KRAOUL cruel
+SPEURT/WAL spiritual
+HAR/REU Harry
+SPHREPB/TKEUD splendid
+PRAOF proof
+PREFD pressed
+SAORPB sooner
+SKWROEUPB join
+PROEUS process
+KRAOEUPL crime
+TKUFT dust
+EUPB/STAPBT/HREU instantly
+HRAPBDZ lands
+RELGS relation
+TKAORS doors
+K-RPBD concerned
+TKAO*EPL deeply
+PRABGT practical
+KHROUR colour
+SEUPBG sing
+STKROEU destroy
+ARPBG anger
+TKR-BT/-G distributing
+RULTS results
+EUPB/KRAOES increase
+R-PBS reasons
+TPHOES nose
+TPREPBLD friendly
+SPWRAPBS entrance
+RAOPLS rooms
+TKPHEUT admit
+SPHRAOEU supply
+KHRAOEPB clean
+AOUFL useful
+KWRED yesterday
+TKEL/KAT delicate
+TPAEUL fail
+T-PB continue
+RE/PHOF remove
+A/TKREFD addressed
+KHOEUS choice
+HAOUPBLG huge
+TPHAOEDZ needs
+WAER wear
+PWHRAOEUPBD blind
+TPHA*EUBL unable
+KOFR cover
+TKUBL double
+SREUBGT/REU victory
+TKOZ dozen
+SKA*PBLT constantly
+HREFL level
+EUPBD/KWRA India
+RE/HRAOES release
+RUF rough
+EPBD/-D ended
+SHOES shows
+TPHRAOEU fly
+PRAEUS praise
+TKEFL devil
+A/HED ahead
+SPH*EUT Smith
+KEBGTD connected
+TKEGS degrees
+TKPWAEUPB gain
+AGS addition
+KPHEUTD committed
+KHAEURPL chamber
+TPHOETS notes
+TA*PBL Italian
+TKPWRAD/WAEL gradually
+KWAEUPBS acquaintance
+PWAUT bought
+SOULS souls
+PHEUGS mission
+SARBG/TPAOEUS sacrifice
+STEUS cities
+SPHAEUBG mistake
+KPERZ exercise
+KAUPBGS conscience
+PWAEUFD based
+KAR car
+PWUR/EUD buried
+THOEUR theory
+KPHAPBD/-D commanded
+TPHOEB nobody
+PHEUPB/STER minister
+KHROELS closely
+TPH-RG energy
+TKEUBG dick
+PWAEUR bare
+TPAUT fought
+PARLT partly
+PHEUS/TRES mistress
+HAEUT hate
+A/ROES arose
+PHRAEUG playing
+KROR color
+HRAEUBG lake
+SAEFT safety
+PRO/SREUGS/-S provisions
+SKREUPGS description
+A/SHRAOEP asleep
+TPAEUPBT faint
+THEUS thinks
+PARPBTS parents
+KAEUFL careful
+TPHOEUPBLG enjoy
+TKROP drop
+PWREULT brilliant
+PWRAOEF brief
+PWREUG bringing
+WOR/SH-P worship
+TKPWAODZ goods
+TAEL tale
+SKEUPB skin
+RAOF roof
+TKPWRA*EU grey
+HAOEUL highly
+KROUPB crown
+KAFL castle
+KPAOEUTD excited
+THRO*EPB throne
+STAEUTD stated
+TKE/SPAEUR despair
+AOES ease
+A/TAFPD attached
+TOELT total
+KEUPBD/-PBS kindness
+PHAOEUL mile
+SEUT/SEPBS citizens
+SOEURBG circle
+TKUL dull
+KPAO*EPL extreme
+KHROUDZ clouds
+TPEUGS figures
+SPWEPBGS intention
+PREUZ prison
+TERPL term
+A/SHURD assured
+HEUD/EPB hidden
+THORL thoroughly
+KUP cup
+PHEB member
+SEUFL civil
+A/PHRAOEU apply
+HRAEUB labor
+WEFR everywhere
+SPWEPBLGS intelligence
+STRAOEUBG strike
+TPAEURL fairly
+KPHRAOEU comply
+TPO*EULS fellows
+SR-PB haven't
+EFPBT event
+SKWREPBT/HREU gently
+KEBGS connection
+PREBGS protection
+K-RBS conscious
+ED/EUGS edition
+TKREBGD directed
+PULD pulled
+TPHRAOEUT flight
+AEFT evident
+SROUPBD/-D surrounded
+WEURBS wishes
+KWRARDZ yards
+SROEUFS voices
+WAOE/REU weary
+KUPL couple
+SRAEURT variety
+WHAOEULS whilst
+SROL volume
+TKE/TAEULS details
+OERLD older
+RAOEURPLTS requirements
+KUFPL custom
+A/PART apart
+PWOE bow
+AUFL awful
+EFRB everybody
+HRAEU/PWOUR labour
+SK-G asking
+HRUFR lover
+SHOEG showing
+TROUD introduced
+SAOUT suit
+PW-BG/-G becoming
+KPOEFD composed
+PHRAPBS plans
+REPBD/TKERD rendered
+P*EUFPS pictures
+HR*ES lest
+SROL/TAOERS volunteers
+SEUPBG/-G singing
+AOERG eager
+PRERBS precious
+PAUFD paused
+RAOEUR require
+PHAET meat
+WHEFR whenever
+PH*EULG milk
+TKOGS dogs
+SKEFL successful
+PHRAPBTS plants
+SREUGS vision
+RAEUR rare
+TKPWRAPBTD granted
+RAEUZ raise
+AOE/SKWREUPT Egypt
+PHAERPBS manners
+KUZ cousin
+UF you've
+SREPLT development
+THUR Arthur
+KAOL cool
+TRAOEUL trial
+HRERPBG learning
+A/PROEFPD approached
+PWREUPBLG bridge
+A/PWRAOD abroad
+TKWOETD devoted
+PAEUG paying
+HREUT/REU literary
+WRAOEUR writer
+TP*PB fn
+EUZ/RAEL Israel
+TKEUS/PAOERD disappeared
+EUPBT/RUPTD interrupted
+STOBG stock
+RAERDZ readers
+TKREFL dreadful
+TPAEL female
+PREBGT protect
+A/KUFPLD accustomed
+SRA* Virginia
+TAOEUP type
+REFD recognized
+SALT salt
+STKROEUD destroyed
+SAOEUPBS signs
+TPH-PBT innocent
+TEPL/PER temper
+PHREPBT plenty
+POEP pope
+A/SROEUD avoid
+HUR/EUD hurried
+REPD represented
+TPAEUFR favor
+PHEPBL mental
+AT/TAOUD attitude
+RURPBG returning
+AD/PHEUR/AEUGS admiration
+PWROERS brothers
+KPAO*EUT anxiety
+KWAOEPB queen
+TAOEFP teach
+KOUPBT count
+KAOURS/TEU curiosity
+SHREPL solemn
+KAUFS causes
+SREFLS vessels
+KPELD compelled
+TKAPBS dance
+HOET/EL hotel
+WEUBGD wicked
+TPHRED fled
+K*EUFD kissed
+TKPW-PBS guns
+TPEUL fill
+SREUBL visible
+KWRURPBG younger
+TKPWAOEUD guide
+TWAUL actual
+KPAPB/KWROPBS companions
+PREURZ prisoner
+PHEUZ/-BL miserable
+HRAD lad
+HARPL harm
+SRAOUS views
+AOEURB Irish
+UT/ERL utterly
+EPBDZ ends
+SHOP shop
+STAEURS stairs
+PARD pardon
+TKPWAEU gay
+PWEG beg
+SELD seldom
+KEUPBDZ kinds
+RORD record
+TPAT fat
+SAPBD sand
+SRAOEUPBLT violent
+PWRAFRPBS branches
+EUPB/KWAOEURD inquired
+4-R IV
+SEPT September
+WORPB worn
+AOEURLD Ireland
+TPHRAT flat
+TKPART/AOUR departure
+TKHREUFRD delivered
+TKPWEUFT gift
+RAOUPB ruin
+SKEUL skill
+KA*LT cattle
+KWEUPLT equipment
+TEFRPL temple
+KAULS calls
+RERL earlier
+HR-PB license
+SREUFTD visited
+KEFPBT consent
+SUFL sufficiently
+TPHAEUT/EUFS natives
+WOUPBD wound
+HRAFR laughter
+KAUPB/TAEUPBD contained
+SPAOEFD perceived
+SKAT/ERD scattered
+WHEPBS whence
+RURBD rushed
+KHAOEFL chiefly
+PWOLD bold
+TPHEUR anywhere
+W-PBS witness
+TPAOL/EURB foolish
+HEPD helped
+K-FP kitchen
+SEL sell
+TPHEUB anybody
+S*EF self
+KPRAOEPL extremely
+TRAOEPLT treatment
+THROET throat
+TKRAOEPLS dreams
+PAEURB patient
+SPAOED speed
+TKPWRO*ET growth
+KWAPBT quantity
+HRA/TEUPB Latin
+EUPL/EPBS immense
+KHRAO*UGS conclusion
+KPAOUR computer
+A/TPEBGD affected
+SWAOER severe
+SKAOUS excuse
+TRAOEUFPL triumph
+O*RPBLG origin
+SKWROE/SEF Joseph
+SHREPT slept
+AOE/TERPBL eternal
+THAOEUPB thine
+AUPBS audience
+PAEUPBLGS pages
+SOUPBDZ sounds
+SWEUFT swift
+HREUPLTD limited
+WEUPBGS wings
+STEPD stepped
+S-FSZ services
+HRAOEURB library
+RE/PHAEUPBG remaining
+KAUPB/TAEUPBG containing
+PWAEUS base
+KAUFGS confusion
+WEUPB win
+PHAEUD maid
+KHARPL/-G charming
+A/TEPBD/-D attended
+SOFT/HREU softly
+RAOELT reality
+PORPLD performed
+TKPWHRORS glorious
+HRAOEUBG/WAOEUS likewise
+SAO*EUT site
+SAEUL sail
+TPRAOEUFPBD frightened
+A/KWAEUPBTD acquainted
+UPB/HAEP unhappy
+TPAOERD feared
+ARL article
+PREUZ/TPHERS prisoners
+STOR store
+A/TKOPTD adopted
+SHALT shalt
+RARBG remark
+KAOBG cook
+THOUDZ thousands
+PAUS pause
+EUPB/KHRAOEUPBD inclined
+PWAPBD band
+SRABL valuable
+HEPBS hence
+STK*ERT desert
+TPEBGZ effects
+KEUS kiss
+PHRAPBT plant
+AOEUS ice
+PWAUL ball
+STEUBG stick
+SHRAOUT absolute
+RED/HREU readily
+TPAOERS fierce
+ARGT argument
+OEB observe
+PWHR*EFD blessed
+PWUZ/OPL bosom
+RAEUPBLG rage
+STRAOEUG striking
+SKOEFR discovery
+KRAOEFPS creatures
+SHOUT/-D shouted
+TKPW-LT guilty
+RAELTD related
+SEGT setting
+TPAURGT forgot
+PUPLT punishment
+TKPW-PB gun
+SHRAOEULT slightly
+ARLS articles
+PHREUS police
+PHEUFT/KWROUS mysterious
+EBGS/TEPBD/-D extended
+KAUPB/TPES confess
+SHAEUD shade
+PHURD murder
+AO*EGS emotion
+STKRUBGS destruction
+WOPBD/-D wondered
+EUPB/KRAOEGS increasing
+HAOEUD hide
+EBGS/PED/EUGS expedition
+HOR/O*R horror
+HROEL local
+SPEPBS/-S expenses
+EUG/RAPBT ignorant
+TKORBGT doctrine
+SKWREPB/ROUS generous
+RAEUPBG range
+HOEFT host
+WET wet
+KHROUD cloud
+PHOEUFRT mystery
+ED Ed
+WAEFT waste
+KHAEUPBGS changes
+PESZ possess
+KOPBS/-PBS consciousness
+TPEB February
+TREPL/-BLG trembling
+STKAOE disease
+TPORPL/ERL formerly
+SPEPBD spend
+PROUBGS production
+S-RS source
+PHAPB/KAOEUPBD mankind
+AOUFRL universal
+TKEBG deck
+SAO*ES sees
+HABTS habits
+ES/TAEUT estate
+AUPBT aunt
+RAEPB reign
+HUPL/-BL humble
+KPHRAOEUPBS compliance
+TKHRAEU delay
+SHAOEUPBG shining
+RORPD reported
+HERS hers
+TPHORPBT unfortunate
+PHAOEUPBT midnight
+HR-PBG listening
+TPHRO*UR flower
+HOEUR hero
+PHREURBD accomplished
+TKA*UT doth
+KHRASZ classes
+THAPBGS thanks
+PWA*PBGS banks
+TPEUFLS philosophy
+PWHROPBG belong
+TPEURPBG finger
+K-BL comfortable
+PHARBGT market
+KAP cap
+WAFS waves
+WOPL/AES woman's
+TKPWHRAPBS/-D glanced
+TRUBLD troubled
+TKOEUFLTS difficulties
+PEUBGD picked
+UR/PAOEPB European
+PURPS purposes
+SWR somewhere
+TKHRAOEUTD delighted
+PURBD pushed
+PRES press
+HOUS/HOLD household
+TPHRAOET fleet
+PWAEB baby
+RAOEGS region
+HRAEULT lately
+UT/ERD uttered
+SABGT exact
+EUPBLG image
+AEPBLGS ages
+PHEL/KOL/HREU melancholy
+SPEUGS suspicion
+REF/AOUS refuse
+HREUZ/PW*ET Elizabeth
+STAF staff
+HRAOEUBT liability
+WAOEL we'll
+EPB/SKWROEUD enjoyed
+STREFPD stretched
+TKPWAEZ gaze
+PWHROPBGD belonged
+A/SHAEUPLD ashamed
+RE/WARD reward
+PHAOEL meal
+PWHRAEUPL blame
+ST*TS status
+P-PBS opinions
+KA*EUT indicate
+POEPL poem
+SA*FPBLG savage
+A/RAOEUS arise
+SROEUPBLG voyage
+PHEUS/REU misery
+TKPWEFTS guests
+PAEUPBTD painted
+A/TEPBD attend
+AFRD afford
+TKO/TPHAEUT donate
+SKWROB job
+PROED proceed
+HRUFS loves
+TPOER/HED forehead
+RE/TKPWRET regret
+PHRAEUPBL plainly
+REUFBG risk
+A*D ad
+APB/SKWREL angel
+RAPD rapid
+STKEUPBG distinct
+TKOUT/*LS doubtless
+PRORL properly
+WEUT wit
+TPAEUPL fame
+SEUPBG/HRAR singular
+ROEUR error
+UT/PHOEFT utmost
+PHO*DZ methods
+REP/TAEUGS reputation
+AEP appeal
+SHAOES she's
+STROPBLG strongly
+PHARG/RET Margaret
+HRABG lack
+PWRAEG breaking
+TKAUPB dawn
+SROEUPBLS violence
+TPAEULT fatal
+RERPBD render
+KRAOER career
+STKAOEUPB design
+TKPWETS gets
+KPHERBL commercial
+TPAURG forgive
+HRAOEUTS lights
+TKPWRAOEBL agreeable
+SUGS suggestion
+UT/ER utter
+SHAOEP sheep
+RES/HRAOUGS resolution
+SPAEUR spare
+PAEURBS patience
+PHEFBG domestic
+TPARPL farm
+REFRPBS reference
+KHAOEUPBZ Chinese
+KPEUFT exist
+KORPB corn
+A/PROEFPG approaching
+A/HRAOEUBG alike
+SKWRAEUPB Jane
+*EURB issue
+KAOE key
+PROEUFGD providing
+PHORPBLG majority
+PH-RBS measures
+TOUPBS towns
+TPHRAEUPL flame
+PWOS/TOPB Boston
+TKAEURD dared
+EUG/RAPBS ignorance
+RAOUFD reduced
+KWAEULGS occasionally
+WAEBG/-PBS weakness
+KHOEUPB China
+TPHRAOEUG flying
+KHRO*T cloth
+PROFT profit
+TPO*URT fourth
+PWEL bell
+H*EUT/ER/TO hitherto
+PWEF benefit
+PHOFPLTS movements
+AOERLG eagerly
+ABGD acted
+URPBLGD urged
+AS/KEU ASCII
+TKEUS/POES/-D disposed
+HREBG/TROPB/KHREU electronically
+ATS/TPAOER atmosphere
+KHAPT chapter
+PWEGD begged
+HEL/*EPB Helen
+HOEL hole
+EUPB/SRAOEUTD invited
+PWOERPB borne
+TKPART/-D departed
+KAT/HREUBG catholic
+TPAOEULS files
+R-PBL reasonable
+SHURG sugar
+RE/PHRAEUPLT replacement
+SAOEU sigh
+HAOUPLT humanity
+THRUFT thrust
+TPRAEUPL frame
+OP/POGS opposition
+TK*EUFBG disk
+HAEUFT haste
+HROEPBL lonely
+TR-FT artist
+TPHAO*EUT knight
+KWART/ERS quarters
+KHARPL charm
+SAUBS substance
+ROLD rolled
+AOE/PHAEUL email
+TPHRUPBG flung
+SEL/PWRAEUT/-D celebrated
+TKWEUGS division
+SHRAEUF/REU slavery
+SRERS verse
+STKEUGS decision
+PROB probable
+PAEUFL painful
+TKPWOFPB/O*R governor
+TPOFR forever
+TURPBS turns
+PWRAFRPB branch
+OEGS ocean
+RAOER rear
+HRAOERD leader
+TKHRAOEUT/-FL delightful
+STAERD stared
+PWOETS boats
+KAOEPB keen
+TK*EUPGS disposition
+SEPBSZ senses
+RAED/-BL readable
+PWHROFD beloved
+TPH-FPS inches
+PWOEPBS bones
+SPWAOUZ/KWRAFPL enthusiasm
+TAOERLS materials
+HRUBG luck
+TKRAOEUFD derived
+PHAPBGD managed
+KPHUPBT community
+A/PARPBT apparent
+PREFRBD preserved
+PHAFPBT magnificent
+HUR/REU hurry
+SKAOEPL scheme
+OEUL oil
+THEPBS thence
+RAOEFPG reaching
+TKEUPL dim
+WREFPD wretched
+HAPBG/-G hanging
+PAOEUP pipe
+AOUFLS useless
+TPHEFRLS nevertheless
+PREUPBT print
+SPHAO*T smooth
+SOLD solid
+PUR/SAOUD pursued
+TPHELS necessarily
+PWEULD build
+A/TEPL/-D attempted
+KREPBT/REUS centuries
+EGS eggs
+KWEUFL equivalent
+HAEUFT/HREU hastily
+PWURPBD burned
+UD you'd
+RAOEPBT recent
+O*ERBGS oh
+TRAFL travel
+KRAOEUS cries
+TPHAOPB noon
+KRAOEUG crying
+SKWREPB/RAEUGS/-S generations
+HROEBGD located
+KAB/EUPB cabin
+TPHOUPLT announcement
+PWREU/TEUPB Britain
+KPARD compared
+HAPBD/-D handed
+SAOES cease
+SPHAURL smaller
+SEURBG circumstance
+TEPBT tent
+TPREBG frequent
+A/HRARPL alarm
+TPHEFRS nervous
+PWAOEFT beast
+WHATS what's
+A/HROUD aloud
+PAEPBT independent
+TKPWAETS gates
+STKEUPBGS distinction
+AOEGS essential
+OFGS observation
+STRORPBG stronger
+ROFRD recovered
+HRUFG loving
+PHAFT/ERS masters
+WREURS writers
+PERPL permanent
+PHOR/TAL mortal
+STERPB stern
+TKPWRAT/TAOUD gratitude
+PREFRB preserve
+PWURD burden
+SPAEBGT aspect
+PH-LS millions
+PHER/REU merry
+TPHAOEUF knife
+TKRED dread
+KHREFR clever
+PHREUBL applicable
+TR-T district
+SHO*EUDZ shadows
+SKWR*EUPL Jim
+S*EULG silk
+TPA*EURL failure
+HREUPBGS links
+KREPBT cent
+SEPBT/*PLT sentiment
+A/PHEUD amid
+PROFTS profits
+AGT agent
+TPAOEUPBDZ finds
+RUS/SHA Russia
+PWAEUD bade
+R*UGS Russian
+TKEFP/RAT desperate
+TPHAOUPB union
+PHAPBLGD imagined
+KAUPB/TEPLT contempt
+RA*EUFG raising
+HRORDZ lords
+HEL hell
+SERPTD separated
+TKPWRAPBT grant
+SAOERLS seriously
+TRAOEUBS tribes
+HEUT hit
+TPHO*RPLS enormous
+TKE/TPEF defective
+K-FBGS conviction
+SKAOURD secured
+PHEUGD mixed
+EUPB/SEUFTD insisted
+WAOD/EPB wooden
+PREFR prefer
+PRAEURS prayers
+TPAOEF fever
+SHREBGTD selected
+TKAURS daughters
+TRAOET treat
+WARPBG warning
+TPHRAOU flew
+SPAOEBGS speaks
+SRELD developed
+EUPL/PULS impulse
+SHREUPD slipped
+OURS ours
+SKWROPB/SOPB Johnson
+SPHA*EUPB mistaken
+TKAPBLGS damages
+APL/PWEUGS ambition
+RAOUPLD resumed
+KREUS/PHAS Christmas
+KWRAOELD yield
+KWR-L ideal
+SKAOLS schools
+RURB rush
+TPAULS falls
+TKOEUPB deny
+KHRAEUTD calculated
+KREBGT correct
+PORPL perform
+H-PBT hadn't
+SPHOU somehow
+A/KORD/TKPWHREU accordingly
+STAEUD stayed
+KWAOEURD acquired
+KOUPB counsel
+STKRES distress
+SEUPBZ sins
+TPHOEGS notion
+SKUGS discussion
+TAOUGS constitution
+A*EPB Anne
+HUPBS hundreds
+STRUPLT instrument
+TPEURPL/HREU firmly
+-BGSZ actions
+STAED steady
+RARBG/-S remarks
+EPL/PAOEUR empire
+HR-PLTS elements
+AOEUD/*L idle
+PEPB pen
+SPWR-G entering
+AUPB/HRAOEUPB online
+AFRBG Africa
+PERPLT permit
+TAOEUD tide
+SRO*L vol
+HRAOEPBD leaned
+KHREPBLG college
+PHAEUPB/TAEUPB maintain
+SOFRPB sovereign
+TAEUL tail
+SKWREPB/RAEUGS generation
+KROUD/-D crowded
+TPAOERZ fears
+TPHAOEUTS nights
+HREUPL/TAEUGS limitation
+TAO*EUD tied
+HORBL horrible
+KAT cat
+TKEUS/PHRAEUG displaying
+PORT port
+PHAEL male
+SPAOERPBD experienced
+PO*EFD opposed
+TRAET treaty
+PHOED mode
+PORD poured
+KROEUR occur
+PRABGT/HREU practically
+A/PWAPB/TKOPBD abandoned
+RORPS reports
+HREFPB eleven
+SA*PBG sank
+TKPWEUPBS begins
+PWREUS brings
+TRAEUS trace
+EUPB/STEUPBG instinct
+KHREBGD collected
+SKOT/HRAPBD Scotland
+KR*EUBG characteristic
+KHOES chose
+KHAOER/-FL cheerful
+TRAOEUB tribe
+KOFTS costs
+THREFPBD threatened
+ARPBG/*PLT arrangement
+WERPB Western
+SAPBG sang
+-BGZ beings
+SAPL Sam
+PRERB pressure
+PHREUBGS politics
+SORTS sorts
+SHELT shelter
+RAOUD rude
+SKEUFBG scientific
+RE/SRAOELD revealed
+WEUPBDZ winds
+RAOEUD/-G riding
+SAOEPBS scenes
+SHAEUBG shake
+STREU industry
+KHRAEUPLS claims
+PHERT merit
+PREFGS profession
+HRAFRP lamp
+EUPBT/SRAOU interview
+TERT territory
+SHRAOEPG sleeping
+S-BGS sex
+KOEF coffee
+TKWOEGS devotion
+THROF thereof
+KRAEGS creation
+TRAEUL trail
+RO*EPBS Romans
+SPORD supported
+RAOEURS requires
+TPAURS fathers
+PRO/SPEBGT prospect
+OE/PWAEU obey
+KPHRAPBD/*ER Alexander
+SHO*EPB shone
+OERPGS operation
+TPHORPB Northern
+TPHURS nurse
+PRO/TPOUPBD profound
+HUPBG/REU hungry
+SKOT Scott
+ST-RS sisters
+A/SHUR assure
+EBGS/AOED/TKPWHREU exceedingly
+PHAFP match
+WRA*T wrath
+TAEPBL continually
+TKPWEUFTS gifts
+TPOL/HREU folly
+KHAEUPB chain
+KWRAOUFRPL uniform
+TKET debt
+TAOEFPG teaching
+SREPBT/UR venture
+SKAOUGS execution
+SHAOUS shoes
+PHAOD mood
+KRAOU crew
+SPAOEF perceive
+K-TS accounts
+AOEGT eating
+PHULT/TAOUD multitude
+TKE/KHRAR declare
+KWRARD yard
+OE/*ER o'er
+AS/TOPB/SH-PLT astonishment
+SRERGS version
+SRAEUG vague
+OD odd
+TKPWRA*EUFL grateful
+TPHAOER/EFT nearest
+TPH-FPBT infinite
+ELS/W-R elsewhere
+ARPLT apartment
+TAEFT activity
+WAOEUFS wives
+SKURT security
+KAEURD cared
+SEPBS/-BL sensible
+PHART/EUPB Martin
+SATD Saturday
+KOT/APBLG cottage
+SKWRAOUZ Jews
+HRAOEPBG leaning
+KPAFT capacity
+SKWROE Joe
+SELT settle
+REFRD referred
+TPRAPB/SEUS Francis
+HOERLD holder
+SROFLD involved
+SUPB/SHAO*EUPB sunshine
+TKUFP Dutch
+KOUPB/SEUL council
+AEUT ate
+KP-GS examination
+STAOEL steel
+TEFT test
+SHRAOEUT/EFT slightest
+WO*EUD widow
+KHAEURT charity
+RAEFLD realized
+HREPLT element
+SHED shed
+RO*ERS errors
+KAEUBGS communication
+RE/TPHR*EBGS reflection
+A/TABGD attacked
+ORGS organization
+PHAEUPB/TAEUPBD maintained
+TPOBG folks
+KAUPB/SAOELD concealed
+A/KORD/APBS accordance
+HEFPBS heavens
+STAR star
+KP-D examined
+TKAOEDZ deeds
+S-B somebody
+STK*EPBT incident
+O*ET oath
+TKPWEFT guest
+PWAR bar
+ROE row
+POFRT poverty
+PWO*LT bottle
+PRAOEPBTD prevented
+PWHRES bless
+STEUR stir
+SPWEPBS intense
+KPHRAOETD completed
+KWARL quarrel
+TUFPG touching
+EURPB inner
+SRAEUBL available
+TPEUBGS fix
+REUFPBS resistance
+TPHAOURB unusual
+TKAOED deed
+TKAO*EUF derive
+HOL/OE hollow
+S-PTD suspected
+KAUPB/TAEUPBS contains
+PROFPBS province
+STAEPLT establishment
+SROET vote
+TH*EURT thither
+OBGS/TPORD Oxford
+KAFL/REU cavalry
+HROF/TEU lofty
+EPB/TKAOUR endure
+SKAOED succeed
+HREG leg
+PWEUD bid
+AL/EUS Alice
+HAEUT/-D hated
+SEUFLGS civilization
+A*G acting
+HRAPBD/-D landed
+OERPBT interior
+SKAEURS scarce
+HRAOEULT lightly
+STKURBD disturbed
+REF rev
+SPRAOEPL supreme
+HAPBG hang
+TPHAPBG notwithstanding
+SHOBG shock
+KPEPGS exception
+OFG offering
+TKPHRAEU display
+STRAEUPB strain
+TKRA*PBG drank
+KAUPB/TPAOEUPBD confined
+KPAUFTD exhausted
+POETS poets
+SOUPBD/-D sounded
+AEUPL aim
+KR*EUL critical
+SKWRER/AOUS/HREPL Jerusalem
+TKREBGS/-S directions
+TPHAOEG/ROE Negro
+TPAOER/-FL fearful
+ST-D standard
+STOEUD studied
+PWAG bag
+PWHR-GS buildings
+KWEPBSZ consequences
+KPHEPBS/-D commenced
+TKAOERP deeper
+RE/PAOET repeat
+TKRAOEUFG driving
+TRABG track
+REUD rid
+HOLDZ holds
+R*EPBS residence
+STED/HREU steadily
+SPWEU/PHAT intimate
+TKREUG drinking
+SWAER swear
+TRERB treasure
+TPUPB fun
+THROEG throwing
+APT apt
+EPBT/PRAOEUS enterprise
+KWAOER queer
+SAOED seed
+TOUR tower
+RUPBS runs
+TKEFD defend
+STKAOEURS desires
+HEFL heavily
+A/SEPL/-BLD assembled
+TKPEPBDZ depends
+POEPLS poems
+HES/TAEUT/-D hesitated
+STUF stuff
+SEBGS section
+SELT/*PLT settlement
+STAERG staring
+SOEL sole
+RAODZ roads
+PHRAET plate
+PHEBGS/KO Mexico
+AUFR/KOPL overcome
+PAEUPBS pains
+PORPLG performing
+TKWEL dwell
+TKPWROUPBDZ grounds
+PHAERBL marble
+RAOEPBLT recently
+TOEPBS tones
+ABT ability
+A/WAEUBG awake
+WALT/*ER Walter
+WAF wave
+SHAEUG shaking
+TPOEBG folk
+POBT possibility
+PWAOURT butter
+TPAOU/REU fury
+PHAFRPBD marched
+PHOES/ES Moses
+WRAOEUTS writes
+*EURBD issued
+SAEULD sailed
+EUPB/STRUBGS/-S instructions
+HAEU/TRED hatred
+PUR/SAOUT pursuit
+PUL pull
+TPURPBT furniture
+HEUD hid
+ROEP rope
+R-6 VI
+SREPBG adventure
+ROEULT royalty
+SRAPB/EURBD vanished
+ARTS arts
+ELD/ER elder
+STPHAL signal
+WAPBGT wanting
+SPHRAOEUD supplied
+TPAOEFT feast
+SAEUFL safely
+PWURPB burn
+SKREU describe
+REFRPBSZ references
+HROEFPB lesson
+APB/WAL annual
+KARD card
+PA*FS passes
+PAEUBGS application
+SPWEPBLGT intelligent
+KOEUPBT county
+PREPBTS presents
+TPORPLT format
+TPHROE flow
+SEUBGT sixty
+SKAEL scale
+TKAPBLG damage
+PHARBGS marks
+OB/TAEUPBG obtaining
+PHROEFR moreover
+KPHERS commerce
+START/-LD startled
+SO*URPB Southern
+KWEPBT/HREU consequently
+OURT outer
+PWHROPBGS belongs
+PWEPB Ben
+WROT wrought
+AFRG average
+TPHAEUBGD naked
+KUBGTD conducted
+REUFRS rivers
+SOPBGS songs
+OFB obvious
+TPOUPBGS foundation
+K-RPB concern
+SER/PHOEPB ceremony
+PHAPBLG/EUBG magic
+KPAEUPB campaign
+HUPBT/-G hunting
+KAR/HRAOEU/TPHA Carolina
+HREUBL liberal
+WEUS/PER whisper
+HRARPBLG/HREU largely
+KPHOPBL commonly
+TORPB torn
+KPEUFTS exists
+HUPBT hunt
+TAO*EFP teacher
+KREUGS/APBT Christianity
+HRAUR lawyer
+PRAEUGS/-S operations
+TKE/TAEUL detail
+SHORLT shortly
+SAOES/A*R Caesar
+WOPBGD wondering
+HRAOERDZ leaders
+PWHR*EFG blessing
+PREUPB/SES princess
+HAOED he'd
+AL/TAR altar
+TEPBD/ERPBS tenderness
+TOEUPB tiny
+WEB web
+KARD/TPHAL cardinal
+SHARP/HREU sharply
+REPBLG/*PLT regiment
+KHEFT chest
+TKEUS/TEUPBGT/HREU distinctly
+PURPL purple
+KRAOEGT creating
+TKPWAER gather
+TK*EPT depth
+EUPB/TKEUG/TPHAEUGS indignation
+P-FRPBS performance
+HREBGS election
+PROFP/ERT prosperity
+TKPWHRAOPL/KWREU gloomy
+KEPGS conception
+KHRERBG clerk
+STKAOEUD decide
+TKR*UPBG drunk
+SREUPL victim
+TPHREBGTD reflected
+POR pour
+PRE/SAOED/-G preceding
+SREUDZ individuals
+TKPWAEUFG gazing
+AB/SURD absurd
+HREUFT lift
+SKWRES/TUR gesture
+AR/PHAOES armies
+HREUPLS limbs
+PHAPBG manage
+PWR*ET/REPB brethren
+HAOUG Hugh
+PHRAEUZ plays
+HAEUS/-PBD hastened
+TKRAGD dragged
+PHO*EUFT motive
+WHA/SOFR whatsoever
+POEUPBGT pointing
+SRERSZ verses
+KPAEUPBG exchange
+TKEFPBT definite
+EPL/ROR emperor
+TEPBD/SEU tendency
+RAOEPLT remote
+TP*EURB finish
+TPHRAG flag
+PWAOTS boots
+TPHAEUBLD enabled
+STKRAEUGS administration
+TKAOEPBD denied
+KHUFRPBS churches
+RAERL rarely
+KR-G considering
+PRAOEFL previously
+ULG ugly
+PWAERS bears
+SAOEUPBD signed
+SKWREPB/WEUPB genuine
+HARPL/-LS harmless
+PHEUPBG/-LD mingled
+OE/PWAOED/KWREPBS obedience
+WAUBGS walks
+TRAEUPBG training
+PWAD/HREU badly
+TPAOED feed
+STRAL central
+KRAEFT contrast
+RE/HREFD relieved
+RO/PHAPBS romance
+PH*S Mississippi
+STRUFP structure
+PAEUPLT payment
+PAEUS pace
+PA*PBLGS passages
+SKEGS succession
+PER/SWAEUD/-D persuaded
+SORSZ sources
+KW*R inquiry
+EUPB/SPAOEURD inspired
+ROL roll
+WEULT wilt
+TPH-FP inch
+TRUBLS troubles
+P-FRGS perfection
+HRAOE Lee
+W-FR wherever
+OE owe
+HAPBL handle
+SRAPBGS advantages
+TREUP trip
+SHAOT shoot
+TP-RPBT fortunate
+TPHAOUP newspaper
+PHROEUPLT employment
+TPEUTD fitted
+REF/AOUPBLG refuge
+PROF/TKEPBS providence
+OEPBS owns
+KUGT cutting
+PWAERD beard
+STEURD stirred
+TAER tear
+TKAPB Dan
+RE/SEUFT resist
+PWO*B Bob
+TK*EPTS depths
+PHAEUD/*EPB maiden
+TKERPL determine
+KPHEUGS commission
+PHEFRPBT merchant
+WRAS whereas
+KROFG crossing
+P*EPBS independence
+HRAOEUFL lively
+PWRAOEZ breeze
+SKWRAUPB Jean
+SREUR/TAOUS virtues
+KAUPB/SAOEFD conceived
+REL/TEUF relative
+SOL/TAER solitary
+SPHEL smell
+WAPBGD wandering
+THR-B thereby
+AET/TAOEPB eighteen
+HROBGD locked
+PREUFGS provision
+KORTS courts
+AOET/EPB eaten
+HOEURL historical
+RARGD regarding
+TPHRORPBS Florence
+PREFRD preferred
+PEUBG pick
+RAOUPBD ruined
+WR-PB wherein
+SRAPBT vanity
+TKHREUFR deliver
+UPB/EBGS/PEBGD unexpected
+TKEFBG desk
+TKPWROS gross
+HRAEPB lane
+HAPS happens
+REPT represent
+PWEUL/HREU Billy
+RAOT root
+HOL/HRAPBD Holland
+PHUD mud
+R-PT/-BL respectable
+KHRAOERD cleared
+TPAOELS feels
+TPRAOUTS fruits
+T*PL testimony
+PHEULT/O*PB Milton
+PWRAOEUD bride
+RAPBG rang
+POT pot
+PHAP map
+TPHET net
+OBGS objection
+KAPB can
+TP-PL {.}
+KW-BG {,}
+H-F {?}
+TP-BG {!}
+-G {^ing}
+-D {^ed}
+-S {^s}
+-Z {^s}
+KPA {}{-|}
+KPA* {^}{-|}
+-FT of the
+TPH-T in the
+TOT to the
+OPBT on the
+TP-RT for the
+TKOU do you
+TKU did you
+KWRAOUPB you know
+KWREUBG I think
+S-PBS as soon as
+SAOPBS as soon as
+SW-LS as well as
+HROEFLT a lot of
+THAUG thank you
+WER we are
+SR-B have been
+WOU would you
+KWROEPB I don't know
+KWROEU I don't
+THR-FR therefore
+AEFD evidence
+TK-FT defendant
+TP-FGS information
+KP-L example
+PWAUS because
+PW-F before
+PORPBT important
+TKEUFRPBT different
+TKPWOFPLT government
+REPL recommend
+KWROURPB your Honor
+HOUFR however
+TH-BG this can
+TK-LS {^^}
+H-PB {^-^}
+WUS {^uous}
+*EFR {every^}
+A* {>}{&a}
+A*RBGS {>}{&a}
+PW* {>}{&b}
+PW*RBGS {>}{&b}
+#KR* {>}{&c}
+KR* {>}{&c}
+KR*RBGS {>}{&c}
+TK* {>}{&d}
+TK*RBGS {>}{&d}
+#*E {>}{&e}
+*E {>}{&e}
+TP* {>}{&f}
+TP*RBGS {>}{&f}
+TKPW* {>}{&g}
+TKPW*RBGS {>}{&g}
+TKW* {>}{&g}
+H* {>}{&h}
+H*RBGS {>}{&h}
+#*EU {>}{&i}
+*EU {>}{&i}
+SKWR* {>}{&j}
+#K* {>}{&k}
+K* {>}{&k}
+K*RBGS {>}{&k}
+HR* {>}{&l}
+HR*RB {>}{&l}
+HR*RBGS {>}{&l}
+PH* {>}{&m}
+PH*RB {>}{&m}
+PH*RBGS {>}{&m}
+TPH* {>}{&n}
+TPH*RBGS {>}{&n}
+O* {>}{&o}
+O*RBGS {>}{&o}
+P* {>}{&p}
+P*RBGS {>}{&p}
+#KW* {>}{&q}
+KW* {>}{&q}
+KW*RBGS {>}{&q}
+#R* {>}{&r}
+R* {>}{&r}
+R*RBGS {>}{&r}
+S* {>}{&s}
+S*RBGS {>}{&s}
+T* {>}{&t}
+T*RBGS {>}{&t}
+#*U {>}{&u}
+*U {>}{&u}
+*URBGS {>}{&u}
+SR* {>}{&v}
+SR*RBGS {>}{&v}
+#W* {>}{&w}
+W* {>}{&w}
+W*RBGS {>}{&w}
+KP* {>}{&x}
+KP*RBGS {>}{&x}
+#KWR* {>}{&y}
+KWR* {>}{&y}
+KWR*EURBGS {>}{&y}
+KWR*RBGS {>}{&y}
+STKPW* {>}{&z}
+SAO*E {>}{&z}
+SAO*ERBGS {>}{&z}`};
+/* ───────── 1. 鍵位表：想改鍵位只要改這裡 ───────── */
+const ZH_KEYS = { // 實體鍵 → 注音
+  KeyQ:'ㄅ',KeyW:'ㄉ',KeyE:'ㄍ',KeyR:'ㄏ',KeyT:'ㄋ', KeyA:'ㄗ',KeyS:'ㄘ',KeyD:'ㄙ',KeyF:'ㄖ',KeyG:'ㄌ', KeyZ:'ㄇ',KeyX:'ㄈ',
+  KeyC:'ㄧ',KeyV:'ㄨ', KeyB:'˙',KeyN:'ˊ',KeyM:'ˋ',
+  KeyY:'ㄚ',KeyU:'ㄞ',KeyI:'ㄟ',KeyO:'ㄠ',KeyP:'ㄡ',BracketLeft:'ㄦ', KeyH:'ㄜ',KeyJ:'ㄢ',KeyK:'ㄣ',KeyL:'ㄤ',Semicolon:'ㄥ',Quote:'ㄛ' };
+const EN_KEYS = { // 與 Plover 預設相同
+  KeyQ:'S-',KeyA:'S-',KeyW:'T-',KeyS:'K-',KeyE:'P-',KeyD:'W-',KeyR:'H-',KeyF:'R-', KeyC:'A',KeyV:'O',KeyN:'E',KeyM:'U',
+  KeyT:'*',KeyG:'*',KeyY:'*',KeyH:'*', KeyU:'-F',KeyJ:'-R',KeyI:'-P',KeyK:'-B',KeyO:'-L',KeyL:'-G',KeyP:'-T',Semicolon:'-S',BracketLeft:'-D',Quote:'-Z',
+  Digit1:'#',Digit2:'#',Digit3:'#',Digit4:'#',Digit5:'#',Digit6:'#',Digit7:'#',Digit8:'#',Digit9:'#',Digit0:'#' };
+const KEYMAP = { zh:ZH_KEYS, en:EN_KEYS };
+const capOf = c => c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):({BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Space:'空白'}[c]||c);
+const symToCap = { zh:{}, en:{} };
+for (const m of ['zh','en']) for (const [c,s] of Object.entries(KEYMAP[m])) (symToCap[m][s] ||= []).push(capOf(c));
+
+/* ───────── 2. 中文：注音 ⇄ 和弦 ───────── */
+const Z_ORDER = [...'ㄅㄉㄍㄗㄘㄙㄇㄈㄋㄌㄏㄖㄧㄨㄚㄛㄜㄞㄟㄠㄡㄢㄣㄤㄥㄦˊˋ˙'];
+const INIT_OF = { ㄅ:'ㄅ',ㄉ:'ㄉ',ㄍ:'ㄍ',ㄏ:'ㄏ',ㄋ:'ㄋ',ㄌ:'ㄌ',ㄇ:'ㄇ',ㄈ:'ㄈ',ㄗ:'ㄗ',ㄘ:'ㄘ',ㄙ:'ㄙ',ㄖ:'ㄖ',
+  ㄅㄏ:'ㄆ',ㄉㄏ:'ㄊ',ㄍㄏ:'ㄎ', ㄗㄖ:'ㄓ',ㄘㄖ:'ㄔ',ㄙㄖ:'ㄕ' };           // +ㄏ＝送氣、+ㄖ＝捲舌
+const PALATAL = { ㄗ:'ㄐ',ㄘ:'ㄑ',ㄙ:'ㄒ' };                                    // 遇到 ㄧ／ㄩ 變成 ㄐㄑㄒ
+const KEYS_OF = Object.fromEntries(Object.entries(INIT_OF).map(([k,v])=>[v,[...k]]));
+KEYS_OF.ㄐ=['ㄗ']; KEYS_OF.ㄑ=['ㄘ']; KEYS_OF.ㄒ=['ㄙ'];
+const INITIALS='ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙ', FINALS='ㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ';
+const zhSort = a => Z_ORDER.filter(s=>a.includes(s));
+function zhParts(syl){ const p={i:'',m:'',f:'',t:''}; for(const c of syl){ if(INITIALS.includes(c))p.i=c; else if('ㄧㄨㄩ'.includes(c))p.m=c; else if(FINALS.includes(c))p.f=c; else p.t=c; } return p; }
+const TONE_KEYS={'':[],ˊ:['ˊ'],ˋ:['ˋ'],ˇ:['ˊ','ˋ'],'˙':['˙']};
+const MED_KEYS={'':[],ㄧ:['ㄧ'],ㄨ:['ㄨ'],ㄩ:['ㄧ','ㄨ']};
+function zhEncode(syl){ const p=zhParts(syl); return zhSort([...(p.i?KEYS_OF[p.i]:[]),...MED_KEYS[p.m],...(p.f?[p.f==='ㄝ'?'ㄜ':p.f]:[]),...TONE_KEYS[p.t]]); }
+function zhDecode(chord){ // 回傳注音字串；組不成音節回傳 null
+  const has=s=>chord.includes(s), ini=chord.filter(s=>'ㄅㄉㄍㄗㄘㄙㄇㄈㄋㄌㄏㄖ'.includes(s)).join('');
+  let i=''; if(ini){ i=INIT_OF[ini]; if(!i) return null; }
+  const m=has('ㄧ')&&has('ㄨ')?'ㄩ':has('ㄧ')?'ㄧ':has('ㄨ')?'ㄨ':'';
+  if(m==='ㄧ'||m==='ㄩ') i=PALATAL[i]||i;
+  const fs=chord.filter(s=>FINALS.includes(s)); if(fs.length>1) return null;
+  let f=fs[0]||''; if(f==='ㄜ'&&(m==='ㄧ'||m==='ㄩ')) f='ㄝ';
+  const a=has('ˊ'),b=has('ˋ'),c=has('˙'); if(c&&(a||b)) return null;
+  return i+m+f+(c?'˙':a&&b?'ˇ':a?'ˊ':b?'ˋ':'');
+}
+
+/* ───────── 3. 英文：Steno 筆畫 ⇄ 和弦 ───────── */
+const E_ORDER=['#','S-','T-','K-','P-','W-','H-','R-','A','O','*','E','U','-F','-R','-P','-B','-L','-G','-T','-S','-D','-Z'];
+const NUM={'S-':'1','T-':'2','P-':'3','H-':'4','A':'5','O':'0','-F':'6','-P':'7','-L':'8','-T':'9'};
+const NUM_BACK=Object.fromEntries(Object.entries(NUM).map(([k,v])=>[v,k]));
+function enEncode(chord){ // 鍵 → 筆畫字串，例如 KAT、-T、S-G
+  const c=E_ORDER.filter(s=>chord.includes(s)); let num=c.includes('#'), used=false, l='',mid='',r='';
+  for(const s of c){ if(s==='#')continue; let ch=s.replace('-',''); if(num&&NUM[s]){ch=NUM[s];used=true;}
+    const k=E_ORDER.indexOf(s); if(k<8)l+=ch; else if(k<13)mid+=ch; else r+=ch; }
+  return (num&&!used?'#':'')+l+mid+(r&&!mid?'-':'')+r;
+}
+function enParse(str){ // 筆畫字串 → 鍵
+  const out=[]; let p=0;
+  for(const ch of str){ if(ch==='-'){p=Math.max(p,13);continue;}
+    if(NUM_BACK[ch]){ if(!out.includes('#'))out.unshift('#'); out.push(NUM_BACK[ch]); p=E_ORDER.indexOf(NUM_BACK[ch])+1; continue; }
+    let k=p; while(k<E_ORDER.length&&E_ORDER[k].replace('-','')!==ch)k++; if(k>=E_ORDER.length)return null; out.push(E_ORDER[k]); p=k+1; }
+  return out;
+}
+
+/* ───────── 4. 字典解壓 ───────── */
+const Z = { syl:new Map(), read:new Map(), word:new Map(), wread:new Map() };
+const LOG_N=24.5;
+(function loadZh(){
+  const n=c=>parseInt(c,36)/1.8;
+  for(const line of DATA.ZC.split('\n')){ const [s,rest]=line.split(' '); if(zhDecode(zhEncode(s))!==s) continue; const a=[...rest], list=[];
+    for(let i=0;i<a.length;i+=2){ list.push([a[i],n(a[i+1])-LOG_N]); if(!Z.read.has(a[i]))Z.read.set(a[i],[]); Z.read.get(a[i]).push([s,n(a[i+1])]); }
+    Z.syl.set(s,list); }
+  for(const r of Z.read.values()) r.sort((a,b)=>b[1]-a[1]);
+  const ex=new Map(DATA.ZX.split('\n').map(l=>{const [w,...r]=l.split(' ');return [w,r.map(x=>x.split(','))];}));
+  const put=(k,w,sc)=>{ const l=Z.word.get(k); if(!l)Z.word.set(k,[[w,sc]]); else if(!l.some(x=>x[0]===w))l.push([w,sc]); };
+  for(const line of DATA.ZW.split('\n')){ const sc=n(line[0]), len=+line[1], a=[...line.slice(2)];
+    for(let i=0;i<a.length;i+=len){ const w=a.slice(i,i+len), ws=w.join(''), df=w.map(c=>Z.read.get(c)[0][0]), rs=ex.get(ws)||[df], score=sc+2.2*(len-1)-LOG_N;
+      Z.wread.set(ws,rs[0]); for(const r of rs)put(r.join(' '),ws,score); put(df.join(' '),ws,score); } }
+})();
+const E = { map:new Map(DATA.EN.split('\n').map(l=>{const i=l.indexOf(' ');return [l.slice(0,i),l.slice(i+1)];})), rev:null, custom:null, max:6 };
+const enGet = k => E.map.get(k) ?? E.custom?.get(k);
+function enRev(){ if(E.rev)return E.rev; const r=new Map(); const add=(k,v)=>{const w=v.toLowerCase();const l=r.get(w);if(!l)r.set(w,[k]);else if(!l.includes(k))l.push(k);};
+  E.map.forEach((v,k)=>add(k,v)); E.custom?.forEach((v,k)=>add(k,v)); return E.rev=r; }
+
+/* 簡碼：首字聲母 ＋ 末字介音韻母 ＋ 輕聲鍵 */
+const BRIEF_WORDS = {
+  daily:'因為 所以 但是 如果 可以 沒有 什麼 怎麼 我們 他們 現在 時候 知道 應該 可能 已經 開始 問題 謝謝 大家 今天 明天 台灣 這樣 為什麼 不好意思'.split(' '),
+  court:'法官 檢察官 書記官 律師 被告 原告 證人 證據 當事人 法院 開庭 筆錄 陳述 異議 判決 審判長 交互詰問'.split(' ') };
+const readWord = w => Z.wread.get(w) || [...w].map(c=>Z.read.get(c)?.[0][0]);
+function briefKeys(w){ const r=readWord(w), a=zhParts(r[0]), b=zhParts(r[r.length-1]);
+  return zhSort([...(a.i?KEYS_OF[a.i]:[]),...MED_KEYS[b.m],...(b.f?[b.f==='ㄝ'?'ㄜ':b.f]:[]),'˙']); }
+const BRIEF=new Map(), BRIEF_REV=new Map(), BRIEF_SKIP=[];
+for(const w of [...BRIEF_WORDS.daily,...BRIEF_WORDS.court]){ const k=briefKeys(w), id=k.join(''), s=zhDecode(k);
+  if(BRIEF.has(id)||(s&&Z.syl.has(s)&&Z.read.get(Z.syl.get(s)[0][0])[0][0]===s)) BRIEF_SKIP.push(w+'×'+(BRIEF.get(id)||s)); else { BRIEF.set(id,w); BRIEF_REV.set(w,k); } }
+
+/* ───────── 5. 中文選字：找整句最順的組合 ───────── */
+function bestChars(items){ // items:[{syl,ch,fixed}]，直接改寫 ch
+  const n=items.length, best=Array(n+1).fill(null); best[0]={s:0};
+  for(let i=0;i<n;i++){ if(!best[i])continue;
+    for(let L=1;L<=4&&i+L<=n;L++){ const seg=items.slice(i,i+L), l=L===1?Z.syl.get(seg[0].syl):Z.word.get(seg.map(x=>x.syl).join(' ')); 
+      const hit=l?.find(([w])=>seg.every((x,j)=>!x.fixed||x.ch===[...w][j])) || (L===1?[seg[0].ch||seg[0].syl,-30]:null); if(!hit)continue;
+      const s=best[i].s+hit[1]; if(!best[i+L]||s>best[i+L].s)best[i+L]={s,p:i,w:hit[0]}; } }
+  for(let k=n;k>0;k=best[k].p)[...best[k].w].forEach((c,j)=>{ if(best[k].p+j<k) items[best[k].p+j].ch=c; });
+}
+function candidates(items,idx){ // 先列詞、再列單字
+  const out=[]; for(let L=4;L>=2;L--){ const st=idx-L+1; if(st<0)continue; const seg=items.slice(st,idx+1); if(seg.some(x=>!x.syl))continue;
+    for(const [w] of Z.word.get(seg.map(x=>x.syl).join(' '))||[]) out.push({w,st}); }
+  for(const [w] of Z.syl.get(items[idx].syl)||[]) out.push({w,st:idx});
+  return out.slice(0,90);
+}
+
+/* ───────── 6. 英文翻譯：最長筆畫優先＋自動空格大小寫 ───────── */
+function enLookup(key){ const v=enGet(key); if(v!=null)return v;
+  const parts=key.split('/'), last=enParse(parts.at(-1)); if(!last||last.length<2)return null; // 字尾 -Z -S -D -G 自動拆出
+  for(const [s,suf] of [['-Z','{^s}'],['-S','{^s}'],['-D','{^ed}'],['-G','{^ing}']]) if(last.includes(s)){
+    const b=enGet([...parts.slice(0,-1),enEncode(last.filter(x=>x!==s))].join('/')); if(b!=null&&!b.startsWith('{')) return b+suf; }
+  return null; }
+function enPush(tr,stroke){ // tr: 已翻譯清單
+  for(let k=Math.min(tr.length,E.max);k>0;k--){ const tail=tr.slice(-k), key=[...tail.flatMap(t=>t.st),stroke].join('/'), v=enLookup(key);
+    if(v!=null&&tail.every(t=>!t.nl)){ tr.splice(-k,k,{st:[...tail.flatMap(t=>t.st),stroke],out:v,old:tail}); return v; } }
+  let v=enLookup(stroke); if(v==null) v=/^\d+$/.test(stroke)?`{&${stroke}}`:null;
+  tr.push({st:[stroke],out:v??stroke,raw:v==null,old:[]}); return v; }
+function enUndo(tr){ const t=tr.pop(); if(t)tr.push(...t.old); return !!t; }
+function joinSuffix(w,suf){ const m=/([A-Za-z]+)$/.exec(w); if(!m||!/^(s|ed|ing|er|est)$/.test(suf))return w+suf; const x=m[1];
+  if(suf==='s') return /(s|x|z|ch|sh)$/i.test(x)?w+'es':/[^aeiou]y$/i.test(x)?w.slice(0,-1)+'ies':w+'s';
+  if(suf!=='ing'&&/[^aeiou]y$/i.test(x)) return w.slice(0,-1)+'i'+suf;
+  if(/ie$/i.test(x)&&suf==='ing') return w.slice(0,-2)+'ying';
+  if(/[^eo]e$/i.test(x)||(suf!=='ing'&&/e$/i.test(x))) return w.slice(0,-1)+suf;
+  if(/^[^aeiou]*[aeiou][bdgklmnprt]$/i.test(x)) return w+x.at(-1)+suf;
+  return w+suf; }
+function enRender(tr){ let t='',glue=true,cap=true,letter=false;
+  const word=(s,g,isL)=>{ if(!s)return; if(cap){s=s[0].toUpperCase()+s.slice(1);cap=false;} t+=(glue||g||(isL&&letter)||/\n$/.test(t)?'':' ')+s; glue=false; letter=!!isL; };
+  for(const x of tr){ if(x.nl){t+='\n';glue=true;cap=true;continue;}
+    for(const a of x.out.match(/\{[^{}]*\}|[^{}]+/g)||[]){ if(a[0]!=='{'){word(a.trim());continue;}
+      const b=a.slice(1,-1);
+      if(b==='.'||b==='?'||b==='!'){t+=b;cap=true;glue=false;letter=false;} else if(b===','||b===':'||b===';'){t+=b;glue=false;letter=false;}
+      else if(b==='-|'){cap=true;} else if(b===''){glue=false;letter=false;} else if(b==='^'||b==='^^'){glue=true;} else if(b[0]==='&'){word(b.slice(1),false,true);}
+      else if(/^(PLOVER|MODE|#|>|<|\*|~)/.test(b)||b[0]==='#'){ if(/Return/.test(b)){t+='\n';glue=true;} }
+      else { const s=b[0]==='^',e=b.at(-1)==='^', c=b.replace(/^\^|\^$/g,''); if(s&&c){t=joinSuffix(t,c);glue=false;letter=false;} else word(c,s); if(e)glue=true; } } }
+  return t; }
+const enPretty = v => v==null?null:v.replace(/\{([^{}]*)\}/g,(_,b,at)=>b==='-|'?'':b===''?'':b.replace(/^&/,'').replace(/^\^(?=.)/,at?'':'-').replace(/\^$/,'-')).trim()||'（格式指令）';
+
+/* ───────── 7. 關卡 ───────── */
+const zk=(...a)=>a.map(s=>({show:s,keys:zhSort([...s])}));               // 直接指定按鍵
+const zs=str=>str.split(' ').map(s=>({show:s,keys:zhEncode(s)}));         // 注音音節
+const zc=str=>[...str].map((c,i,a)=>({show:c,sub:Z.read.get(c)[0][0],keys:zhEncode(Z.read.get(c)[0][0])}));
+const zp=list=>list.flatMap(w=>{ if(BRIEF_REV.has(w)) return [{show:w,sub:readWord(w).join(' '),keys:BRIEF_REV.get(w),brief:1}]; const r=readWord(w); return [...w].map((c,i)=>({show:c,sub:r[i],keys:zhEncode(r[i])})); });
+const zb=list=>zp(list.filter(w=>BRIEF_REV.has(w)));
+const ek=str=>str.split(' ').map(p=>{const [show,st]=p.split('=');return {show,sub:st&&st!==show?st:'',keys:enParse(st||show)};});
+const ew=str=>str.split('|').map(p=>{const [w,st]=p.split('=');const s=st||(enRev().get(w.toLowerCase())||[]).find(k=>!k.includes('/')); if(!s)throw Error('缺 '+w);return {show:w,sub:s,text:w,keys:enParse(s)};});
+const LESSONS={
+ zh:[
+  {t:'單手鍵位',d:'一次一鍵，先記位置',l:[
+   ['左手上排','ㄅㄉㄍㄏ 由外往內，ㄋ 在食指內側',()=>zk('ㄅ','ㄉ','ㄍ','ㄏ','ㄋ')],
+   ['左手中排','ㄗㄘㄙㄖ 是出現最多的一排',()=>zk('ㄗ','ㄘ','ㄙ','ㄖ','ㄌ')],
+   ['左手下排','ㄇㄈ 用小指與無名指，ㄧㄨ 用左拇指',()=>zk('ㄇ','ㄈ','ㄧ','ㄨ')],
+   ['右手上排','ㄞㄟㄠㄡ 連成一排，ㄚ 往內、ㄦ 往外',()=>zk('ㄚ','ㄞ','ㄟ','ㄠ','ㄡ','ㄦ')],
+   ['右手中排','ㄢㄣㄤㄥ 是右手的家，ㄜ 往內、ㄛ 往外',()=>zk('ㄢ','ㄣ','ㄤ','ㄥ','ㄜ','ㄛ')],
+   ['聲調','右拇指：ˊ ˋ；˙ 在中間。一聲不用按',()=>zk('ˊ','ˋ','˙')]]},
+  {t:'雙鍵和弦',d:'兩指同時按，組出其他注音',l:[
+   ['送氣 ㄆㄊㄎ','ㄅㄉㄍ 加 ㄏ，就變成 ㄆㄊㄎ',()=>zs('ㄆ ㄊ ㄎ')],
+   ['捲舌 ㄓㄔㄕ','ㄗㄘㄙ 加 ㄖ，就變成 ㄓㄔㄕ',()=>zs('ㄓ ㄔ ㄕ')],
+   ['ㄐㄑㄒ','ㄗㄘㄙ 遇到 ㄧ，自動變成 ㄐㄑㄒ',()=>zs('ㄐㄧ ㄑㄧ ㄒㄧ')],
+   ['拇指雙鍵','ㄧ＋ㄨ＝ㄩ，ˊ＋ˋ＝ˇ',()=>[...zs('ㄩ ㄩˇ ㄧˇ ㄨˇ'),...zk('ˊˋ').map(x=>({...x,show:'ˇ'}))]],
+   ['ㄧ 結合韻','左拇指 ㄧ 加右手韻母；ㄝ 和 ㄜ 同一鍵',()=>zs('ㄧㄚ ㄧㄝ ㄧㄠ ㄧㄡ ㄧㄢ ㄧㄣ ㄧㄤ ㄧㄥ')],
+   ['ㄨ 結合韻','左拇指 ㄨ 加右手韻母',()=>zs('ㄨㄚ ㄨㄛ ㄨㄞ ㄨㄟ ㄨㄢ ㄨㄣ ㄨㄤ ㄨㄥ')]]},
+  {t:'一拍一字',d:'雙手一起按，一拍打出一個字',l:[
+   ['一聲字','不用按聲調，最好上手',()=>zc('他天書中開心高花山生吃說')],
+   ['高頻字 1','最常出現的字',()=>zc('的是我不在有人這大來')],
+   ['高頻字 2','開始出現三聲與捲舌',()=>zc('你好可以會上到時要就')],
+   ['大和弦','五到六鍵，最考驗鍵盤',()=>zc('想講選廣轉床強全雙兩')],
+   ['短句：天氣','照順序打完整句',()=>zp(['今','天','天','氣','很','好','我','想','出','去','走','走']),1],
+   ['短句：筆記','照順序打完整句',()=>zc('請你慢慢說我會把重點寫下來'),1]]},
+  {t:'簡碼',d:'首字聲母＋末字韻母＋˙，一拍一個詞',l:[
+   ['日常詞 1','例：因為＝ㄨㄟ＋˙',()=>zb(BRIEF_WORDS.daily.slice(0,14))],
+   ['日常詞 2','例：謝謝＝ㄒ＋ㄧㄝ＋˙',()=>zb(BRIEF_WORDS.daily.slice(14))],
+   ['法庭用語','例：法官＝ㄈ＋ㄨㄢ＋˙',()=>zb(BRIEF_WORDS.court)],
+   ['混合短句','簡碼和單字交替',()=>zp(['我們','現在','開庭','請','證人','說','明']),1]]}],
+ en:[
+  {t:'單手鍵位',d:'一次一鍵，先記位置',l:[
+   ['左手','兩排由外往內：S、TK、PW、HR',()=>ek('S-=S T-=T K-=K P-=P W-=W H-=H R-=R')],
+   ['右手','兩排由內往外：FR、PB、LG、TS',()=>ek('-F -R -P -B -L -G -T -S')],
+   ['右手外側','小指往外伸：D、Z',()=>ek('-T -S -D -Z')],
+   ['拇指母音','左拇指 A O，右拇指 E U',()=>ek('A O E U *')]]},
+  {t:'雙鍵和弦',d:'缺少的字母用組合鍵湊',l:[
+   ['字首 1','左手兩鍵湊出 D B L F M',()=>ek('d=TK b=PW l=HR f=TP m=PH')],
+   ['字首 2','n g y v 與 ch',()=>ek('n=TPH g=TKPW y=KWR v=SR ch=KH q=KW')],
+   ['字尾','右手兩鍵湊出 n m k ch sh',()=>ek('-n=-PB -m=-PL -k=-BG -ch=-FP -sh=-RB -ng=-PBG')],
+   ['短母音 i 與雙母音','E＋U＝短 i',()=>ek('i=EU aw=AU ow=OU oy=OEU')],
+   ['長母音','長 a e i o u',()=>ek('ay=AEU ee=AOE eye=AOEU oh=OE oo=AO you=AOU')]]},
+  {t:'一拍一字',d:'字首＋母音＋字尾，一次按下',l:[
+   ['短母音單字 1','三到四鍵',()=>ew('cat|hat|top|red|sit|cup|hot|pot|let|set')],
+   ['短母音單字 2','加入雙鍵子音',()=>ew('dog|big|map|run|sun|ten|bed|leg|pen|net')],
+   ['長母音單字','母音區一次按兩到四鍵',()=>ew('see|day|time|like|make|take|home|feel|light|night')],
+   ['混合單字','字首字尾都是組合鍵',()=>ew('good|book|black|street|green|world|work|small|house|great')],
+   ['短句','照順序打完整句',()=>ew('I|see|a=AEU|big|black|dog|run|down|the|green|street'),1]]},
+  {t:'簡碼',d:'常用字和片語的縮寫',l:[
+   ['最常用字','有些只要一鍵',()=>ew('the|of|and|to|in|that|it|is=S|for|with|you|have')],
+   ['長字縮寫','只打關鍵音',()=>ew('because=PWAUS|people=PAOEPL|about=PW|something=S-G|question=KWE|government=TKPWOFT|information=TP-FGS|different=TKEUFRPBT|together=TOGT|experience=SPAOERPBS')],
+   ['片語','好幾個字一拍完成',()=>ew("of the=-FT|in the=TPH-T|to the=TOT|on the=OPBT|for the=TP-RT|do you=TKOU|did you=TKU|I think=KWREUBG|as soon as=S-PBS|a lot of=HROEFLT")],
+   ['法庭用語','法庭速記員的日常',()=>ew('court=KORT|judge=SKWRUPBLG|evidence=AEFD|defendant=TK-FT|witness=W-PBS|lawyer=HRAUR|objection=OBGS|your Honor=KWROURPB')]]}]};
+
+/* ───────── 8. 狀態與儲存 ───────── */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STORE='steno-trainer-v1';
+const S=Object.assign({mode:'zh',view:'learn',theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light',input:'chord',glow:true,caps:true,sound:false,at:{zh:[0,0],en:[0,0]},best:{}},(()=>{try{return JSON.parse(localStorage.getItem(STORE))||{};}catch{return {};}})());
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(S));}catch{}};
+const phone=matchMedia('(max-width:719px)');
+const viewNow=()=>phone.matches?'look':S.view;
+let toastT; const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);};
+
+/* ───────── 9. 音效（現場合成，不需音檔） ───────── */
+let ac; function beep(kind){ if(!S.sound)return; ac||=new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended')ac.resume();
+  const t=ac.currentTime, tone=(f,at,dur,v,type='sine')=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t+at);g.gain.setValueAtTime(0.0001,t+at);g.gain.exponentialRampToValueAtTime(v,t+at+.004);g.gain.exponentialRampToValueAtTime(.0001,t+at+dur);o.connect(g).connect(ac.destination);o.start(t+at);o.stop(t+at+dur+.02);};
+  if(kind==='tick')tone(210,0,.05,.10,'triangle'); if(kind==='bad')tone(120,0,.12,.10,'triangle'); if(kind==='done'){tone(523,0,.22,.07);tone(784,.11,.3,.07);} }
+
+/* ───────── 10. 虛擬鍵盤 ───────── */
+const KB_POS={ // [符號, 欄, 列, 跨欄, 跨列, 樣式]
+ zh:[...'ㄅㄉㄍㄏㄋ'].map((s,i)=>[s,i+1,1]).concat([...'ㄗㄘㄙㄖㄌ'].map((s,i)=>[s,i+1,2]),[['ㄇ',1,3],['ㄈ',2,3],['ㄧ',4,3,1,1,'thumb'],['ㄨ',5,3,1,1,'thumb'],['˙',6,3,1,1,'thumb'],['ˊ',7,3,1,1,'thumb'],['ˋ',8,3,1,1,'thumb']],[...'ㄚㄞㄟㄠㄡㄦ'].map((s,i)=>[s,i+7,1]),[...'ㄜㄢㄣㄤㄥㄛ'].map((s,i)=>[s,i+7,2])),
+ en:[['#',1,1,12,1,'numb'],['S-',1,2,1,2,'tall'],['T-',2,2],['P-',3,2],['H-',4,2],['K-',2,3],['W-',3,3],['R-',4,3],['*',5,2,3,2,'tall'],['-F',8,2],['-P',9,2],['-L',10,2],['-T',11,2],['-D',12,2],['-R',8,3],['-B',9,3],['-G',10,3],['-S',11,3],['-Z',12,3],['A',4,4,1,1,'thumb'],['O',5,4,1,1,'thumb'],['E',7,4,1,1,'thumb'],['U',8,4,1,1,'thumb']] };
+const keyEl={};
+function drawKb(){ const kb=$('#kb'); kb.className='kb '+S.mode+(S.caps||phone.matches?'':' nocaps'); kb.innerHTML=''; for(const k in keyEl)delete keyEl[k];
+  for(const [s,c,r,cs=1,rs=1,cl=''] of KB_POS[S.mode]){ const d=document.createElement('div'); d.className='key '+cl; d.style.gridArea=`${r}/${c}/span ${rs}/span ${cs}`;
+    const caps=symToCap[S.mode][s]; d.innerHTML=esc(s.replace('-',''))+`<small>${s==='#'?'1–0':esc(caps.join(cl==='tall'&&cs===1?'\n':' '))}</small>`; kb.append(d); keyEl[s]=d; } }
+let marks={miss:[],extra:[]}, lookKeys=[];
+function paint(){ const v=viewNow(), next=v==='look'?lookKeys:v==='learn'&&S.glow&&!L.over?(L.items[L.i]?.keys||[]):[]; const down=[...eng.chord];
+  for(const [s,el] of Object.entries(keyEl)){ el.classList.toggle('on',next.includes(s)); el.classList.toggle('down',down.includes(s)); el.classList.toggle('miss',!down.length&&marks.miss.includes(s)); el.classList.toggle('extra',!down.length&&marks.extra.includes(s)); } }
+
+/* ───────── 11. 和弦引擎：第一鍵按下開始收集，全部放開才送出 ───────── */
+const eng={ held:new Set(), codes:new Set(), chord:new Set(), t0:0, paused:false,
+  reset(){this.held.clear();this.codes.clear();this.chord.clear();preview();paint();},
+  sync(){this.chord=new Set([...this.codes].map(c=>KEYMAP[S.mode][c]));},
+  commit(){const c=[...this.chord],t0=this.t0;this.held.clear();this.codes.clear();this.chord.clear(); if(c.length)onStroke(S.mode==='zh'?zhSort(c):E_ORDER.filter(s=>c.includes(s)),t0); preview();paint();} };
+const typing=()=>['learn','free'].includes(viewNow())&&!$('dialog[open]')&&$('#more').hidden;
+addEventListener('keydown',e=>{
+  if($('#dTest').open)return testKey(e,true);
+  if(e.key==='Escape'){ if(!$('#more').hidden){e.preventDefault();return toggleMore(false);} if($('dialog[open]'))return; if(typing()){eng.paused=!eng.paused;eng.reset();hint();} return; }
+  if(e.target.matches?.('input,textarea')||!typing()||eng.paused)return;
+  if(e.metaKey||e.ctrlKey||e.altKey){ if(eng.chord.size)eng.reset(); return; }        // 讓 Cmd+R 等快捷鍵照常運作
+  if(e.code==='Tab')return;
+  if(document.activeElement?.matches('button:focus-visible')&&['Enter','Space'].includes(e.code))return;
+  const step=S.input==='step', sym=KEYMAP[S.mode][e.code], free=viewNow()==='free', over=viewNow()==='learn'&&L.over;
+  if(e.code==='Backspace'){e.preventDefault(); if(eng.chord.size)eng.reset(); else if(free)freeUndo(); return;}
+  if(e.code==='Space'){e.preventDefault(); if(e.repeat)return; if(over)startLesson(); else if(step&&eng.chord.size)eng.commit(); return;}
+  if(e.code==='Enter'){e.preventDefault(); if(e.repeat)return; if(over)nextLesson(); else if(free)freeEnter(); return;}
+  if(over){ if(sym)e.preventDefault(); return; }
+  if(free&&S.mode==='zh'&&/^Digit\d$/.test(e.code)){e.preventDefault();if(!e.repeat)pickCand(+e.code[5]);return;}
+  if(free&&S.mode==='zh'&&ZH_PUNCT[e.code]){e.preventDefault();if(!e.repeat)freeLiteral(ZH_PUNCT[e.code]);return;}
+  if(!sym){ if(e.key.length===1||e.key==='Process')e.preventDefault(); return; }
+  e.preventDefault(); if(e.repeat)return;
+  if(!eng.chord.size){eng.t0=performance.now();marks={miss:[],extra:[]};}
+  if(step){ eng.codes.has(e.code)?eng.codes.delete(e.code):eng.codes.add(e.code); } else { eng.held.add(e.code); eng.codes.add(e.code); }
+  eng.sync(); beep('tick'); preview(); paint();
+});
+addEventListener('keyup',e=>{ if($('#dTest').open)return testKey(e,false); if(S.input==='step')return;
+  if(e.key==='Meta'){ if(eng.held.size)eng.reset(); return; }                           // macOS 按住 Cmd 時會漏掉放開事件
+  if(eng.held.delete(e.code)&&!eng.held.size)eng.commit(); });
+addEventListener('blur',()=>{ eng.reset(); T.held.clear(); });
+
+function describe(c){ // 目前按住的鍵 → 原始碼與預計輸出
+  if(S.mode==='zh'){ const k=zhSort(c), raw=k.join(''), b=BRIEF.get(raw); if(b)return {raw,out:b}; const s=zhDecode(k); if(s==null)return {raw,out:null}; const l=Z.syl.get(s);
+    let out=l?l[0][0]:null; if(l&&viewNow()==='free'){const it=[...F.zh.slice(tailStart()),{syl:s}].map(x=>({...x}));bestChars(it);out=it.at(-1).ch;} return {raw,syl:s,out:out?`${s} ${out}`:s}; }
+  const raw=enEncode(c); let v=null; if(viewNow()==='free'){const tr=F.en.slice();v=enPush(tr,raw);}else v=enLookup(raw); return {raw,out:enPretty(v)}; }
+function preview(){ const c=[...eng.chord], raws=$$('[data-raw]'), outs=$$('[data-out]'); 
+  if(!c.length){ const m=marks, t=viewNow()==='learn'&&(m.miss.length||m.extra.length)?[m.miss.length?'少按 '+m.miss.map(lab).join(' '):'',m.extra.length?'多按 '+m.extra.map(lab).join(' '):''].filter(Boolean).join('，'):''; raws.forEach(r=>r.innerHTML=t?`<span class="miss">${esc(t)}</span>`:''); outs.forEach(o=>o.textContent=''); return; }
+  const d=describe(c); raws.forEach(r=>r.textContent=d.raw); outs.forEach(o=>o.textContent=d.out??(S.mode==='zh'?'組不成字':'字典沒有')); }
+const lab=s=>s.replace('-','')+(S.caps?`（${symToCap[S.mode][s][0]}）`:'');
+
+/* ───────── 12. 課程 ───────── */
+const L={items:[],i:0,over:false};
+const lessonId=(m,a,b)=>`${m}${a}-${b}`;
+const unit=(m,a)=>a<2?'拍/分':m==='zh'?'字/分':'WPM';
+function buildItems(){ const [a,b]=S.at[S.mode], [, ,fn,ordered]=LESSONS[S.mode][a].l[b], base=fn(); if(ordered)return base;
+  const n=a<2?20:Math.max(20,base.length), out=[]; while(out.length<n){ const r=base.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]); if(base.length>1&&out.length&&r[0]===out.at(-1))r.push(r.shift()); out.push(...r); } return out.slice(0,n); }
+function startLesson(){ Object.assign(L,{items:buildItems(),i:0,over:false,strokes:0,good:0,ms:0,last:0}); marks={miss:[],extra:[]}; $('#done').hidden=true; $('#board').hidden=false; drawLesson(); preview(); }
+function drawTabs(){ const [a,b]=S.at[S.mode], st=LESSONS[S.mode];
+  $('#stages').innerHTML=st.map((s,i)=>`<button data-st="${i}" aria-current="${i===a}"><span>${i+1}</span>${s.t}</button>`).join('');
+  $('#lessons').innerHTML=st[a].l.map((l,i)=>{const r=S.best[lessonId(S.mode,a,i)];return `<button data-le="${i}" aria-current="${i===b}">${esc(l[0])}${r?`<small title="最高速度與最高正確率">${r.spd} ${unit(S.mode,a)}，${r.acc}%</small>`:''}</button>`;}).join(''); }
+function drawLesson(){ drawTabs(); drawItem(); $('#tip').textContent=LESSONS[S.mode][S.at[S.mode][0]].l[S.at[S.mode][1]][1]; }
+function drawItem(){ const it=L.items[L.i], seg=(x)=>`<span>${esc(x.show)}</span>`; $('#cur').textContent=it.show; $('#cur').className=[...it.show].length>(S.mode==='zh'?4:9)?'long':''; $('#sub').textContent=it.sub||'';
+  $('#prev').innerHTML=L.items.slice(Math.max(0,L.i-2),L.i).map(seg).join(''); $('#next').innerHTML=L.items.slice(L.i+1,L.i+6).map(seg).join(''); $('#bar').style.transform=`scaleX(${L.i/L.items.length})`; paint(); }
+function lessonStroke(c,t0){ const it=L.items[L.i], now=performance.now(); L.ms+=Math.min(now-(L.last||t0),8000); L.last=now; L.strokes++;
+  const same=c.length===it.keys.length&&c.every(s=>it.keys.includes(s)), ok=same||(it.text&&enLookup(enEncode(c))===it.text);
+  if(!ok){ marks={miss:it.keys.filter(s=>!c.includes(s)),extra:c.filter(s=>!it.keys.includes(s))}; beep('bad'); return; }
+  marks={miss:[],extra:[]}; L.good++; L.i++; if(L.i<L.items.length)return drawItem(); finish(); }
+function finish(){ L.over=true; const [a,b]=S.at[S.mode], min=L.ms/6e4, chars=L.items.reduce((n,x)=>n+(S.mode==='zh'?[...x.show].length:x.show.length+1),0);
+  const spd=Math.round((a<2?L.good:S.mode==='zh'?chars:chars/5)/min), acc=Math.round(L.good/L.strokes*100), id=lessonId(S.mode,a,b), old=S.best[id];
+  S.best[id]={spd:Math.max(spd,old?.spd||0),acc:Math.max(acc,old?.acc||0)}; save(); beep('done'); drawTabs();
+  const last=a===3&&b===LESSONS[S.mode][3].l.length-1;
+  $('#board').hidden=true; const d=$('#done'); d.hidden=false; d.innerHTML=`<div class="nums"><div><b>${spd}</b><span>${unit(S.mode,a)}</span></div><div><b>${acc}%</b><span>正確率</span></div><div><b>${(L.ms/L.strokes/1000).toFixed(2)}</b><span>秒／拍</span></div></div>
+   <p class="tip">${!old?'第一次完成，已記下成績。':spd>old.spd?`比之前最快的 ${old.spd} 又快了一些。`:`最快紀錄是 ${old.spd} ${unit(S.mode,a)}。`}</p><div class="acts"><button id="again">再練一次<kbd>空白鍵</kbd></button>${last?'':'<button id="nextL" class="pri">下一課<kbd>Enter</kbd></button>'}</div>`; paint(); }
+function nextLesson(){ let [a,b]=S.at[S.mode]; if(++b>=LESSONS[S.mode][a].l.length){ if(a===3)return startLesson(); a++;b=0; } S.at[S.mode]=[a,b]; save(); startLesson(); }
+
+/* ───────── 13. 自由打字 ───────── */
+const ZH_PUNCT={Comma:'，',Period:'。',Slash:'？',BracketRight:'、',Backslash:'！'};
+const F={zh:[],en:[],tape:{zh:[],en:[]},stat:{zh:{n:0,ms:0,last:0},en:{n:0,ms:0,last:0}},sel:null,page:0,gid:0};
+const tailStart=()=>{let i=F.zh.length;while(i>0&&F.zh[i-1].syl&&F.zh.length-i<14)i--;return i;};
+const rethink=()=>{const st=tailStart(),t=F.zh.slice(st);if(t.length)bestChars(t);};
+function freeStroke(c,t0){ const s=F.stat[S.mode], now=performance.now(); let out,raw,cols;
+  if(S.mode==='zh'){ raw=c.join(''); const b=BRIEF.get(raw), syl=zhDecode(c); 
+    if(b){ F.gid++; const r=readWord(b); [...b].forEach((ch,i)=>F.zh.push({syl:r[i],ch,fixed:true,g:F.gid})); out=b; }
+    else if(syl&&Z.syl.has(syl)){ F.zh.push({syl,ch:'',g:++F.gid}); rethink(); out=syl; }
+    else { beep('bad'); toast(syl?`沒有「${syl}」這個音`:'這組按鍵組不成注音'); return; }
+    F.sel=null; F.page=0;
+    const g=(a,n)=>{const x=c.filter(k=>a.includes(k)).join('');return x+'　'.repeat(Math.max(0,n-[...x].length));}; const tone=c.filter(k=>'ˊˋ˙'.includes(k)).join(''); cols=g('ㄅㄉㄍㄗㄘㄙㄇㄈㄋㄌㄏㄖ',2)+g('ㄧㄨ',2)+g('ㄚㄛㄜㄞㄟㄠㄡㄢㄣㄤㄥㄦ',1)+tone;
+  } else { raw=enEncode(c); if(raw==='*'){freeUndo();return;} out=enPretty(enPush(F.en,raw))??'—'; cols=E_ORDER.map(k=>c.includes(k)?k.replace('-',''):' ').join(''); }
+  s.ms+=Math.min(now-(s.last||t0),5000); s.last=now; s.n++; F.tape[S.mode].push([cols,out]); if(F.tape[S.mode].length>200)F.tape[S.mode].shift(); drawFree(); }
+function freeUndo(){ if(S.mode==='zh'){ if(!F.zh.length)return; const g=F.zh.at(-1).g; while(F.zh.length&&F.zh.at(-1).g===g)F.zh.pop(); F.sel=null;F.page=0;rethink(); } else if(!enUndo(F.en))return; F.tape[S.mode].pop(); drawFree(); }
+function freeLiteral(ch){ F.zh.push({ch,g:++F.gid}); F.sel=null; F.tape.zh.push(['',ch==='\n'?'換行':ch]); drawFree(); }
+function freeEnter(){ if(S.mode==='zh')freeLiteral('\n'); else {F.en.push({nl:true,st:[],out:'',old:[]});F.tape.en.push(['','換行']);drawFree();} }
+const selIdx=()=>F.sel??(F.zh.at(-1)?.syl?F.zh.length-1:-1);
+function pickCand(n){ const i=selIdx(); if(i<0)return; const cs=candidates(F.zh,i); if(n===0){F.page=(F.page+1)*9<cs.length?F.page+1:0;return drawFree();} const c=cs[F.page*9+n-1]; if(!c)return;
+  [...c.w].forEach((ch,j)=>Object.assign(F.zh[c.st+j],{ch,fixed:true})); F.page=0; F.sel=null; rethink(); drawFree(); }
+const freeText=()=>S.mode==='zh'?F.zh.map(x=>x.ch).join(''):enRender(F.en);
+function drawFree(){ const t=$('#text'), txt=freeText();
+  if(!txt)t.innerHTML=`<span class="cr"></span> <span class="ph">${S.mode==='zh'?'直接開始按。標點用 , . / ] \\ 打出 ，。？、！':'直接開始按。句點 TP-PL、逗號 KW-BG、問號 H-F'}</span>`;
+  else t.innerHTML=(S.mode==='zh'?F.zh.map((x,i)=>x.syl?`<span class="c${F.sel===i?' sel':''}" data-i="${i}">${esc(x.ch)}</span>`:esc(x.ch)).join(''):esc(txt))+'<span class="cr"></span>'; if(F.sel==null)t.scrollTop=1e9;
+  const i=S.mode==='zh'?selIdx():-1, cs=i>=0?candidates(F.zh,i):[]; $('#cands').innerHTML=cs.slice(F.page*9,F.page*9+9).map((c,k)=>`<button data-c="${k+1}"><small>${k+1}</small>${esc(c.w)}</button>`).join('')+(cs.length>9?`<button data-c="0"><small>0</small>更多</button>`:'');
+  const tp=F.tape[S.mode]; $('#tape').innerHTML=tp.length?tp.slice(-24).map(([a,b])=>`<div><span>${esc(a)}</span><em>${esc(b)}</em></div>`).join(''):'<p>每一拍會印在這裡</p>';
+  const s=F.stat[S.mode], n=S.mode==='zh'?F.zh.filter(x=>x.ch!=='\n').length:txt.length/5; $('#stats').textContent=s.n>1?`${Math.round(n/(s.ms/6e4))} ${S.mode==='zh'?'字/分':'WPM'}　每拍 ${(s.ms/s.n/1000).toFixed(2)} 秒　共 ${s.n} 拍`:''; }
+function onStroke(c,t0){ viewNow()==='free'?freeStroke(c,t0):lessonStroke(c,t0); }
+
+/* ───────── 14. 反查 ───────── */
+let hits=[], hitAt=0; const capsOf=keys=>keys.map(k=>symToCap[S.mode][k][0]).join('＋');
+function look(){ const q=$('#q').value.trim(); hits=[]; hitAt=0; const rows=[]; const add=(b,i,keys)=>hits.push({b,i,keys})-1;
+  if(q&&S.mode==='zh'){ const han=[...q].filter(c=>Z.read.has(c)).slice(0,24), w=han.join('');
+    if(BRIEF_REV.has(w))rows.push(['簡碼',[add(w,BRIEF_REV.get(w).join(''),BRIEF_REV.get(w))]]);
+    if(han.length===1)rows.push(['單字',Z.read.get(w).slice(0,5).map(([s])=>add(w,s,zhEncode(s)))]);
+    else if(han.length){ const ids=[]; for(let i=0;i<han.length;){ let n=4; while(n>1&&!(i+n<=han.length&&Z.wread.has(han.slice(i,i+n).join(''))))n--; const x=han.slice(i,i+n), r=readWord(x.join('')); x.forEach((c,j)=>ids.push(add(c,r[j],zhEncode(r[j])))); i+=n; } rows.push(['逐字',ids]); } }
+  else if(q){ const rev=enRev(), one=x=>(rev.get(x.toLowerCase())||[]).slice().sort((a,b)=>a.split('/').length-b.split('/').length), whole=one(q), row=(lb,list)=>list.slice(0,4).forEach((k,n)=>rows.push([n?'':lb,k.split('/').map(p=>add('',p,enParse(p)||[]))]));
+    if(whole.length)row(q,whole); else for(const w of q.split(/\s+/).slice(0,8)){const f=one(w);if(f.length)row(w,f.slice(0,1));} }
+  $('#res').innerHTML=rows.map(([lb,ids])=>`<div class="row"><span${S.mode==='en'?' style="width:auto;min-width:72px;color:var(--text)"':''}>${esc(lb)}</span>${ids.map(i=>`<button class="hit" data-h="${i}">${hits[i].b?`<b>${esc(hits[i].b)}</b>`:''}<i>${esc(hits[i].i)}</i><small>${esc(capsOf(hits[i].keys))}</small></button>`).join('')}</div>`).join('')||(q?`<p class="muted">${S.mode==='zh'?'找不到這個字。請輸入中文字或詞。':`字典裡沒有「${esc(q)}」。${E.custom?'試試原形或別的拼法。':'內建約三千個常用字，可以從右上角選單匯入完整 Plover 字典。'}`}</p>`:`<p class="muted">${S.mode==='zh'?'輸入中文字或詞，鍵盤會亮起對應按鍵。例如：因為、廣場':'輸入英文單字，鍵盤會亮起對應按鍵。例如：because、in the'}</p>`); showHit(0); }
+function showHit(i){ hitAt=i; lookKeys=hits[i]?.keys||[]; $$('.hit').forEach(h=>h.setAttribute('aria-pressed',+h.dataset.h===i)); paint(); }
+
+/* ───────── 15. 鍵盤檢測 ───────── */
+const T={held:new Set(),seen:new Set(),max:0,at:0,res:{},fail:0};
+const SETS=[['是','KeyD KeyF KeyM'],['中','KeyA KeyF KeyV Semicolon'],['想','KeyD KeyC KeyL KeyN KeyM'],['廣','KeyE KeyV KeyL KeyN KeyM'],['選','KeyD KeyC KeyV KeyJ KeyN KeyM'],['cat','KeyS KeyC KeyP'],['good','KeyW KeyS KeyE KeyD KeyC KeyV BracketLeft'],['night','KeyW KeyE KeyR KeyC KeyV KeyN KeyM KeyP'],['judge','KeyA KeyS KeyD KeyF KeyM KeyI KeyK KeyO KeyL']].map(([n,k])=>[n,k.split(' ')]);
+const ROWS=['QWERTYUIOP[','ASDFGHJKL;\'','ZXCVBNM,./'], toCode=c=>({'[':'BracketLeft',';':'Semicolon',"'":'Quote',',':'Comma','.':'Period','/':'Slash'}[c]||'Key'+c);
+function drawTest(){ const want=SETS[T.at]?.[1]||[]; $('#mini').innerHTML=ROWS.map(r=>'<div>'+[...r].map(c=>{const k=toCode(c);return `<i class="${T.held.has(k)?'lit':want.includes(k)?'want':''}">${esc(c)}</i>`;}).join('')+'</div>').join('')+`<div><i class="sp${T.held.has('Space')?' lit':''}">空白鍵</i></div>`;
+  $('#tNow').textContent=T.held.size; $('#tMax').textContent=T.max;
+  $('#tests').innerHTML=SETS.map(([n,k],i)=>{const r=T.res[n];return `<button data-t="${i}" aria-current="${i===T.at}" class="${r==='ok'?'ok':r?'no':''}"><b>${n}</b><span>${k.map(capOf).join(' ')}</span><em>${r==='ok'?'通過':r?'缺 '+r:k.length+' 鍵'}</em></button>`;}).join('');
+  const all=SETS.map(s=>T.res[s[0]]), zh=all.slice(0,5), done=all.every(Boolean), ok=all.every(r=>r==='ok'); $('#tEnd').innerHTML=!done?'':`<span>${ok?'全部通過，用「同時按」最順。':zh.every(r=>r==='ok')?'中文沒問題，英文的大和弦會漏鍵。':'部分和弦會漏鍵，用「逐鍵」就能學完全部關卡。'}</span><button class="pri" data-use="${ok?'chord':'step'}">改用${ok?'同時按':'逐鍵'}</button>`; }
+function testKey(e,down){ if(e.key==='Escape'||e.metaKey||e.ctrlKey||e.code==='Tab')return; if(e.target.matches?.('button:focus-visible')&&['Enter','Space'].includes(e.code))return; e.preventDefault(); if(e.repeat)return; const cur=SETS[T.at];
+  if(down){ if(!T.held.size)T.seen.clear(); T.held.add(e.code); T.seen.add(e.code); T.max=Math.max(T.max,T.held.size); if(cur&&cur[1].every(k=>T.held.has(k))){T.res[cur[0]]='ok';$('#tMsg').textContent=`「${cur[0]}」通過`;} }
+  else { T.held.delete(e.code); if(!T.held.size&&cur){ const miss=cur[1].filter(k=>!T.seen.has(k)), hit=cur[1].length-miss.length;
+      if(T.res[cur[0]]==='ok'){ const n=SETS.findIndex(s=>!T.res[s[0]]); T.at=n; T.fail=0; }
+      else if(hit>=2&&!miss.length)$('#tMsg').textContent='鍵都收到了，但沒有同時按住，再試一次。';
+      else if(hit>=2){ const m=miss.map(capOf).join(' '); if(++T.fail<2)$('#tMsg').textContent=`沒收到 ${m}。確定都有按到嗎？再試一次。`;
+        else { T.res[cur[0]]=m; T.fail=0; $('#tMsg').textContent=`「${cur[0]}」還是漏了 ${m}，這組鍵在你的鍵盤上會衝突。`; const n=SETS.findIndex(s=>!T.res[s[0]]); T.at=n; } } } }
+  drawTest(); }
+
+/* ───────── 16. 規則說明 ───────── */
+const pairs=o=>'<div class="pairs">'+o.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')+'</div>';
+function rules(){ $('#rTitle').textContent=S.mode==='zh'?'中文和弦規則':'英文 Steno 規則'; const c=k=>capsOf(k);
+  $('#rBody').innerHTML=S.mode==='zh'?`<h3>一拍＝聲母＋介音＋韻母＋聲調</h3><p class="muted">全部一起按下，全部放開就送出。一聲不用按聲調。</p>
+   <h3>加 ㄏ 變送氣，加 ㄖ 變捲舌</h3>${pairs('ㄆㄊㄎㄓㄔㄕ'.split('').map(x=>[x,`${KEYS_OF[x].join('＋')}（${c(KEYS_OF[x])}）`]))}
+   <h3>遇到 ㄧ、ㄩ，ㄗㄘㄙ 變 ㄐㄑㄒ</h3>${pairs([['ㄐㄧ','ㄗ＋ㄧ（A＋C）'],['ㄑㄧ','ㄘ＋ㄧ（S＋C）'],['ㄒㄧ','ㄙ＋ㄧ（D＋C）']])}
+   <h3>拇指與共用鍵</h3>${pairs([['ㄩ','ㄧ＋ㄨ（C＋V）'],['ˇ','ˊ＋ˋ（N＋M）'],['ㄝ','ㄜ 鍵（H）'],['ㄦ','單獨（[）']])}
+   <h3>簡碼＝首字聲母＋末字介音韻母＋˙</h3>${pairs([...BRIEF_REV].map(([w,k])=>[w,c(k)]))}`
+  :`<h3>一拍＝字首＋母音＋字尾</h3><p class="muted">鍵的順序固定是 STKPWHR AO*EU FRPBLGTSDZ，照發音拼，不照拼字。單按 * 會刪掉上一拍。</p>
+   <h3>字首組合</h3>${pairs('d=TK b=PW l=HR f=TP m=PH n=TPH g=TKPW y=KWR j=SKWR v=SR z=STKPW ch=KH q=KW th=TH sh=SH'.split(' ').map(x=>x.split('=')))}
+   <h3>字尾組合</h3>${pairs('n=-PB m=-PL k=-BG j=-PBLG ch=-FP sh=-RB ng=-PBG v=-F x=-BGS'.split(' ').map(x=>x.split('=')))}
+   <h3>母音</h3>${pairs([['短 i','EU'],['長 a','AEU'],['長 e','AOE'],['長 i','AOEU'],['長 o','OE'],['長 u','AOU'],['aw','AU'],['ow','OU'],['oy','OEU'],['oo','AO']])}
+   <h3>標點與字尾</h3>${pairs([['.','TP-PL'],[',','KW-BG'],['?','H-F'],['!','TP-BG'],['-ing','-G'],['-ed','-D'],['-s','-S']])}`; }
+
+/* ───────── 17. 匯入字典（存在瀏覽器的 IndexedDB） ───────── */
+const idb=(mode,fn)=>new Promise((ok,no)=>{let r;try{r=indexedDB.open('steno-trainer',1);}catch(e){return no(e);} r.onupgradeneeded=()=>r.result.createObjectStore('d'); r.onerror=()=>no(r.error); r.onsuccess=()=>{const t=r.result.transaction('d',mode),q=fn(t.objectStore('d'));t.oncomplete=()=>{r.result.close();ok(q.result);};t.onerror=()=>no(t.error);};});
+function useDict(o){ E.custom=o?new Map(Object.entries(o)):null; E.rev=null; E.max=6; $('#mDict').textContent=o?`${E.custom.size.toLocaleString()} 筆`:`內建 ${E.map.size.toLocaleString()} 筆`; $('#mUnimport').hidden=!o; }
+async function importDict(f){ let o; try{o=JSON.parse(await f.text());}catch{return toast('讀不懂這個檔案。請選 Plover 的 main.json');}
+  const es=o&&typeof o==='object'&&!Array.isArray(o)?Object.entries(o).filter(([k,v])=>typeof v==='string'&&/^[#STKPWHRAO*EUFBLGDZ0-9\/-]+$/.test(k)):[]; if(!es.length)return toast('檔案裡沒有速記字典。請選 Plover 的 main.json');
+  o=Object.fromEntries(es); useDict(o); try{await idb('readwrite',s=>s.put(o,'dict'));toast(`已匯入 ${es.length.toLocaleString()} 筆`);}catch{toast('已匯入，但瀏覽器不讓儲存，重新整理後要再匯入一次');} look(); }
+
+/* ───────── 18. 畫面切換與按鈕 ───────── */
+function hint(){ const h=$('#hint'); h.classList.toggle('warn',eng.paused); h.textContent=eng.paused?'速記已暫停，按 Esc 繼續':viewNow()==='look'?'':S.input==='step'?'一鍵一鍵按，空白鍵送出':'全部放開才送出，Esc 暫停'; }
+function render(){ document.documentElement.dataset.theme=S.theme; const v=viewNow(); $('#vLearn').hidden=v!=='learn'; $('#vFree').hidden=v!=='free'; $('#vLook').hidden=v!=='look';
+  $$('[data-view]').forEach(b=>b.dataset.view===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')); $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode)); $$('[data-input]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.input===S.input));
+  $$('[data-tg]').forEach(b=>b.setAttribute('aria-checked',S[b.dataset.tg])); $('#mSound').setAttribute('aria-checked',S.sound); $('#q').placeholder=S.mode==='zh'?'輸入中文字或詞':'輸入英文單字'; hint(); drawKb(); paint(); }
+function go(){ eng.reset(); save(); render(); if(viewNow()==='learn')startLesson(); if(viewNow()==='free')drawFree(); if(viewNow()==='look'){look(); if(!phone.matches)$('#q').focus();} }
+let clearT; function toggleMore(on){ $('#more').hidden=!on; $('#bMore').setAttribute('aria-expanded',on); $('#mClear span').textContent='清除練習紀錄'; delete $('#mClear').dataset.sure; if(!on&&$('#more').contains(document.activeElement))$('#bMore').focus(); }
+document.addEventListener('click',e=>{ const b=e.target.closest('button,[data-i]'); if(!$('#more').hidden&&!e.target.closest('.tools'))toggleMore(false);
+  if(e.target.matches('dialog'))e.target.close(); if(!b)return; const d=b.dataset;
+  if(d.view){S.view=d.view;go();} else if(d.mode){ if(S.mode!==d.mode){S.mode=d.mode;F.sel=null;F.page=0;$('#q').value='';go();} } else if(d.input){S.input=d.input;save();eng.reset();render();}
+  else if(d.tg){S[d.tg]=!S[d.tg];save();render();} else if(d.st){S.at[S.mode]=[+d.st,0];save();startLesson();} else if(d.le){S.at[S.mode][1]=+d.le;save();startLesson();}
+  else if(d.c)pickCand(+d.c); else if(d.i){F.sel=F.sel===+d.i?null:+d.i;F.page=0;drawFree();} else if(d.h)showHit(+d.h); else if(d.t){T.at=+d.t;T.fail=0;delete T.res[SETS[T.at][0]];$('#tMsg').textContent='';drawTest();}
+  else if(d.use){S.input=d.use;save();$('#dTest').close();render();} else if('close' in d)b.closest('dialog').close();
+  else switch(b.id){ case 'again':startLesson();break; case 'nextL':nextLesson();break;
+    case 'bTheme':S.theme=S.theme==='dark'?'light':'dark';save();render();break; case 'bMore':toggleMore($('#more').hidden);break;
+    case 'bRules':toggleMore(false);eng.reset();rules();$('#dRules').showModal();$('#dRules').scrollTop=0;break; case 'bTest':toggleMore(false);eng.reset();Object.assign(T,{max:0,at:0,res:{},fail:0});T.held.clear();$('#tMsg').textContent='按住下方亮框的鍵';drawTest();$('#dTest').showModal();break;
+    case 'mSound':S.sound=!S.sound;save();render();beep('done');break; case 'mImport':$('#fDict').click();break; case 'mUnimport':useDict(null);idb('readwrite',s=>s.delete('dict')).catch(()=>{});toast('已改回內建字典');look();break;
+    case 'mClear':if(!d.sure){d.sure=1;b.querySelector('span').textContent='再按一次，確定清除';}else{S.best={};save();toggleMore(false);drawTabs();toast('練習紀錄已清除');}break;
+    case 'bCopy':navigator.clipboard?.writeText(freeText()).then(()=>toast('已複製'),()=>toast('無法複製，請直接選取文字'))??toast('無法複製，請直接選取文字');break;
+    case 'bWipe':F[S.mode]=[];F.tape[S.mode]=[];F.stat[S.mode]={n:0,ms:0,last:0};F.sel=null;drawFree();break; }
+  if(e.detail>0&&document.activeElement?.matches('button'))document.activeElement.blur(); });
+$('#q').addEventListener('input',look); $('#fDict').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';toggleMore(false);if(f)importDict(f);});
+phone.addEventListener('change',go);
+useDict(null); go(); idb('readonly',s=>s.get('dict')).then(o=>{if(o){useDict(o);if(viewNow()==='look')look();}}).catch(()=>{});
+
+</script>
+</body>
+</html>
