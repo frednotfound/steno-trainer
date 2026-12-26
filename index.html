@@ -18,7 +18,7 @@
   --sans:Inter,"SF Pro Text","Taipei Sans TC","PingFang TC",-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;
   --zh:"Taipei Sans TC","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;
   --mono:"SF Mono",ui-monospace,Menlo,Consolas,"PingFang TC","Noto Sans TC","Noto Sans CJK TC",monospace;
-  --k:min(66px,calc((100vw - 32px)/12.6));--kh:clamp(40px,7vh,60px);
+  --k:min(68px,calc((100vw - 32px)/11.6));--kh:clamp(40px,7vh,60px);
 }
 [data-theme=dark]{--bg:#1A1A1A;--surface:#242424;--sunk:#121212;--line:#363635;--line-2:#7E7B75;--text:#E9E6DF;--text-2:#B3AFA6;--text-3:#9A968D;
   --accent:#8FB2C8;--accent-soft:#2A3B46;--accent-line:#5F8499;--accent-ink:#14202A;--accent-text:#A6C6DA;--bad:#E69A80;--bad-soft:#43291F;--cap-edge:#0E0E0E;--overlay:rgba(0,0,0,.55);--shadow:0 12px 32px -12px rgba(0,0,0,.7);color-scheme:dark}
@@ -98,16 +98,18 @@ main{padding:0 var(--s5);display:grid;min-width:0} main>section{width:100%;max-w
 
 /* 速記鍵盤 */
 footer{padding:var(--s2) var(--s4) var(--s3);display:flex;flex-direction:column;align-items:center;gap:var(--s3);min-width:0}
-.kb{display:grid;grid-template-columns:repeat(12,var(--k));justify-content:center}
+.kb{display:grid;grid-template-columns:repeat(45,calc(var(--k)/4));justify-content:center}
 .key{position:relative;margin:2.5px;height:calc(var(--kh) - 5px);border-radius:var(--r-s);background:var(--surface);border:1px solid var(--line);border-bottom:3px solid var(--cap-edge);display:grid;place-items:center;font:500 20px/1 var(--zh);transition:background-color var(--fast),transform var(--fast),border-color var(--fast);user-select:none;cursor:default}
+.fin{margin:0 6px 3px;padding-bottom:2px;border-bottom:2px solid var(--line);text-align:center;white-space:nowrap;font-size:var(--f1);line-height:16px;color:var(--text-3)} .fin.th{margin:3px 6px 0;padding:2px 0 0;border:0;border-top:2px solid var(--line)} .fin.on{color:var(--accent-text);border-color:var(--accent);font-weight:600} .nocaps .fin{display:none}
 .en .key{font-family:var(--sans)}
-.key.tall{height:calc(var(--kh)*2 - 5px)} .key.thumb{margin-top:10px} .key.numb{height:22px;font-size:var(--f1)}
-.key small{position:absolute;right:5px;top:4px;font:var(--f1)/1 var(--sans);color:var(--text-3)} .key.tall small{line-height:1.3;text-align:right;white-space:pre}
+.key.tone{font-size:30px} .key.none{background:none;border-style:dashed;border-bottom-width:1px;height:calc(var(--kh) - 7px)}
+.key.home::after{content:"";position:absolute;left:50%;bottom:4px;width:12px;height:2px;margin-left:-6px;border-radius:1px;background:currentColor;opacity:.5} .key.numb{height:22px;font-size:var(--f1)}
+.key small{position:absolute;right:5px;top:4px;font:var(--f1)/1 var(--sans);color:var(--text-3)}
 .nocaps .key small{visibility:hidden}
 .key.on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-text)} .key.on small{color:var(--accent-text)}
-.key.down{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);transform:translateY(2px);border-bottom-width:1px;height:calc(var(--kh) - 7px)} .key.tall.down{height:calc(var(--kh)*2 - 7px)} .key.numb.down{height:20px} .key.down small{color:var(--accent-ink)}
+.key.down{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);transform:translateY(2px);border-bottom-width:1px;height:calc(var(--kh) - 7px)} .key.numb.down{height:20px} .key.down small{color:var(--accent-ink)}
 .key.miss{border:2px dashed var(--bad);color:var(--bad)} .key.extra{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)} .key:is(.miss,.extra) small{color:var(--bad)}
-.kbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:min(100%,calc(var(--k)*12));color:var(--text-2);gap:var(--s3)} .kbar .seg{justify-self:start} .tg{justify-self:end;display:flex} .tg button{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2);white-space:nowrap}
+.kbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:min(100%,calc(var(--k)*11.25));color:var(--text-2);gap:var(--s3)} .kbar .seg{justify-self:start} .tg{justify-self:end;display:flex} .tg button{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2);white-space:nowrap}
 .hint{color:var(--text-2);text-align:center} .hint.warn{color:var(--bad)}
 
 /* 彈窗 */
@@ -117,15 +119,15 @@ dialog::backdrop{background:var(--overlay)}
 .dbody h3{font-size:var(--f3);font-weight:600;margin:var(--s5) 0 var(--s2)} .dbody h3:first-child{margin-top:0}
 .pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 var(--s5)} .pairs div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0} .pairs b{font:600 var(--f3) var(--zh)} .pairs span{font-family:var(--mono);color:var(--text-2)}
 .tnum{display:flex;gap:var(--s6);align-items:center;margin-bottom:var(--s4)} .tnum b{display:block;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums} .tnum span{color:var(--text-2)} .tnum p{flex:1;min-height:44px;display:flex;align-items:center}
-.mini{display:flex;flex-direction:column;gap:4px;align-items:center;margin-bottom:var(--s4)} .mini div{display:flex;gap:4px} .mini i{width:34px;height:30px;border-radius:5px;background:var(--sunk);display:grid;place-items:center;font:normal var(--f1) var(--sans);color:var(--text-2)} .mini i.sp{width:200px} .mini i.want{box-shadow:inset 0 0 0 1.5px var(--accent)} .mini i.lit{background:var(--accent);color:var(--accent-ink)}
+.mini{display:flex;flex-direction:column;gap:4px;width:424px;max-width:100%;margin:0 auto var(--s4)} .mini div:nth-child(2){margin-left:9.5px} .mini div:nth-child(3){margin-left:28.5px} .mini div:nth-child(4){margin-left:104px} .mini div{display:flex;gap:4px} .mini i{width:34px;height:30px;border-radius:5px;background:var(--sunk);display:grid;place-items:center;font:normal var(--f1) var(--sans);color:var(--text-2)} .mini i.sp{width:186px} .mini i.want{box-shadow:inset 0 0 0 1.5px var(--accent)} .mini i.lit{background:var(--accent);color:var(--accent-ink)}
 .tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:var(--s2);margin-top:var(--s3)} .tests button{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s2);align-items:center;text-align:left;border:1px solid var(--line);min-height:44px} .tests b{font-family:var(--zh)} .tests span{font:var(--f1) var(--mono);color:var(--text-2)} .tests em{font-style:normal;font-size:var(--f1);color:var(--text-2)} .tests .ok em{color:var(--accent-text);font-weight:600} .tests .no em{color:var(--bad);font-weight:600} .tests [aria-current=true]{border-color:var(--accent);background:var(--accent-soft)}
 .tend{display:flex;gap:var(--s3);align-items:center;margin-top:var(--s4);min-height:40px} .tend button{min-height:40px;padding:0 var(--s4)}
 .toast{position:fixed;left:50%;top:60px;translate:-50% 0;z-index:var(--z-toast);background:var(--text);color:var(--bg);padding:var(--s2) var(--s4);border-radius:var(--r-m);opacity:0;pointer-events:none;transition:opacity var(--base);max-width:calc(100vw - 32px)} .toast.show{opacity:1}
 
 @media(max-width:900px){.freewrap{grid-template-columns:1fr 200px}.next>:nth-child(n+4),.prev>:first-child:nth-last-child(2){display:none}.hint{display:none}.kbar{grid-template-columns:auto auto;justify-content:space-between}}
 @media(max-width:719px){ /* 手機：只留反查與鍵位圖 */
-  .kb-only,.views{display:none}.top{grid-template-columns:auto 1fr;padding:var(--s3) var(--s4)}.mode button{min-width:68px;min-height:38px}.tools button{min-height:44px;min-width:44px}
-  main{padding:0 var(--s4)}#vLook{padding-top:var(--s2)}#q{font-size:18px}.key{font-size:15px;margin:1.5px;height:calc(var(--kh) - 3px)}.key.tall{height:calc(var(--kh)*2 - 3px)}.key small{right:2px;top:2px;font-size:10px}footer{padding:var(--s2) var(--s2) var(--s4)}:root{--k:calc((100vw - 16px)/12);--kh:50px}.pop button{min-height:44px}.dbody{padding:var(--s3) var(--s4) var(--s5)}.dhead{padding:var(--s3) var(--s4) 0}}
+  .kb-only,.views,.fin{display:none}.top{grid-template-columns:auto 1fr;padding:var(--s3) var(--s4)}.mode button{min-width:68px;min-height:38px}.tools button{min-height:44px;min-width:44px}
+  main{padding:0 var(--s4)}#vLook{padding-top:var(--s2)}#q{font-size:18px}.key.tone{font-size:20px}.key{font-size:15px;margin:1.5px;height:calc(var(--kh) - 3px)}.key small{right:2px;top:2px;font-size:10px}footer{padding:var(--s2) var(--s2) var(--s4)}:root{--k:calc((100vw - 16px)/11.25);--kh:50px}.pop button{min-height:44px}.dbody{padding:var(--s3) var(--s4) var(--s5)}.dhead{padding:var(--s3) var(--s4) 0}}
 @media(max-height:720px) and (min-width:720px){.top{padding:var(--s2) var(--s5)}.board{padding:var(--s2) 0;gap:var(--s2)}.lessons{padding-top:var(--s2)}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{transition-duration:1ms!important}}
 </style>
@@ -6166,8 +6168,14 @@ const EN_KEYS = { // 與 Plover 預設相同
   Digit1:'#',Digit2:'#',Digit3:'#',Digit4:'#',Digit5:'#',Digit6:'#',Digit7:'#',Digit8:'#',Digit9:'#',Digit0:'#' };
 const KEYMAP = { zh:ZH_KEYS, en:EN_KEYS };
 const capOf = c => c.startsWith('Key')?c.slice(3):c.startsWith('Digit')?c.slice(5):({BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Space:'空白'}[c]||c);
-const symToCap = { zh:{}, en:{} };
-for (const m of ['zh','en']) for (const [c,s] of Object.entries(KEYMAP[m])) (symToCap[m][s] ||= []).push(capOf(c));
+const symCodes = { zh:{}, en:{} };
+for (const m of ['zh','en']) for (const [c,s] of Object.entries(KEYMAP[m])) (symCodes[m][s] ||= []).push(c);
+// 一個符號有多顆鍵時建議按哪顆：S 用 A；* 用右食指 H，右食指要按 F／R 時改用左食指 G
+const guide = (keys,all=keys) => keys.map(k=>k==='S-'?'KeyA':k==='*'?(all.includes('-F')||all.includes('-R')?'KeyG':'KeyH'):symCodes[S.mode][k]?.[0]).filter(Boolean);
+// 指法：[手指, 按鍵, 標籤位置（1/4 鍵寬）, 標籤寬度]
+const FINGERS=[['左小指','QAZ',1,4],['左無名指','WSX',5,4],['左中指','ED',9,4],['左食指','RFTG',13,8],['右食指','YHUJ',21,8],['右中指','IK',29,4],['右無名指','OL',33,4],['右小指',"P;['",37,8],['左拇指','CV',12,8],['右拇指','BNM',20,12]];
+const fingerOf=code=>FINGERS.find(f=>f[1].includes(capOf(code)));
+const capsOf = keys => guide(keys).map(capOf).join('＋');
 
 /* ───────── 2. 中文：注音 ⇄ 和弦 ───────── */
 const Z_ORDER = [...'ㄅㄉㄍㄗㄘㄙㄇㄈㄋㄌㄏㄖㄧㄨㄚㄛㄜㄞㄟㄠㄡㄢㄣㄤㄥㄦˊˋ˙'];
@@ -6365,22 +6373,25 @@ let ac; function beep(kind){ if(!S.sound)return; ac||=new (window.AudioContext||
   if(kind==='tick')tone(210,0,.05,.10,'triangle'); if(kind==='bad')tone(120,0,.12,.10,'triangle'); if(kind==='done'){tone(523,0,.22,.07);tone(784,.11,.3,.07);} }
 
 /* ───────── 10. 虛擬鍵盤 ───────── */
-const KB_POS={ // [符號, 欄, 列, 跨欄, 跨列, 樣式]
- zh:[...'ㄅㄉㄍㄏㄋ'].map((s,i)=>[s,i+1,1]).concat([...'ㄗㄘㄙㄖㄌ'].map((s,i)=>[s,i+1,2]),[['ㄇ',1,3],['ㄈ',2,3],['ㄧ',4,3,1,1,'thumb'],['ㄨ',5,3,1,1,'thumb'],['˙',6,3,1,1,'thumb'],['ˊ',7,3,1,1,'thumb'],['ˋ',8,3,1,1,'thumb']],[...'ㄚㄞㄟㄠㄡㄦ'].map((s,i)=>[s,i+7,1]),[...'ㄜㄢㄣㄤㄥㄛ'].map((s,i)=>[s,i+7,2])),
- en:[['#',1,1,12,1,'numb'],['S-',1,2,1,2,'tall'],['T-',2,2],['P-',3,2],['H-',4,2],['K-',2,3],['W-',3,3],['R-',4,3],['*',5,2,3,2,'tall'],['-F',8,2],['-P',9,2],['-L',10,2],['-T',11,2],['-D',12,2],['-R',8,3],['-B',9,3],['-G',10,3],['-S',11,3],['-Z',12,3],['A',4,4,1,1,'thumb'],['O',5,4,1,1,'thumb'],['E',7,4,1,1,'thumb'],['U',8,4,1,1,'thumb']] };
+const KB_ROWS=[[1,'QWERTYUIOP['],[2,"ASDFGHJKL;'"],[4,'ZXCVBNM']]; // [起始位置（以 1/4 鍵寬計）, 按鍵]：錯開量同真實鍵盤
+const toCode=c=>({'[':'BracketLeft',';':'Semicolon',"'":'Quote',',':'Comma','.':'Period','/':'Slash'}[c]||'Key'+c);
 const keyEl={};
-function drawKb(){ const kb=$('#kb'); kb.className='kb '+S.mode+(S.caps||phone.matches?'':' nocaps'); kb.innerHTML=''; for(const k in keyEl)delete keyEl[k];
-  for(const [s,c,r,cs=1,rs=1,cl=''] of KB_POS[S.mode]){ const d=document.createElement('div'); d.className='key '+cl; d.style.gridArea=`${r}/${c}/span ${rs}/span ${cs}`;
-    const caps=symToCap[S.mode][s]; d.innerHTML=esc(s.replace('-',''))+`<small>${s==='#'?'1–0':esc(caps.join(cl==='tall'&&cs===1?'\n':' '))}</small>`; kb.append(d); keyEl[s]=d; } }
+function drawKb(){ const kb=$('#kb'), map=KEYMAP[S.mode], en=S.mode==='en'; kb.className='kb '+S.mode+(S.caps||phone.matches?'':' nocaps'); kb.innerHTML=''; for(const k in keyEl)delete keyEl[k];
+  const put=(code,html,area,cl)=>{ const d=document.createElement('div'); d.className='key '+cl; d.style.gridArea=area; d.innerHTML=html; kb.append(d); keyEl[code]=d; };
+  for(const [n,,x,w] of FINGERS){ const d=document.createElement('div'); d.className='fin'+(n.includes('拇指')?' th':''); d.textContent=n.slice(1); d.dataset.f=n; d.style.gridArea=`${n.includes('拇指')?5+en:1}/${x}/span 1/span ${w}`; kb.append(d); }
+  if(en)put('Digit1','#<small>1–0</small>','2/1/span 1/span 40','numb');
+  KB_ROWS.forEach(([x,row],r)=>[...row].forEach((c,i)=>{ const code=toCode(c), s=map[code]; put(code,`${s?esc(s.replace('-','')):''}<small>${esc(c)}</small>`,`${r+2+en}/${x+i*4}/span 1/span 4`,(s?'':'none ')+('FJ'.includes(c)?'home ':'')+(s&&'ˊˋ˙'.includes(s)?'tone':'')); })); }
 let marks={miss:[],extra:[]}, lookKeys=[];
 function paint(){ const v=viewNow(), next=v==='look'?lookKeys:v==='learn'&&S.glow&&!L.over?(L.items[L.i]?.keys||[]):[]; const down=[...eng.chord];
-  for(const [s,el] of Object.entries(keyEl)){ el.classList.toggle('on',next.includes(s)); el.classList.toggle('down',down.includes(s)); el.classList.toggle('miss',!down.length&&marks.miss.includes(s)); el.classList.toggle('extra',!down.length&&marks.extra.includes(s)); } }
+  const on=guide(next), fs=on.map(c=>fingerOf(c)?.[0]); $$('.fin').forEach(f=>f.classList.toggle('on',fs.includes(f.dataset.f)));
+  const dn=[...eng.codes].map(c=>c.startsWith('Digit')?'Digit1':c), miss=guide(marks.miss,marks.want), idle=!dn.length;
+  for(const [c,el] of Object.entries(keyEl)){ el.classList.toggle('on',on.includes(c)); el.classList.toggle('down',dn.includes(c)); el.classList.toggle('miss',idle&&miss.includes(c)); el.classList.toggle('extra',idle&&(marks.codes||[]).includes(c)); } }
 
 /* ───────── 11. 和弦引擎：第一鍵按下開始收集，全部放開才送出 ───────── */
 const eng={ held:new Set(), codes:new Set(), chord:new Set(), t0:0, paused:false,
   reset(){this.held.clear();this.codes.clear();this.chord.clear();preview();paint();},
   sync(){this.chord=new Set([...this.codes].map(c=>KEYMAP[S.mode][c]));},
-  commit(){const c=[...this.chord],t0=this.t0;this.held.clear();this.codes.clear();this.chord.clear(); if(c.length)onStroke(S.mode==='zh'?zhSort(c):E_ORDER.filter(s=>c.includes(s)),t0); preview();paint();} };
+  commit(){const c=[...this.chord],t0=this.t0;this.last=[...this.codes];this.held.clear();this.codes.clear();this.chord.clear(); if(c.length)onStroke(S.mode==='zh'?zhSort(c):E_ORDER.filter(s=>c.includes(s)),t0); preview();paint();} };
 const typing=()=>['learn','free'].includes(viewNow())&&!$('dialog[open]')&&$('#more').hidden;
 addEventListener('keydown',e=>{
   if($('#dTest').open)return testKey(e,true);
@@ -6414,7 +6425,7 @@ function describe(c){ // 目前按住的鍵 → 原始碼與預計輸出
 function preview(){ const c=[...eng.chord], raws=$$('[data-raw]'), outs=$$('[data-out]'); 
   if(!c.length){ const m=marks, t=viewNow()==='learn'&&(m.miss.length||m.extra.length)?[m.miss.length?'少按 '+m.miss.map(lab).join(' '):'',m.extra.length?'多按 '+m.extra.map(lab).join(' '):''].filter(Boolean).join('，'):''; raws.forEach(r=>r.innerHTML=t?`<span class="miss">${esc(t)}</span>`:''); outs.forEach(o=>o.textContent=''); return; }
   const d=describe(c); raws.forEach(r=>r.textContent=d.raw); outs.forEach(o=>o.textContent=d.out??(S.mode==='zh'?'組不成字':'字典沒有')); }
-const lab=s=>s.replace('-','')+(S.caps?`（${symToCap[S.mode][s][0]}）`:'');
+const lab=s=>s.replace('-','')+(S.caps?`（${capsOf([s])}）`:'');
 
 /* ───────── 12. 課程 ───────── */
 const L={items:[],i:0,over:false};
@@ -6427,11 +6438,11 @@ function drawTabs(){ const [a,b]=S.at[S.mode], st=LESSONS[S.mode];
   $('#stages').innerHTML=st.map((s,i)=>`<button data-st="${i}" aria-current="${i===a}"><span>${i+1}</span>${s.t}</button>`).join('');
   $('#lessons').innerHTML=st[a].l.map((l,i)=>{const r=S.best[lessonId(S.mode,a,i)];return `<button data-le="${i}" aria-current="${i===b}">${esc(l[0])}${r?`<small title="最高速度與最高正確率">${r.spd} ${unit(S.mode,a)}，${r.acc}%</small>`:''}</button>`;}).join(''); }
 function drawLesson(){ drawTabs(); drawItem(); $('#tip').textContent=LESSONS[S.mode][S.at[S.mode][0]].l[S.at[S.mode][1]][1]; }
-function drawItem(){ const it=L.items[L.i], seg=(x)=>`<span>${esc(x.show)}</span>`; $('#cur').textContent=it.show; $('#cur').className=[...it.show].length>(S.mode==='zh'?4:9)?'long':''; $('#sub').textContent=it.sub||'';
+function drawItem(){ const it=L.items[L.i], seg=(x)=>`<span>${esc(x.show)}</span>`; $('#cur').textContent=it.show; $('#cur').className=[...it.show].length>(S.mode==='zh'?4:9)?'long':''; $('#sub').textContent=S.at[S.mode][0]===0?fingerOf(guide(it.keys)[0])[0]:it.sub||'';
   $('#prev').innerHTML=L.items.slice(Math.max(0,L.i-2),L.i).map(seg).join(''); $('#next').innerHTML=L.items.slice(L.i+1,L.i+6).map(seg).join(''); $('#bar').style.transform=`scaleX(${L.i/L.items.length})`; paint(); }
 function lessonStroke(c,t0){ const it=L.items[L.i], now=performance.now(); L.ms+=Math.min(now-(L.last||t0),8000); L.last=now; L.strokes++;
   const same=c.length===it.keys.length&&c.every(s=>it.keys.includes(s)), ok=same||(it.text&&enLookup(enEncode(c))===it.text);
-  if(!ok){ marks={miss:it.keys.filter(s=>!c.includes(s)),extra:c.filter(s=>!it.keys.includes(s))}; beep('bad'); return; }
+  if(!ok){ marks={miss:it.keys.filter(s=>!c.includes(s)),extra:c.filter(s=>!it.keys.includes(s)),want:it.keys}; marks.codes=eng.last.filter(k=>marks.extra.includes(KEYMAP[S.mode][k])).map(k=>k.startsWith('Digit')?'Digit1':k); beep('bad'); return; }
   marks={miss:[],extra:[]}; L.good++; L.i++; if(L.i<L.items.length)return drawItem(); finish(); }
 function finish(){ L.over=true; const [a,b]=S.at[S.mode], min=L.ms/6e4, chars=L.items.reduce((n,x)=>n+(S.mode==='zh'?[...x.show].length:x.show.length+1),0);
   const spd=Math.round((a<2?L.good:S.mode==='zh'?chars:chars/5)/min), acc=Math.round(L.good/L.strokes*100), id=lessonId(S.mode,a,b), old=S.best[id];
@@ -6471,7 +6482,7 @@ function drawFree(){ const t=$('#text'), txt=freeText();
 function onStroke(c,t0){ viewNow()==='free'?freeStroke(c,t0):lessonStroke(c,t0); }
 
 /* ───────── 14. 反查 ───────── */
-let hits=[], hitAt=0; const capsOf=keys=>keys.map(k=>symToCap[S.mode][k][0]).join('＋');
+let hits=[], hitAt=0; 
 function look(){ const q=$('#q').value.trim(); hits=[]; hitAt=0; const rows=[]; const add=(b,i,keys)=>hits.push({b,i,keys})-1;
   if(q&&S.mode==='zh'){ const han=[...q].filter(c=>Z.read.has(c)).slice(0,24), w=han.join('');
     if(BRIEF_REV.has(w))rows.push(['簡碼',[add(w,BRIEF_REV.get(w).join(''),BRIEF_REV.get(w))]]);
@@ -6485,7 +6496,7 @@ function showHit(i){ hitAt=i; lookKeys=hits[i]?.keys||[]; $$('.hit').forEach(h=>
 /* ───────── 15. 鍵盤檢測 ───────── */
 const T={held:new Set(),seen:new Set(),max:0,at:0,res:{},fail:0};
 const SETS=[['是','KeyD KeyF KeyM'],['中','KeyA KeyF KeyV Semicolon'],['想','KeyD KeyC KeyL KeyN KeyM'],['廣','KeyE KeyV KeyL KeyN KeyM'],['選','KeyD KeyC KeyV KeyJ KeyN KeyM'],['cat','KeyS KeyC KeyP'],['good','KeyW KeyS KeyE KeyD KeyC KeyV BracketLeft'],['night','KeyW KeyE KeyR KeyC KeyV KeyN KeyM KeyP'],['judge','KeyA KeyS KeyD KeyF KeyM KeyI KeyK KeyO KeyL']].map(([n,k])=>[n,k.split(' ')]);
-const ROWS=['QWERTYUIOP[','ASDFGHJKL;\'','ZXCVBNM,./'], toCode=c=>({'[':'BracketLeft',';':'Semicolon',"'":'Quote',',':'Comma','.':'Period','/':'Slash'}[c]||'Key'+c);
+const ROWS=['QWERTYUIOP[','ASDFGHJKL;\'','ZXCVBNM,./'];
 function drawTest(){ const want=SETS[T.at]?.[1]||[]; $('#mini').innerHTML=ROWS.map(r=>'<div>'+[...r].map(c=>{const k=toCode(c);return `<i class="${T.held.has(k)?'lit':want.includes(k)?'want':''}">${esc(c)}</i>`;}).join('')+'</div>').join('')+`<div><i class="sp${T.held.has('Space')?' lit':''}">空白鍵</i></div>`;
   $('#tNow').textContent=T.held.size; $('#tMax').textContent=T.max;
   $('#tests').innerHTML=SETS.map(([n,k],i)=>{const r=T.res[n];return `<button data-t="${i}" aria-current="${i===T.at}" class="${r==='ok'?'ok':r?'no':''}"><b>${n}</b><span>${k.map(capOf).join(' ')}</span><em>${r==='ok'?'通過':r?'缺 '+r:k.length+' 鍵'}</em></button>`;}).join('');
@@ -6501,13 +6512,16 @@ function testKey(e,down){ if(e.key==='Escape'||e.metaKey||e.ctrlKey||e.code==='T
 
 /* ───────── 16. 規則說明 ───────── */
 const pairs=o=>'<div class="pairs">'+o.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')+'</div>';
+const fingerRules=note=>`<h3>手指分工</h3><p class="muted">平時食指停在 F、J，拇指停在 C V 和 N M 上方。${note}</p>${pairs(FINGERS.map(f=>[f[0],esc([...f[1]].join(' '))]))}`;
 function rules(){ $('#rTitle').textContent=S.mode==='zh'?'中文和弦規則':'英文 Steno 規則'; const c=k=>capsOf(k);
   $('#rBody').innerHTML=S.mode==='zh'?`<h3>一拍＝聲母＋介音＋韻母＋聲調</h3><p class="muted">全部一起按下，全部放開就送出。一聲不用按聲調。</p>
+   ${fingerRules('ㄩ（C＋V）和 ˇ（N＋M）用一根拇指壓在兩鍵中間。')}
    <h3>加 ㄏ 變送氣，加 ㄖ 變捲舌</h3>${pairs('ㄆㄊㄎㄓㄔㄕ'.split('').map(x=>[x,`${KEYS_OF[x].join('＋')}（${c(KEYS_OF[x])}）`]))}
    <h3>遇到 ㄧ、ㄩ，ㄗㄘㄙ 變 ㄐㄑㄒ</h3>${pairs([['ㄐㄧ','ㄗ＋ㄧ（A＋C）'],['ㄑㄧ','ㄘ＋ㄧ（S＋C）'],['ㄒㄧ','ㄙ＋ㄧ（D＋C）']])}
    <h3>拇指與共用鍵</h3>${pairs([['ㄩ','ㄧ＋ㄨ（C＋V）'],['ˇ','ˊ＋ˋ（N＋M）'],['ㄝ','ㄜ 鍵（H）'],['ㄦ','單獨（[）']])}
    <h3>簡碼＝首字聲母＋末字介音韻母＋˙</h3>${pairs([...BRIEF_REV].map(([w,k])=>[w,c(k)]))}`
   :`<h3>一拍＝字首＋母音＋字尾</h3><p class="muted">鍵的順序固定是 STKPWHR AO*EU FRPBLGTSDZ，照發音拼，不照拼字。單按 * 會刪掉上一拍。</p>
+   ${fingerRules('上下相鄰的兩鍵（如 TK、PW、HR）用同一根手指壓在交界，AO、EU 用一根拇指壓在兩鍵中間。')}
    <h3>字首組合</h3>${pairs('d=TK b=PW l=HR f=TP m=PH n=TPH g=TKPW y=KWR j=SKWR v=SR z=STKPW ch=KH q=KW th=TH sh=SH'.split(' ').map(x=>x.split('=')))}
    <h3>字尾組合</h3>${pairs('n=-PB m=-PL k=-BG j=-PBLG ch=-FP sh=-RB ng=-PBG v=-F x=-BGS'.split(' ').map(x=>x.split('=')))}
    <h3>母音</h3>${pairs([['短 i','EU'],['長 a','AEU'],['長 e','AOE'],['長 i','AOEU'],['長 o','OE'],['長 u','AOU'],['aw','AU'],['ow','OU'],['oy','OEU'],['oo','AO']])}
@@ -6529,7 +6543,7 @@ function go(){ eng.reset(); save(); render(); if(viewNow()==='learn')startLesson
 let clearT; function toggleMore(on){ $('#more').hidden=!on; $('#bMore').setAttribute('aria-expanded',on); $('#mClear span').textContent='清除練習紀錄'; delete $('#mClear').dataset.sure; if(!on&&$('#more').contains(document.activeElement))$('#bMore').focus(); }
 document.addEventListener('click',e=>{ const b=e.target.closest('button,[data-i]'); if(!$('#more').hidden&&!e.target.closest('.tools'))toggleMore(false);
   if(e.target.matches('dialog'))e.target.close(); if(!b)return; const d=b.dataset;
-  if(d.view){S.view=d.view;go();} else if(d.mode){ if(S.mode!==d.mode){S.mode=d.mode;F.sel=null;F.page=0;$('#q').value='';go();} } else if(d.input){S.input=d.input;save();eng.reset();render();}
+  if(d.view){S.view=d.view;go();} else if(d.mode){ if(S.mode!==d.mode){S.mode=d.mode;lookKeys=[];marks={miss:[],extra:[]};F.sel=null;F.page=0;$('#q').value='';go();} } else if(d.input){S.input=d.input;save();eng.reset();render();}
   else if(d.tg){S[d.tg]=!S[d.tg];save();render();} else if(d.st){S.at[S.mode]=[+d.st,0];save();startLesson();} else if(d.le){S.at[S.mode][1]=+d.le;save();startLesson();}
   else if(d.c)pickCand(+d.c); else if(d.i){F.sel=F.sel===+d.i?null:+d.i;F.page=0;drawFree();} else if(d.h)showHit(+d.h); else if(d.t){T.at=+d.t;T.fail=0;delete T.res[SETS[T.at][0]];$('#tMsg').textContent='';drawTest();}
   else if(d.use){S.input=d.use;save();$('#dTest').close();render();} else if('close' in d)b.closest('dialog').close();
